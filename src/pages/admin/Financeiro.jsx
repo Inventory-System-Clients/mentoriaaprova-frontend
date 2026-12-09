@@ -1,0 +1,165 @@
+import { useState } from "react";
+import { KeyRound, Pencil, Plus, Tag } from "lucide-react";
+import { useApi } from "../../hooks/useApi";
+import { api } from "../../api/cliente";
+import { AreaTexto, Alternador, Botao, Campo, Cartao, CabecalhoCartao, CabecalhoPagina, CarregandoPagina, ErroCarga, Modal, Selecao, Selo, Vazio, useAviso, cx } from "../../components/ui";
+import { data, dinheiro } from "../../utils/formato";
+
+const Credenciais = () => {
+  const avisar = useAviso();
+  const { dados, recarregar } = useApi("/admin/financeiro/credenciais");
+  const [f, setF] = useState({ accessToken: "", webhookSecret: "" });
+  const [salvando, setSalvando] = useState(false);
+  const salvar = async () => {
+    setSalvando(true);
+    try { await api.put("/admin/financeiro/credenciais", f); setF({ accessToken: "", webhookSecret: "" }); avisar("Credenciais salvas (cifradas)."); recarregar(); } catch (e) { avisar(e.message, "erro"); } finally { setSalvando(false); }
+  };
+  return (
+    <Cartao>
+      <CabecalhoCartao titulo="Mercado Pago" icone={KeyRound} descricao="Assinaturas recorrentes com cartão. As chaves ficam cifradas no banco e nunca voltam para o navegador." acao={dados && <Selo tom={dados.configurado ? "sucesso" : "alerta"}>{dados.configurado ? `Conectado (${dados.ambiente})` : "Não configurado"}</Selo>} />
+      <div className="grid gap-4 p-5 sm:grid-cols-2">
+        <Campo rotulo="Access Token" type="password" autoComplete="off" placeholder={dados?.accessToken || "APP_USR-..."} value={f.accessToken} onChange={(e) => setF({ ...f, accessToken: e.target.value })} ajuda="Mercado Pago › Suas integrações › Credenciais de produção." />
+        <Campo rotulo="Assinatura secreta do webhook" type="password" autoComplete="off" placeholder={dados?.webhookSecretConfigurado ? "•••• configurada" : ""} value={f.webhookSecret} onChange={(e) => setF({ ...f, webhookSecret: e.target.value })} ajuda="Mercado Pago › Webhooks › Assinatura secreta." />
+        <div className="rounded-lg bg-slate-50 p-3 text-xs text-slate-600 sm:col-span-2">
+          URL do webhook para cadastrar no Mercado Pago (eventos: Planos e assinaturas, Pagamentos): <code className="break-all font-mono text-marinho-800">{dados?.webhookUrl}</code>
+        </div>
+        <div><Botao onClick={salvar} carregando={salvando} disabled={!f.accessToken && !f.webhookSecret}>Salvar credenciais</Botao></div>
+      </div>
+    </Cartao>
+  );
+};
+
+const PLANO_VAZIO = { nome: "", descricao: "", valor: "", frequenciaMeses: 1, mentoriaIds: [], beneficios: "", ativo: true };
+
+const EditorPlano = ({ plano, aoFechar, aoSalvar }) => {
+  const avisar = useAviso();
+  const { dados: mentorias } = useApi("/admin/mentorias");
+  const [f, setF] = useState(() => (plano.id ? { ...plano, valor: (plano.valorCentavos / 100).toFixed(2).replace(".", ","), beneficios: plano.beneficios.join("\n") } : PLANO_VAZIO));
+  const [salvando, setSalvando] = useState(false);
+  const salvar = async () => {
+    const corpo = { ...f, valorCentavos: Math.round(Number(String(f.valor).replace(/\./g, "").replace(",", ".")) * 100), beneficios: String(f.beneficios).split("\n").map((b) => b.trim()).filter(Boolean) };
+    setSalvando(true);
+    try {
+      if (plano.id) await api.put(`/admin/planos/${plano.id}`, corpo); else await api.post("/admin/planos", corpo);
+      avisar("Plano salvo.");
+      aoSalvar();
+    } catch (e) { avisar(e.message, "erro"); } finally { setSalvando(false); }
+  };
+  return (
+    <Modal aberto aoFechar={aoFechar} titulo={plano.id ? "Editar plano" : "Novo plano"} largura="max-w-xl" rodape={<><Botao variante="secundario" onClick={aoFechar}>Cancelar</Botao><Botao onClick={salvar} carregando={salvando}>Salvar</Botao></>}>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Campo className="sm:col-span-2" rotulo="Nome" value={f.nome} onChange={(e) => setF({ ...f, nome: e.target.value })} />
+        <Campo rotulo="Valor (R$)" inputMode="decimal" value={f.valor} onChange={(e) => setF({ ...f, valor: e.target.value })} ajuda="Preço de cada cobrança." />
+        <Selecao rotulo="Cobrança a cada" value={f.frequenciaMeses} onChange={(e) => setF({ ...f, frequenciaMeses: Number(e.target.value) })}>
+          {[1, 2, 3, 6, 12].map((m) => <option key={m} value={m}>{m === 1 ? "1 mês" : `${m} meses`}</option>)}
+        </Selecao>
+        <AreaTexto className="sm:col-span-2" rotulo="Descrição" rows={2} value={f.descricao || ""} onChange={(e) => setF({ ...f, descricao: e.target.value })} />
+        <AreaTexto className="sm:col-span-2" rotulo="Benefícios (um por linha)" rows={3} value={f.beneficios} onChange={(e) => setF({ ...f, beneficios: e.target.value })} />
+        <fieldset className="sm:col-span-2">
+          <legend className="mb-1.5 text-sm font-medium text-slate-700">Mentorias liberadas (nenhuma marcada = todas)</legend>
+          <div className="max-h-40 space-y-1 overflow-y-auto rounded-lg p-2 ring-1 ring-slate-200">
+            {mentorias?.map((m) => (
+              <label key={m.id} className="flex items-center gap-2 px-2 py-1 text-sm">
+                <input type="checkbox" checked={f.mentoriaIds.includes(m.id)} onChange={(e) => setF({ ...f, mentoriaIds: e.target.checked ? [...f.mentoriaIds, m.id] : f.mentoriaIds.filter((x) => x !== m.id) })} /> {m.nome}
+              </label>
+            ))}
+          </div>
+        </fieldset>
+        <div className="sm:col-span-2"><Alternador rotulo="Plano disponível para venda" marcado={f.ativo} onChange={(v) => setF({ ...f, ativo: v })} /></div>
+      </div>
+    </Modal>
+  );
+};
+
+const Cupons = () => {
+  const avisar = useAviso();
+  const { dados, recarregar } = useApi("/admin/cupons");
+  const [f, setF] = useState({ codigo: "", tipo: "percentual", valor: "", validoAte: "", usosMaximos: "" });
+  const criar = async () => {
+    try {
+      await api.post("/admin/cupons", { ...f, valor: f.tipo === "fixo" ? Math.round(Number(f.valor.replace(",", ".")) * 100) : Number(f.valor), validoAte: f.validoAte || null, usosMaximos: f.usosMaximos || null });
+      setF({ codigo: "", tipo: "percentual", valor: "", validoAte: "", usosMaximos: "" });
+      recarregar();
+    } catch (e) { avisar(e.message, "erro"); }
+  };
+  const alternar = async (c) => { await api.put(`/admin/cupons/${c.id}`, { ...c, ativo: !c.ativo }).catch((e) => avisar(e.message, "erro")); recarregar(); };
+  return (
+    <Cartao>
+      <CabecalhoCartao titulo="Cupons" icone={Tag} />
+      <div className="grid gap-3 border-b border-slate-100 p-5 sm:grid-cols-6">
+        <Campo className="sm:col-span-2" rotulo="Código" value={f.codigo} onChange={(e) => setF({ ...f, codigo: e.target.value.toUpperCase() })} />
+        <Selecao rotulo="Tipo" value={f.tipo} onChange={(e) => setF({ ...f, tipo: e.target.value })}><option value="percentual">%</option><option value="fixo">R$</option></Selecao>
+        <Campo rotulo={f.tipo === "fixo" ? "Desconto (R$)" : "Desconto (%)"} inputMode="decimal" value={f.valor} onChange={(e) => setF({ ...f, valor: e.target.value })} />
+        <Campo rotulo="Válido até" type="date" value={f.validoAte} onChange={(e) => setF({ ...f, validoAte: e.target.value })} />
+        <div className="flex items-end"><Botao onClick={criar} disabled={!f.codigo || !f.valor} className="w-full">Criar</Botao></div>
+      </div>
+      {!dados?.length ? <p className="px-5 py-4 text-sm text-slate-500">Nenhum cupom.</p> : (
+        <ul className="divide-y divide-slate-100">
+          {dados.map((c) => (
+            <li key={c.id} className="flex items-center justify-between gap-3 px-5 py-2.5 text-sm">
+              <span><strong className="font-mono">{c.codigo}</strong> · {c.tipo === "percentual" ? `${c.valor}%` : dinheiro(c.valor)} · {c.usos} uso(s){c.validoAte ? ` · até ${data(c.validoAte)}` : ""}</span>
+              <button type="button" onClick={() => alternar(c)}><Selo tom={c.ativo ? "sucesso" : "neutro"}>{c.ativo ? "Ativo" : "Inativo"}</Selo></button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </Cartao>
+  );
+};
+
+const Financeiro = () => {
+  const [aba, setAba] = useState("planos");
+  const [editando, setEditando] = useState(null);
+  const { dados: planos, erro, carregando, recarregar } = useApi("/admin/planos");
+  const { dados: assinaturas } = useApi(aba === "assinaturas" ? "/admin/assinaturas?porPagina=50" : null);
+  const { dados: pagamentos } = useApi(aba === "pagamentos" ? "/admin/pagamentos?porPagina=50" : null);
+  if (carregando && !planos) return <CarregandoPagina />;
+  if (erro) return <ErroCarga erro={erro} tentarDeNovo={recarregar} />;
+  return (
+    <div className="space-y-6">
+      <CabecalhoPagina titulo="Financeiro" descricao="Planos, cupons, assinaturas e pagamentos. A liberação de acesso só acontece com a confirmação do Mercado Pago." acoes={aba === "planos" && <Botao icone={Plus} onClick={() => setEditando({})}>Novo plano</Botao>} />
+      <nav className="flex gap-1 border-b border-slate-200" role="tablist">
+        {[["planos", "Planos e cupons"], ["assinaturas", "Assinaturas"], ["pagamentos", "Pagamentos"], ["integracao", "Integração"]].map(([k, r]) => (
+          <button key={k} type="button" role="tab" aria-selected={aba === k} onClick={() => setAba(k)} className={cx("border-b-2 px-3 py-2 text-sm font-medium", aba === k ? "border-ouro-400 text-marinho-900" : "border-transparent text-slate-500")}>{r}</button>
+        ))}
+      </nav>
+      {aba === "planos" && (
+        <>
+          {planos.length === 0 ? <Cartao><Vazio icone={Tag} titulo="Nenhum plano cadastrado" descricao="Crie os planos de assinatura com os valores definidos pela escola." acao={<Botao icone={Plus} onClick={() => setEditando({})}>Criar plano</Botao>} /></Cartao> : (
+            <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+              {planos.map((p) => (
+                <Cartao key={p.id} className="p-5">
+                  <div className="flex items-start justify-between gap-2">
+                    <div><p className="font-semibold text-marinho-900">{p.nome}</p><p className="text-sm text-slate-500">{dinheiro(p.valorCentavos)} a cada {p.frequenciaMeses === 1 ? "mês" : `${p.frequenciaMeses} meses`}</p></div>
+                    <Selo tom={p.ativo ? "sucesso" : "neutro"}>{p.ativo ? "À venda" : "Inativo"}</Selo>
+                  </div>
+                  <p className="mt-2 text-xs text-slate-500">{p.mentoriaIds.length ? `${p.mentoriaIds.length} mentoria(s)` : "Todas as mentorias"}</p>
+                  <Botao tamanho="sm" variante="secundario" icone={Pencil} className="mt-4" onClick={() => setEditando(p)}>Editar</Botao>
+                </Cartao>
+              ))}
+            </div>
+          )}
+          <Cupons />
+        </>
+      )}
+      {aba === "assinaturas" && (
+        <Cartao>
+          {!assinaturas?.itens.length ? <Vazio titulo="Nenhuma assinatura ainda" /> : (
+            <ul className="divide-y divide-slate-100">{assinaturas.itens.map((s) => <li key={s.id} className="flex flex-wrap justify-between gap-2 px-5 py-3 text-sm"><span>{s.Usuario?.nome} · {s.Plano?.nome} · {dinheiro(s.valorCentavos)}</span><span className="flex gap-2"><span className="text-slate-500">{data(s.createdAt)}</span><Selo>{s.status}</Selo></span></li>)}</ul>
+          )}
+        </Cartao>
+      )}
+      {aba === "pagamentos" && (
+        <Cartao>
+          {!pagamentos?.itens.length ? <Vazio titulo="Nenhum pagamento ainda" /> : (
+            <ul className="divide-y divide-slate-100">{pagamentos.itens.map((p) => <li key={p.id} className="flex flex-wrap justify-between gap-2 px-5 py-3 text-sm"><span>{p.Usuario?.nome} · {dinheiro(p.valorCentavos)} · {p.metodo || "—"}</span><span className="flex gap-2"><span className="text-slate-500">{data(p.pagoEm || p.createdAt)}</span><Selo>{p.status}</Selo></span></li>)}</ul>
+          )}
+        </Cartao>
+      )}
+      {aba === "integracao" && <Credenciais />}
+      {editando && <EditorPlano plano={editando} aoFechar={() => setEditando(null)} aoSalvar={() => { setEditando(null); recarregar(); }} />}
+    </div>
+  );
+};
+
+export default Financeiro;
