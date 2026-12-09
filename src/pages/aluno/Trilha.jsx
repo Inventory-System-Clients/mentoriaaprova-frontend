@@ -35,7 +35,7 @@ const LinhaCiclo = ({ ciclo, destaque, aoIniciar, iniciando }) => {
           onClick={() => aoIniciar(ciclo)}
           carregando={iniciando === ciclo.id}
           disabled={ciclo.tentativasRestantes === 0 && ciclo.status !== "aprovado"}
-          className="w-full sm:w-auto"
+          className={ciclo.status === "aprovado" ? "ml-auto sm:ml-0" : "w-full sm:w-auto"}
         >
           {rotuloBotao}
         </Botao>
@@ -117,15 +117,15 @@ const Trilha = () => {
   if (erro) return <ErroCarga erro={erro} tentarDeNovo={recarregar} />;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <Link to="/aluno/mentorias" className="inline-flex items-center gap-1 text-sm font-medium text-slate-500 hover:text-marinho-800"><ArrowLeft className="size-4" aria-hidden /> Minhas mentorias</Link>
 
-      <Cartao className="flex flex-wrap items-center gap-5 p-5 sm:p-6">
+      <Cartao className="flex flex-wrap items-center gap-5 p-4 sm:p-5">
         <AnelProgresso valor={t.progresso.percentual} tamanho={84} espessura={7}>
           <span className="text-lg font-bold text-marinho-900">{t.progresso.percentual}%</span>
         </AnelProgresso>
         <div className="min-w-0 flex-1">
-          <h1 className="text-xl font-bold text-marinho-900 sm:text-2xl">{t.mentoria.nome}</h1>
+          <h1 className="text-[15px] font-semibold text-marinho-900 sm:text-2xl">{t.mentoria.nome}</h1>
           <p className="mt-1 text-sm text-slate-500">{t.progresso.aprovados} de {t.progresso.total} etapas aprovadas{t.mentoria.banca ? ` · banca ${t.mentoria.banca}` : ""}</p>
           {!t.regras.progressaoLivre && (
             <p className="mt-2 flex items-start gap-1.5 text-xs text-slate-500">
@@ -145,8 +145,8 @@ const Trilha = () => {
             return (
               <li key={meta.id}>
                 <Cartao className="overflow-hidden">
-                  <button type="button" onClick={() => alternar(meta.id)} aria-expanded={aberta} className="flex w-full items-center gap-4 px-5 py-4 text-left hover:bg-slate-50">
-                    <div className={cx("grid size-10 shrink-0 place-items-center rounded-xl text-sm font-bold", meta.status === "concluida" ? "bg-emerald-50 text-emerald-600" : meta.status === "bloqueada" ? "bg-slate-100 text-slate-400" : "bg-ouro-50 text-ouro-600")}>
+                  <button type="button" onClick={() => alternar(meta.id)} aria-expanded={aberta} className="flex w-full items-center gap-4 px-4 py-3 text-left hover:bg-slate-50">
+                    <div className={cx("grid size-10 shrink-0 place-items-center rounded-lg text-sm font-bold", meta.status === "concluida" ? "bg-emerald-50 text-emerald-600" : meta.status === "bloqueada" ? "bg-slate-100 text-slate-400" : "bg-ouro-50 text-ouro-600")}>
                       {meta.status === "concluida" ? <CheckCircle2 className="size-5" aria-hidden /> : meta.status === "bloqueada" ? <Lock className="size-4" aria-hidden /> : String(meta.numero || "").padStart(2, "0")}
                     </div>
                     <div className="min-w-0 flex-1">
@@ -161,7 +161,7 @@ const Trilha = () => {
                   {aberta && (
                     <div className="space-y-4 border-t border-slate-100 bg-slate-50/50 p-3 sm:p-4">
                       {meta.disciplinas.map((d) => (
-                        <div key={d.id} className="overflow-hidden rounded-xl bg-white ring-1 ring-slate-200">
+                        <div key={d.id} className="overflow-hidden rounded-lg bg-white ring-1 ring-slate-200">
                           <div className="flex items-center justify-between gap-2 border-b border-slate-100 px-4 py-2.5">
                             <div className="flex min-w-0 items-center gap-2">
                               <span className="size-2.5 shrink-0 rounded-full" style={{ background: d.cor || "#d6a640" }} aria-hidden />

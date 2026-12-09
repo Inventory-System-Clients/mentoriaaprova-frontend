@@ -86,11 +86,11 @@ const Alunos = () => {
   const [comunicado, setComunicado] = useState(false);
   const termo = useDebounce(busca);
   useEffect(() => setPagina(1), [termo, mentoriaId, status]);
-  const { dados, erro, carregando, recarregar } = useApi(`/admin/alunos${qs({ busca: termo, mentoriaId, status, pagina, porPagina: 25, ordem: "acesso" })}`);
+  const { dados, erro, carregando, recarregar } = useApi(`/admin/alunos${qs({ busca: termo, mentoriaId, status, pagina, porPagina: 25, ordem: "acesso" })}`, { manterAnterior: true });
   const { dados: mentorias } = useApi("/admin/mentorias");
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <CabecalhoPagina titulo="Alunos" descricao="Cadastro, matrículas, progresso e histórico de cada aluno."
         acoes={<><Botao variante="secundario" icone={Megaphone} onClick={() => setComunicado(true)}>Comunicado</Botao><Botao icone={Plus} onClick={() => setNovo(true)}>Novo aluno</Botao></>} />
       <Cartao className="p-4">
@@ -114,7 +114,7 @@ const Alunos = () => {
       {erro ? <ErroCarga erro={erro} tentarDeNovo={recarregar} /> : (
         <Cartao>
           {carregando && !dados ? (
-            <div className="space-y-2 p-5">{Array.from({ length: 6 }).map((_, i) => <Esqueleto key={i} className="h-12" />)}</div>
+            <div className="space-y-2 p-4">{Array.from({ length: 6 }).map((_, i) => <Esqueleto key={i} className="h-12" />)}</div>
           ) : dados.itens.length === 0 ? (
             <Vazio icone={Users} titulo="Nenhum aluno encontrado" descricao="Ajuste a busca ou os filtros." />
           ) : (
@@ -122,12 +122,12 @@ const Alunos = () => {
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">
                   <thead className="bg-slate-50 text-left text-xs uppercase tracking-wider text-slate-500">
-                    <tr><th className="px-5 py-2.5 font-semibold">Aluno</th><th className="px-3 py-2.5 font-semibold">Mentorias</th><th className="px-3 py-2.5 font-semibold">WhatsApp</th><th className="px-3 py-2.5 font-semibold">Último acesso</th><th className="px-3 py-2.5 font-semibold">Situação</th></tr>
+                    <tr><th className="px-4 py-2 font-semibold">Aluno</th><th className="px-3 py-2.5 font-semibold">Mentorias</th><th className="px-3 py-2.5 font-semibold">WhatsApp</th><th className="px-3 py-2.5 font-semibold">Último acesso</th><th className="px-3 py-2.5 font-semibold">Situação</th></tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100">
                     {dados.itens.map((a) => (
                       <tr key={a.id} className="hover:bg-slate-50">
-                        <td className="px-5 py-3"><Link to={`/admin/alunos/${a.id}`} className="font-medium text-marinho-900 hover:underline">{a.nome}</Link><p className="text-xs text-slate-500">{a.email}</p></td>
+                        <td className="px-4 py-2.5"><Link to={`/admin/alunos/${a.id}`} className="font-medium text-marinho-900 hover:underline">{a.nome}</Link><p className="text-xs text-slate-500">{a.email}</p></td>
                         <td className="px-3 py-3 text-slate-600">{a.Matriculas?.filter((m) => m.status === "ativa").map((m) => m.Mentoria?.nome).filter(Boolean).join(", ") || <span className="text-slate-400">—</span>}</td>
                         <td className="px-3 py-3 text-slate-600">{telefone(a.telefone)}</td>
                         <td className="px-3 py-3 text-slate-500">{relativo(a.ultimoAcessoEm)}</td>
@@ -137,7 +137,7 @@ const Alunos = () => {
                   </tbody>
                 </table>
               </div>
-              <div className="flex items-center justify-between border-t border-slate-100 px-5 py-3 text-sm text-slate-500">
+              <div className="flex items-center justify-between border-t border-slate-100 px-4 py-2.5 text-sm text-slate-500">
                 <span>{dados.total} aluno(s)</span>
                 <div className="flex items-center gap-2">
                   <Botao tamanho="sm" variante="secundario" icone={ChevronLeft} onClick={() => setPagina((p) => p - 1)} disabled={pagina <= 1} aria-label="Página anterior" />

@@ -6,6 +6,9 @@ const CHAVE_TOKEN = "ma_token";
 
 let token = localStorage.getItem(CHAVE_TOKEN);
 let aoExpirar = () => {};
+let aoMutar = () => {};
+// Chamado depois de toda gravação bem-sucedida (o cache de telas usa isso).
+export const definirAoMutar = (fn) => { aoMutar = fn; };
 
 export const definirToken = (novo) => {
   token = novo;
@@ -39,6 +42,7 @@ const requisicao = async (metodo, caminho, corpo, { sinal } = {}) => {
     if (erro.name === "AbortError") throw erro;
     throw new ErroApi(0, "Sem conexão com o servidor. Verifique sua internet e tente de novo.");
   }
+  if (metodo !== "GET" && resposta.ok) aoMutar(caminho);
   if (resposta.status === 204) return null;
   const dados = await resposta.json().catch(() => ({}));
   if (!resposta.ok) {

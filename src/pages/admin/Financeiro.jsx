@@ -17,7 +17,7 @@ const Credenciais = () => {
   return (
     <Cartao>
       <CabecalhoCartao titulo="Mercado Pago" icone={KeyRound} descricao="Assinaturas recorrentes com cartão. As chaves ficam cifradas no banco e nunca voltam para o navegador." acao={dados && <Selo tom={dados.configurado ? "sucesso" : "alerta"}>{dados.configurado ? `Conectado (${dados.ambiente})` : "Não configurado"}</Selo>} />
-      <div className="grid gap-4 p-5 sm:grid-cols-2">
+      <div className="grid gap-4 p-4 sm:grid-cols-2">
         <Campo rotulo="Access Token" type="password" autoComplete="off" placeholder={dados?.accessToken || "APP_USR-..."} value={f.accessToken} onChange={(e) => setF({ ...f, accessToken: e.target.value })} ajuda="Mercado Pago › Suas integrações › Credenciais de produção." />
         <Campo rotulo="Assinatura secreta do webhook" type="password" autoComplete="off" placeholder={dados?.webhookSecretConfigurado ? "•••• configurada" : ""} value={f.webhookSecret} onChange={(e) => setF({ ...f, webhookSecret: e.target.value })} ajuda="Mercado Pago › Webhooks › Assinatura secreta." />
         <div className="rounded-lg bg-slate-50 p-3 text-xs text-slate-600 sm:col-span-2">
@@ -86,17 +86,17 @@ const Cupons = () => {
   return (
     <Cartao>
       <CabecalhoCartao titulo="Cupons" icone={Tag} />
-      <div className="grid gap-3 border-b border-slate-100 p-5 sm:grid-cols-6">
+      <div className="grid gap-3 border-b border-slate-100 p-4 sm:grid-cols-6">
         <Campo className="sm:col-span-2" rotulo="Código" value={f.codigo} onChange={(e) => setF({ ...f, codigo: e.target.value.toUpperCase() })} />
         <Selecao rotulo="Tipo" value={f.tipo} onChange={(e) => setF({ ...f, tipo: e.target.value })}><option value="percentual">%</option><option value="fixo">R$</option></Selecao>
         <Campo rotulo={f.tipo === "fixo" ? "Desconto (R$)" : "Desconto (%)"} inputMode="decimal" value={f.valor} onChange={(e) => setF({ ...f, valor: e.target.value })} />
         <Campo rotulo="Válido até" type="date" value={f.validoAte} onChange={(e) => setF({ ...f, validoAte: e.target.value })} />
         <div className="flex items-end"><Botao onClick={criar} disabled={!f.codigo || !f.valor} className="w-full">Criar</Botao></div>
       </div>
-      {!dados?.length ? <p className="px-5 py-4 text-sm text-slate-500">Nenhum cupom.</p> : (
+      {!dados?.length ? <p className="px-4 py-3 text-sm text-slate-500">Nenhum cupom.</p> : (
         <ul className="divide-y divide-slate-100">
           {dados.map((c) => (
-            <li key={c.id} className="flex items-center justify-between gap-3 px-5 py-2.5 text-sm">
+            <li key={c.id} className="flex items-center justify-between gap-3 px-4 py-2 text-sm">
               <span><strong className="font-mono">{c.codigo}</strong> · {c.tipo === "percentual" ? `${c.valor}%` : dinheiro(c.valor)} · {c.usos} uso(s){c.validoAte ? ` · até ${data(c.validoAte)}` : ""}</span>
               <button type="button" onClick={() => alternar(c)}><Selo tom={c.ativo ? "sucesso" : "neutro"}>{c.ativo ? "Ativo" : "Inativo"}</Selo></button>
             </li>
@@ -116,7 +116,7 @@ const Financeiro = () => {
   if (carregando && !planos) return <CarregandoPagina />;
   if (erro) return <ErroCarga erro={erro} tentarDeNovo={recarregar} />;
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <CabecalhoPagina titulo="Financeiro" descricao="Planos, cupons, assinaturas e pagamentos. A liberação de acesso só acontece com a confirmação do Mercado Pago." acoes={aba === "planos" && <Botao icone={Plus} onClick={() => setEditando({})}>Novo plano</Botao>} />
       <nav className="flex gap-1 border-b border-slate-200" role="tablist">
         {[["planos", "Planos e cupons"], ["assinaturas", "Assinaturas"], ["pagamentos", "Pagamentos"], ["integracao", "Integração"]].map(([k, r]) => (
@@ -128,7 +128,7 @@ const Financeiro = () => {
           {planos.length === 0 ? <Cartao><Vazio icone={Tag} titulo="Nenhum plano cadastrado" descricao="Crie os planos de assinatura com os valores definidos pela escola." acao={<Botao icone={Plus} onClick={() => setEditando({})}>Criar plano</Botao>} /></Cartao> : (
             <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
               {planos.map((p) => (
-                <Cartao key={p.id} className="p-5">
+                <Cartao key={p.id} className="p-4">
                   <div className="flex items-start justify-between gap-2">
                     <div><p className="font-semibold text-marinho-900">{p.nome}</p><p className="text-sm text-slate-500">{dinheiro(p.valorCentavos)} a cada {p.frequenciaMeses === 1 ? "mês" : `${p.frequenciaMeses} meses`}</p></div>
                     <Selo tom={p.ativo ? "sucesso" : "neutro"}>{p.ativo ? "À venda" : "Inativo"}</Selo>
@@ -145,14 +145,14 @@ const Financeiro = () => {
       {aba === "assinaturas" && (
         <Cartao>
           {!assinaturas?.itens.length ? <Vazio titulo="Nenhuma assinatura ainda" /> : (
-            <ul className="divide-y divide-slate-100">{assinaturas.itens.map((s) => <li key={s.id} className="flex flex-wrap justify-between gap-2 px-5 py-3 text-sm"><span>{s.Usuario?.nome} · {s.Plano?.nome} · {dinheiro(s.valorCentavos)}</span><span className="flex gap-2"><span className="text-slate-500">{data(s.createdAt)}</span><Selo>{s.status}</Selo></span></li>)}</ul>
+            <ul className="divide-y divide-slate-100">{assinaturas.itens.map((s) => <li key={s.id} className="flex flex-wrap justify-between gap-2 px-4 py-2.5 text-sm"><span>{s.Usuario?.nome} · {s.Plano?.nome} · {dinheiro(s.valorCentavos)}</span><span className="flex gap-2"><span className="text-slate-500">{data(s.createdAt)}</span><Selo>{s.status}</Selo></span></li>)}</ul>
           )}
         </Cartao>
       )}
       {aba === "pagamentos" && (
         <Cartao>
           {!pagamentos?.itens.length ? <Vazio titulo="Nenhum pagamento ainda" /> : (
-            <ul className="divide-y divide-slate-100">{pagamentos.itens.map((p) => <li key={p.id} className="flex flex-wrap justify-between gap-2 px-5 py-3 text-sm"><span>{p.Usuario?.nome} · {dinheiro(p.valorCentavos)} · {p.metodo || "—"}</span><span className="flex gap-2"><span className="text-slate-500">{data(p.pagoEm || p.createdAt)}</span><Selo>{p.status}</Selo></span></li>)}</ul>
+            <ul className="divide-y divide-slate-100">{pagamentos.itens.map((p) => <li key={p.id} className="flex flex-wrap justify-between gap-2 px-4 py-2.5 text-sm"><span>{p.Usuario?.nome} · {dinheiro(p.valorCentavos)} · {p.metodo || "—"}</span><span className="flex gap-2"><span className="text-slate-500">{data(p.pagoEm || p.createdAt)}</span><Selo>{p.status}</Selo></span></li>)}</ul>
           )}
         </Cartao>
       )}

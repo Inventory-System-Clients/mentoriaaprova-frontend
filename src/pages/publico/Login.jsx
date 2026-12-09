@@ -70,7 +70,7 @@ const Login = () => {
       <section className="flex items-center justify-center px-6 py-12">
         <div className="w-full max-w-sm">
           <img src="/logo.png" alt="Mentoria Aprova" className="mx-auto mb-8 h-14 w-auto lg:hidden" width="168" height="56" />
-          <h2 className="text-2xl font-bold text-marinho-900">Entrar</h2>
+          <h2 className="text-xl font-semibold text-marinho-900">Entrar</h2>
           <p className="mt-1 text-sm text-slate-500">Use o mesmo e-mail e senha da plataforma da Mentoria Aprova.</p>
 
           {avisoSessao && <p className="mt-4 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-800">{avisoSessao}</p>}

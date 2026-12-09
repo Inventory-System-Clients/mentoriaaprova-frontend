@@ -12,13 +12,13 @@ const Reportes = () => {
   const avisar = useAviso();
   const [status, setStatus] = useState("pendente");
   const [questao, setQuestao] = useState(null);
-  const { dados, erro, carregando, recarregar } = useApi(`/admin/reportes?status=${status}`);
+  const { dados, erro, carregando, recarregar } = useApi(`/admin/reportes?status=${status}`, { manterAnterior: true });
   const abrir = async (id) => { try { setQuestao(await api.get(`/admin/questoes/${id}`)); } catch (e) { avisar(e.message, "erro"); } };
   const mudar = async (r, novo) => { try { await api.put(`/admin/reportes/${r.id}`, { status: novo }); recarregar(); } catch (e) { avisar(e.message, "erro"); } };
   if (carregando && !dados) return <CarregandoPagina />;
   if (erro) return <ErroCarga erro={erro} tentarDeNovo={recarregar} />;
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <CabecalhoPagina titulo="Questões reportadas" descricao="Problemas apontados pelos alunos durante as avaliações. A correção da questão em si ainda é feita no banco de questões do sistema antigo." />
       <div className="flex gap-2">
         {["pendente", "analise", "corrigido", "descartado"].map((s) => (
@@ -29,7 +29,7 @@ const Reportes = () => {
         {dados.itens.length === 0 ? <Vazio icone={Flag} titulo="Nada por aqui" /> : (
           <ul className="divide-y divide-slate-100">
             {dados.itens.map((r) => (
-              <li key={r.id} className="flex flex-wrap items-start gap-3 px-5 py-3 text-sm">
+              <li key={r.id} className="flex flex-wrap items-start gap-3 px-4 py-2.5 text-sm">
                 <div className="min-w-0 flex-1">
                   <p className="font-medium text-slate-800">{MOTIVOS[r.motivo] || r.motivo} · <button type="button" className="text-marinho-700 hover:underline" onClick={() => abrir(r.questaoId)}>questão #{r.questaoId}</button></p>
                   <p className="mt-0.5 whitespace-pre-wrap text-slate-600">{r.texto}</p>

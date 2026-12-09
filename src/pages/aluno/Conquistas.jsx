@@ -15,14 +15,14 @@ const Conquistas = () => {
   if (erro) return <ErroCarga erro={erro} tentarDeNovo={recarregar} />;
   const maxDia = Math.max(1, ...g.ultimos7.map((d) => d.xp));
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <CabecalhoPagina titulo="Conquistas" descricao="Constância é o que aprova. Acompanhe sua sequência, seus pontos e suas medalhas." />
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-        <Cartao className="p-5 lg:col-span-2">
-          <div className="flex flex-wrap items-center gap-6">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+        <Cartao className="p-4 lg:col-span-2">
+          <div className="flex flex-wrap items-center gap-4">
             <div className="flex items-center gap-3">
               <span className="grid size-14 place-items-center rounded-2xl bg-orange-50"><Flame className={cx("size-7", g.estudouHoje ? "text-orange-500" : "text-slate-300")} aria-hidden /></span>
-              <div><p className="text-3xl font-bold text-marinho-900">{g.sequencia}</p><p className="text-sm text-slate-500">{g.sequencia === 1 ? "dia seguido" : "dias seguidos"}</p></div>
+              <div><p className="text-2xl font-semibold text-marinho-900">{g.sequencia}</p><p className="text-sm text-slate-500">{g.sequencia === 1 ? "dia seguido" : "dias seguidos"}</p></div>
             </div>
             <div className="min-w-48 flex-1">
               <div className="flex justify-between text-sm"><span className="font-semibold text-marinho-900">Nível {g.nivel}</span><span className="text-slate-500">{numero(g.xpNoNivel)}/{numero(g.xpProximoNivel)} XP</span></div>
@@ -49,10 +49,10 @@ const Conquistas = () => {
 
         <Cartao>
           <CabecalhoCartao titulo="Ranking (30 dias)" icone={Medal} />
-          {!ranking?.ativo ? <p className="px-5 py-4 text-sm text-slate-500">O ranking está desativado.</p> : ranking.itens.length === 0 ? <p className="px-5 py-4 text-sm text-slate-500">Ninguém pontuou ainda neste período.</p> : (
+          {!ranking?.ativo ? <p className="px-4 py-3 text-sm text-slate-500">O ranking está desativado.</p> : ranking.itens.length === 0 ? <p className="px-4 py-3 text-sm text-slate-500">Ninguém pontuou ainda neste período.</p> : (
             <ol className="divide-y divide-slate-100">
               {ranking.itens.slice(0, 10).map((r) => (
-                <li key={r.usuarioId} className={cx("flex items-center gap-3 px-5 py-2.5 text-sm", r.usuarioId === usuario?.id && "bg-ouro-50")}>
+                <li key={r.usuarioId} className={cx("flex items-center gap-3 px-4 py-2 text-sm", r.usuarioId === usuario?.id && "bg-ouro-50")}>
                   <span className={cx("w-6 text-center font-bold", r.posicao <= 3 ? "text-ouro-500" : "text-slate-400")}>{r.posicao}º</span>
                   <span className="flex-1 truncate font-medium text-slate-800">{r.nome}{r.usuarioId === usuario?.id && " (você)"}</span>
                   <span className="text-slate-500">{numero(r.xp)} XP</span>
@@ -64,7 +64,7 @@ const Conquistas = () => {
       </div>
 
       <section aria-label="Medalhas">
-        <h2 className="mb-3 text-lg font-semibold text-marinho-900">Medalhas</h2>
+        <h2 className="mb-3 text-[15px] font-semibold text-marinho-900">Medalhas</h2>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {g.conquistas.map((c) => {
             const Icone = ICONES[c.icone] || Award;

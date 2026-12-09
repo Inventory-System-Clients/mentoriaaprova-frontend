@@ -59,7 +59,7 @@ const Grupo = ({ def, valores, podeEditar, aoSalvar }) => {
   return (
     <Cartao>
       <CabecalhoCartao titulo={def.titulo} icone={def.icone} acao={podeEditar && <Botao tamanho="sm" onClick={salvar} carregando={salvando} disabled={!mudou}>Salvar</Botao>} />
-      <div className="grid gap-x-6 gap-y-3 p-5 sm:grid-cols-2">
+      <div className="grid gap-x-6 gap-y-3 p-4 sm:grid-cols-2">
         {def.campos.map(([chave, rotulo, tipo, ajuda]) =>
           tipo === "b" ? (
             <div key={chave} className="sm:col-span-2"><Alternador rotulo={rotulo} descricao={ajuda} marcado={Boolean(v[chave])} disabled={!podeEditar} onChange={(x) => setV({ ...v, [chave]: x })} /></div>
@@ -79,7 +79,7 @@ const Configuracoes = () => {
   if (erro) return <ErroCarga erro={erro} tentarDeNovo={recarregar} />;
   const podeEditar = usuario?.papel === "ADMIN";
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <CabecalhoPagina titulo="Configurações" descricao={podeEditar ? "Regras da plataforma. Toda alteração fica registrada na auditoria." : "Somente administradores alteram estas regras."} />
       {GRUPOS.map((g) => <Grupo key={g.grupo} def={g} valores={dados[g.grupo]} podeEditar={podeEditar} aoSalvar={recarregar} />)}
     </div>

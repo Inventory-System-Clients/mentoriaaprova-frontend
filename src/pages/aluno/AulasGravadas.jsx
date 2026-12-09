@@ -16,7 +16,7 @@ const AulasGravadas = () => {
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {dados.flatMap((r) => r.aulas.map((a) => ({ ...a, recurso: r }))).map((a) => (
             <Link key={a.id} to={`/aluno/aulas/${a.id}`} className="group">
-              <Cartao className="h-full p-5 transition-shadow group-hover:shadow-md">
+              <Cartao className="h-full p-4 transition-shadow group-hover:shadow-md">
                 <div className="flex items-start gap-3">
                   <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-marinho-900">
                     {a.concluida ? <CheckCircle2 className="size-5 text-emerald-400" aria-label="Concluída" /> : <PlayCircle className="size-5 text-ouro-300" aria-hidden />}

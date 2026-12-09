@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { api, definirToken, temToken, aoSessaoExpirar } from "../api/cliente";
+import { limparCache } from "../hooks/useApi";
 
 const AuthContext = createContext(null);
 
@@ -10,6 +11,7 @@ export const AuthProvider = ({ children }) => {
 
   const sair = useCallback((motivo) => {
     definirToken(null);
+    limparCache();
     setUsuario(null);
     if (typeof motivo === "string") setAvisoSessao(motivo);
   }, []);
@@ -26,6 +28,7 @@ export const AuthProvider = ({ children }) => {
   const entrar = useCallback(async (email, senha) => {
     const { token, usuario: u } = await api.post("/auth/login", { email, senha });
     definirToken(token);
+    limparCache();
     setAvisoSessao("");
     setUsuario(u);
     return u;

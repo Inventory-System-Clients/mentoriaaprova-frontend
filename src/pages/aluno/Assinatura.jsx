@@ -51,7 +51,7 @@ const Assinatura = () => {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <CabecalhoPagina titulo="Assinatura" descricao="Seu plano, suas cobranças e seus recibos." />
       {params.get("retorno") && (
         <Cartao className="bg-marinho-50 p-4 text-sm text-marinho-800">Recebemos seu retorno do Mercado Pago. Assim que o pagamento for confirmado por eles, seu acesso é liberado automaticamente (geralmente em minutos).</Cartao>
@@ -62,7 +62,7 @@ const Assinatura = () => {
           <CabecalhoCartao titulo="Minhas assinaturas" icone={CreditCard} />
           <ul className="divide-y divide-slate-100">
             {minha.assinaturas.map((a) => (
-              <li key={a.id} className="flex flex-wrap items-center gap-3 px-5 py-4">
+              <li key={a.id} className="flex flex-wrap items-center gap-3 px-4 py-3">
                 <div className="min-w-0 flex-1">
                   <p className="font-semibold text-marinho-900">{a.Plano?.nome}</p>
                   <p className="text-sm text-slate-500">{dinheiro(a.valorCentavos)} / {periodo(a.Plano?.frequenciaMeses)}{a.proximaCobranca && a.status === "ativa" ? ` · próxima cobrança em ${data(a.proximaCobranca)}` : ""}</p>
@@ -78,7 +78,7 @@ const Assinatura = () => {
 
       {!ativa && (
         <section aria-label="Planos">
-          <h2 className="mb-3 text-lg font-semibold text-marinho-900">Planos</h2>
+          <h2 className="mb-3 text-[15px] font-semibold text-marinho-900">Planos</h2>
           {!planos?.length ? (
             <Cartao><Vazio icone={CreditCard} titulo="Planos em breve" descricao="A contratação online ainda não foi aberta. Fale com a equipe para se matricular." /></Cartao>
           ) : (
@@ -86,7 +86,7 @@ const Assinatura = () => {
               {planos.map((p) => (
                 <Cartao key={p.id} className="flex flex-col p-6">
                   <p className="font-semibold text-marinho-900">{p.nome}</p>
-                  <p className="mt-2"><span className="text-3xl font-bold text-marinho-900">{dinheiro(p.valorCentavos)}</span><span className="text-sm text-slate-500"> / {periodo(p.frequenciaMeses)}</span></p>
+                  <p className="mt-2"><span className="text-2xl font-semibold text-marinho-900">{dinheiro(p.valorCentavos)}</span><span className="text-sm text-slate-500"> / {periodo(p.frequenciaMeses)}</span></p>
                   {p.descricao && <p className="mt-2 text-sm text-slate-600">{p.descricao}</p>}
                   <ul className="mt-4 flex-1 space-y-2">
                     {p.beneficios.map((b) => <li key={b} className="flex gap-2 text-sm text-slate-700"><Check className="mt-0.5 size-4 shrink-0 text-emerald-500" aria-hidden />{b}</li>)}
@@ -101,10 +101,10 @@ const Assinatura = () => {
 
       <Cartao>
         <CabecalhoCartao titulo="Pagamentos" icone={Receipt} />
-        {minha.pagamentos.length === 0 ? <p className="px-5 py-4 text-sm text-slate-500">Nenhum pagamento registrado.</p> : (
+        {minha.pagamentos.length === 0 ? <p className="px-4 py-3 text-sm text-slate-500">Nenhum pagamento registrado.</p> : (
           <ul className="divide-y divide-slate-100">
             {minha.pagamentos.map((p) => (
-              <li key={p.id} className="flex items-center justify-between gap-3 px-5 py-3 text-sm">
+              <li key={p.id} className="flex items-center justify-between gap-3 px-4 py-2.5 text-sm">
                 <div><p className="font-medium text-slate-800">{dinheiro(p.valorCentavos)}</p><p className="text-xs text-slate-500">{data(p.pagoEm || p.createdAt)} · {p.metodo || "—"} · código {p.provedorId}</p></div>
                 <Selo tom={PAG[p.status]?.[0]}>{PAG[p.status]?.[1] || p.status}</Selo>
               </li>

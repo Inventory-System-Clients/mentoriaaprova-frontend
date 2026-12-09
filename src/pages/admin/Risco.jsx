@@ -15,7 +15,7 @@ const Risco = () => {
   if (erro) return <ErroCarga erro={erro} tentarDeNovo={recarregar} />;
   const contagem = (n) => dados.filter((a) => a.nivel === n).length;
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <CabecalhoPagina titulo="Alunos em risco" descricao="Inatividade, reprovações seguidas e baixo aproveitamento. Priorize o contato pelos críticos." />
       <div className="flex flex-wrap gap-2" role="tablist">
         {[["todos", `Todos (${dados.length})`], ["critico", `Críticos (${contagem("critico")})`], ["alto", `Altos (${contagem("alto")})`], ["medio", `Médios (${contagem("medio")})`]].map(([v, r]) => (
@@ -28,7 +28,7 @@ const Risco = () => {
             {lista.map((a) => {
               const fone = String(a.telefone || "").replace(/\D/g, "");
               return (
-                <li key={a.id} className="flex flex-wrap items-center gap-3 px-5 py-3">
+                <li key={a.id} className="flex flex-wrap items-center gap-3 px-4 py-2.5">
                   <Selo tom={NIVEL[a.nivel][0]}>{NIVEL[a.nivel][1]}</Selo>
                   <div className="min-w-0 flex-1">
                     <Link to={`/admin/alunos/${a.id}`} className="font-medium text-marinho-900 hover:underline">{a.nome}</Link>

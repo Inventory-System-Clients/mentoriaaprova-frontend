@@ -32,10 +32,10 @@ const Dados = ({ a, recarregar }) => {
   };
   const crm = Object.entries(u.crm || {});
   return (
-    <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+    <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
       <Cartao className="lg:col-span-2">
         <CabecalhoCartao titulo="Cadastro" />
-        <div className="grid gap-4 p-5 sm:grid-cols-2">
+        <div className="grid gap-4 p-4 sm:grid-cols-2">
           <Campo rotulo="Nome" value={f.nome || ""} onChange={(e) => setF({ ...f, nome: e.target.value })} />
           <Campo rotulo="E-mail" type="email" value={f.email || ""} onChange={(e) => setF({ ...f, email: e.target.value })} />
           <Campo rotulo="WhatsApp" value={f.telefone || ""} onChange={(e) => setF({ ...f, telefone: e.target.value })} />
@@ -49,8 +49,8 @@ const Dados = ({ a, recarregar }) => {
           <div className="flex items-end sm:col-span-2"><Botao onClick={salvar} carregando={salvando}>Salvar alterações</Botao></div>
         </div>
       </Cartao>
-      <div className="space-y-6">
-        <Cartao className="space-y-3 p-5 text-sm">
+      <div className="space-y-4">
+        <Cartao className="space-y-3 p-4 text-sm">
           <p><span className="text-slate-500">Último acesso:</span> {relativo(u.ultimoAcessoEm)}</p>
           <p><span className="text-slate-500">Cadastro:</span> {data(u.createdAt)} · {u.origem === "legado" ? "importado do sistema antigo" : "plataforma nova"}</p>
           <p><span className="text-slate-500">XP:</span> {a.gamificacao.xp} · nível {a.gamificacao.nivel} · sequência {a.gamificacao.sequencia} dia(s)</p>
@@ -90,7 +90,7 @@ const Matriculas = ({ a, recarregar }) => {
       <CabecalhoCartao titulo="Matrículas" />
       <ul className="divide-y divide-slate-100">
         {a.usuario.Matriculas.map((m) => (
-          <li key={m.id} className="flex flex-wrap items-center gap-3 px-5 py-3 text-sm">
+          <li key={m.id} className="flex flex-wrap items-center gap-3 px-4 py-2.5 text-sm">
             <div className="min-w-0 flex-1"><p className="font-medium text-slate-800">{m.Mentoria?.nome}</p><p className="text-xs text-slate-500">desde {data(m.dataInicio)}{m.dataFim ? ` · até ${data(m.dataFim)}` : ""} · origem {m.origem}</p></div>
             <select value={m.status} onChange={(e) => salvar(m.mentoriaId, e.target.value)} aria-label={`Situação da matrícula em ${m.Mentoria?.nome}`} className="rounded-lg border-0 py-1.5 text-sm ring-1 ring-inset ring-slate-300">
               {["ativa", "pausada", "cancelada", "concluida"].map((s) => <option key={s} value={s}>{s}</option>)}
@@ -124,14 +124,14 @@ const Progresso = ({ a, recarregar }) => {
   };
   if (!a.progresso.length) return <Cartao className="p-6 text-sm text-slate-500">Sem matrícula ativa.</Cartao>;
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       {a.progresso.map((p) => (
         <Cartao key={p.mentoriaId}>
           <CabecalhoCartao titulo={p.mentoria} descricao={`${p.progresso.aprovados}/${p.progresso.total} etapas aprovadas · próximo passo: ${p.proximoPasso?.ciclo.titulo || "—"}`} acao={<span className="text-lg font-bold text-marinho-900">{p.progresso.percentual}%</span>} />
           <div className="divide-y divide-slate-100">
             {p.metas.map((m) => (
               <details key={m.id} className="group">
-                <summary className="flex cursor-pointer items-center gap-3 px-5 py-3 text-sm hover:bg-slate-50">
+                <summary className="flex cursor-pointer items-center gap-3 px-4 py-2.5 text-sm hover:bg-slate-50">
                   <span className="flex-1 font-medium text-slate-800">{m.titulo}</span>
                   <BarraProgresso valor={m.percentual} fina tom={m.status === "concluida" ? "sucesso" : "ouro"} className="w-28" rotulo={m.titulo} />
                   <span className="w-12 text-right text-xs text-slate-500">{m.aprovados}/{m.total}</span>
@@ -167,12 +167,12 @@ const Avaliacoes = ({ a }) => (
     <div className="overflow-x-auto">
       <table className="w-full text-sm">
         <thead className="bg-slate-50 text-left text-xs uppercase tracking-wider text-slate-500">
-          <tr><th className="px-5 py-2.5">Etapa</th><th className="px-3 py-2.5">Data</th><th className="px-3 py-2.5 text-right">Nota</th><th className="px-3 py-2.5">Origem</th></tr>
+          <tr><th className="px-4 py-2">Etapa</th><th className="px-3 py-2.5">Data</th><th className="px-3 py-2.5 text-right">Nota</th><th className="px-3 py-2.5">Origem</th></tr>
         </thead>
         <tbody className="divide-y divide-slate-100">
           {a.avaliacoes.map((v) => (
             <tr key={v.id}>
-              <td className="px-5 py-2.5"><span className="inline-flex items-center gap-2">{v.aprovado ? <CheckCircle2 className="size-4 text-emerald-500" aria-label="Aprovada" /> : <XCircle className="size-4 text-red-400" aria-label="Não aprovada" />}{v.Ciclo?.Disciplina?.nome} · {v.meta} · {TIPO_CICLO[v.Ciclo?.tipo]}</span></td>
+              <td className="px-4 py-2"><span className="inline-flex items-center gap-2">{v.aprovado ? <CheckCircle2 className="size-4 text-emerald-500" aria-label="Aprovada" /> : <XCircle className="size-4 text-red-400" aria-label="Não aprovada" />}{v.Ciclo?.Disciplina?.nome} · {v.meta} · {TIPO_CICLO[v.Ciclo?.tipo]}</span></td>
               <td className="px-3 py-2.5 text-slate-500">{dataHora(v.finalizadoEm)}</td>
               <td className="px-3 py-2.5 text-right font-semibold">
                 {pct(v.percentual)}
@@ -190,17 +190,17 @@ const Avaliacoes = ({ a }) => (
 );
 
 const Financeiro = ({ a }) => (
-  <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+  <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
     <Cartao>
       <CabecalhoCartao titulo="Assinaturas" />
-      {a.assinaturas.length === 0 ? <p className="px-5 py-4 text-sm text-slate-500">Nenhuma assinatura (matrícula manual).</p> : (
-        <ul className="divide-y divide-slate-100">{a.assinaturas.map((s) => <li key={s.id} className="flex justify-between px-5 py-3 text-sm"><span>{s.Plano?.nome} · {dinheiro(s.valorCentavos)}</span><Selo>{s.status}</Selo></li>)}</ul>
+      {a.assinaturas.length === 0 ? <p className="px-4 py-3 text-sm text-slate-500">Nenhuma assinatura (matrícula manual).</p> : (
+        <ul className="divide-y divide-slate-100">{a.assinaturas.map((s) => <li key={s.id} className="flex justify-between px-4 py-2.5 text-sm"><span>{s.Plano?.nome} · {dinheiro(s.valorCentavos)}</span><Selo>{s.status}</Selo></li>)}</ul>
       )}
     </Cartao>
     <Cartao>
       <CabecalhoCartao titulo="Pagamentos" />
-      {a.pagamentos.length === 0 ? <p className="px-5 py-4 text-sm text-slate-500">Nenhum pagamento registrado.</p> : (
-        <ul className="divide-y divide-slate-100">{a.pagamentos.map((p) => <li key={p.id} className="flex justify-between px-5 py-3 text-sm"><span>{dinheiro(p.valorCentavos)} · {data(p.pagoEm || p.createdAt)}</span><Selo>{p.status}</Selo></li>)}</ul>
+      {a.pagamentos.length === 0 ? <p className="px-4 py-3 text-sm text-slate-500">Nenhum pagamento registrado.</p> : (
+        <ul className="divide-y divide-slate-100">{a.pagamentos.map((p) => <li key={p.id} className="flex justify-between px-4 py-2.5 text-sm"><span>{dinheiro(p.valorCentavos)} · {data(p.pagoEm || p.createdAt)}</span><Selo>{p.status}</Selo></li>)}</ul>
       )}
     </Cartao>
   </div>
@@ -214,12 +214,12 @@ const Observacoes = ({ a, recarregar }) => {
   };
   return (
     <Cartao>
-      <div className="space-y-3 p-5">
+      <div className="space-y-3 p-4">
         <AreaTexto rotulo="Nova observação interna" value={texto} onChange={(e) => setTexto(e.target.value)} rows={3} ajuda="Visível só para a equipe." />
         <Botao onClick={salvar} disabled={!texto.trim()}>Adicionar</Botao>
       </div>
       <ul className="divide-y divide-slate-100 border-t border-slate-100">
-        {a.observacoes.map((o) => <li key={o.id} className="px-5 py-3"><p className="whitespace-pre-wrap text-sm text-slate-800">{o.texto}</p><p className="mt-1 text-xs text-slate-400">{o.autor?.nome || "—"} · {dataHora(o.createdAt)}</p></li>)}
+        {a.observacoes.map((o) => <li key={o.id} className="px-4 py-2.5"><p className="whitespace-pre-wrap text-sm text-slate-800">{o.texto}</p><p className="mt-1 text-xs text-slate-400">{o.autor?.nome || "—"} · {dataHora(o.createdAt)}</p></li>)}
       </ul>
     </Cartao>
   );
@@ -227,9 +227,9 @@ const Observacoes = ({ a, recarregar }) => {
 
 const Historico = ({ a }) => (
   <Cartao>
-    {a.historico.length === 0 ? <p className="px-5 py-4 text-sm text-slate-500">Nenhuma alteração registrada.</p> : (
+    {a.historico.length === 0 ? <p className="px-4 py-3 text-sm text-slate-500">Nenhuma alteração registrada.</p> : (
       <ul className="divide-y divide-slate-100">
-        {a.historico.map((h) => <li key={h.id} className="px-5 py-3 text-sm"><p className="font-medium text-slate-800">{h.acao.replaceAll("_", " ").toLowerCase()}</p><p className="text-xs text-slate-500">{h.Usuario?.nome || "sistema"} · {dataHora(h.createdAt)}</p></li>)}
+        {a.historico.map((h) => <li key={h.id} className="px-4 py-2.5 text-sm"><p className="font-medium text-slate-800">{h.acao.replaceAll("_", " ").toLowerCase()}</p><p className="text-xs text-slate-500">{h.Usuario?.nome || "sistema"} · {dataHora(h.createdAt)}</p></li>)}
       </ul>
     )}
   </Cartao>
@@ -255,11 +255,11 @@ const AlunoDetalhe = () => {
     historico: <Historico a={a} />,
   }[aba];
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <Link to="/admin/alunos" className="inline-flex items-center gap-1 text-sm font-medium text-slate-500 hover:text-marinho-800"><ArrowLeft className="size-4" aria-hidden /> Alunos</Link>
       <header className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-marinho-900">{a.usuario.nome}</h1>
+          <h1 className="text-xl font-semibold text-marinho-900">{a.usuario.nome}</h1>
           <p className="text-sm text-slate-500">{a.usuario.email} · {telefone(a.usuario.telefone)} · {PAPEL[a.usuario.papel]}</p>
         </div>
         <div className="flex items-center gap-2">

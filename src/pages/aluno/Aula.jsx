@@ -79,7 +79,7 @@ const PlayerYoutube = ({ aula, aoProgresso }) => {
 
   const posicoes = ["left-3 top-3", "right-3 top-3", "right-3 bottom-12", "left-3 bottom-12"];
   return (
-    <div className="relative aspect-video w-full overflow-hidden rounded-xl bg-black" onContextMenu={(e) => e.preventDefault()}>
+    <div className="relative aspect-video w-full overflow-hidden rounded-lg bg-black" onContextMenu={(e) => e.preventDefault()}>
       <div ref={alvo} className="absolute inset-0 size-full" />
       {aula.marcaDagua && (
         <span className={cx("pointer-events-none absolute select-none rounded bg-black/25 px-2 py-0.5 text-[11px] font-medium text-white/60 transition-all duration-1000", posicoes[posMarca])} aria-hidden>
@@ -114,7 +114,7 @@ const Anotacoes = ({ aulaId }) => {
   return (
     <Cartao>
       <CabecalhoCartao titulo="Minhas anotações" icone={StickyNote} descricao="Só você vê." />
-      <div className="space-y-3 p-5">
+      <div className="space-y-3 p-4">
         <AreaTexto rotulo="Nova anotação" rows={3} value={texto} onChange={(e) => setTexto(e.target.value)} maxLength={5000} />
         <Botao tamanho="sm" onClick={salvar} carregando={salvando} disabled={!texto.trim()}>Salvar anotação</Botao>
         {dados?.length > 0 && (
@@ -174,13 +174,13 @@ const Aula = () => {
   return (
     <div className="space-y-5">
       <button type="button" onClick={() => navegar(-1)} className="inline-flex items-center gap-1 text-sm font-medium text-slate-500 hover:text-marinho-800"><ArrowLeft className="size-4" aria-hidden /> Voltar</button>
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
         <div className="space-y-4 lg:col-span-2">
           {aula.videoId ? <PlayerYoutube key={aula.id} aula={aula} aoProgresso={callbackEstavel} /> : <Cartao className="p-8 text-center text-sm text-slate-500">Vídeo indisponível no momento.</Cartao>}
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div className="min-w-0">
               <p className="text-xs font-semibold uppercase tracking-wider text-ouro-600">{aula.recurso.titulo}</p>
-              <h1 className="mt-1 text-xl font-bold text-marinho-900">{aula.titulo}</h1>
+              <h1 className="mt-1 text-[15px] font-semibold text-marinho-900">{aula.titulo}</h1>
             </div>
             {progresso?.concluida ? (
               <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-3 py-1.5 text-sm font-semibold text-emerald-700"><CheckCircle2 className="size-4" aria-hidden /> Concluída</span>
@@ -196,14 +196,14 @@ const Aula = () => {
           </div>
         </div>
 
-        <div className="space-y-6">
+        <div className="space-y-4">
           {aula.lista.length > 1 && (
             <Cartao>
               <CabecalhoCartao titulo="Aulas deste módulo" />
               <ol className="max-h-80 divide-y divide-slate-100 overflow-y-auto">
                 {aula.lista.map((a, i) => (
                   <li key={a.id}>
-                    <Link to={`/aluno/aulas/${a.id}`} aria-current={a.id === aula.id ? "page" : undefined} className={cx("flex gap-3 px-5 py-2.5 text-sm hover:bg-slate-50", a.id === aula.id ? "bg-ouro-50 font-semibold text-marinho-900" : "text-slate-700")}>
+                    <Link to={`/aluno/aulas/${a.id}`} aria-current={a.id === aula.id ? "page" : undefined} className={cx("flex gap-3 px-4 py-2 text-sm hover:bg-slate-50", a.id === aula.id ? "bg-ouro-50 font-semibold text-marinho-900" : "text-slate-700")}>
                       <span className="w-5 shrink-0 text-slate-400">{i + 1}</span>{a.titulo}
                     </Link>
                   </li>
@@ -216,7 +216,7 @@ const Aula = () => {
               <CabecalhoCartao titulo="Material complementar" icone={FileText} />
               <ul className="divide-y divide-slate-100">
                 {aula.materiais.map((m) => (
-                  <li key={m.url}><a href={m.url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 px-5 py-3 text-sm font-medium text-marinho-700 hover:bg-slate-50"><FileText className="size-4 shrink-0" aria-hidden /> {m.titulo}</a></li>
+                  <li key={m.url}><a href={m.url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-marinho-700 hover:bg-slate-50"><FileText className="size-4 shrink-0" aria-hidden /> {m.titulo}</a></li>
                 ))}
               </ul>
             </Cartao>

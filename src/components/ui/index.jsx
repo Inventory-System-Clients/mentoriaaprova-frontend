@@ -7,11 +7,11 @@ const cx = (...c) => c.filter(Boolean).join(" ");
 const VARIANTES = {
   primario: "bg-marinho-900 text-white hover:bg-marinho-800 disabled:bg-marinho-300",
   destaque: "bg-ouro-400 text-marinho-950 hover:bg-ouro-300 disabled:bg-ouro-100 disabled:text-ouro-600",
-  secundario: "bg-white text-marinho-900 ring-1 ring-inset ring-slate-300 hover:bg-slate-50 disabled:text-slate-400",
+  secundario: "bg-white text-marinho-900 ring-1 ring-inset ring-slate-200 hover:bg-slate-50 hover:ring-slate-300 disabled:text-slate-400",
   fantasma: "text-marinho-800 hover:bg-marinho-50 disabled:text-slate-400",
   perigo: "bg-red-600 text-white hover:bg-red-700 disabled:bg-red-300",
 };
-const TAMANHOS = { sm: "h-8 px-3 text-sm gap-1.5", md: "h-10 px-4 text-sm gap-2", lg: "h-12 px-5 text-base gap-2" };
+const TAMANHOS = { sm: "h-7 px-2.5 text-[13px] gap-1.5", md: "h-9 px-3.5 text-[13px] gap-2", lg: "h-11 px-5 text-sm gap-2" };
 
 export const Botao = ({ variante = "primario", tamanho = "md", carregando, icone: Icone, className, children, disabled, ...props }) => (
   <button
@@ -19,7 +19,7 @@ export const Botao = ({ variante = "primario", tamanho = "md", carregando, icone
     {...props}
     disabled={disabled || carregando}
     className={cx(
-      "inline-flex items-center justify-center rounded-lg font-semibold transition-colors disabled:cursor-not-allowed",
+      "inline-flex items-center justify-center rounded-md font-medium transition-[background-color,transform] active:scale-[0.98] disabled:cursor-not-allowed disabled:active:scale-100",
       VARIANTES[variante],
       TAMANHOS[tamanho],
       className,
@@ -33,18 +33,18 @@ export const Botao = ({ variante = "primario", tamanho = "md", carregando, icone
 // ------------------------------------------------------------------ superfícies
 // Fundo branco por padrão; se a className já traz um fundo (bg-...), ele vale.
 export const Cartao = ({ className, children, as: Tag = "section", ...props }) => (
-  <Tag {...props} className={cx("rounded-card shadow-card ring-1 ring-slate-200/70", !/(^|\s)bg-/.test(className || "") && "bg-white", className)}>
+  <Tag {...props} className={cx("rounded-card ring-1 ring-slate-200", !/(^|\s)bg-/.test(className || "") && "bg-white", className)}>
     {children}
   </Tag>
 );
 
 export const CabecalhoCartao = ({ titulo, descricao, acao, icone: Icone }) => (
-  <div className="flex items-start justify-between gap-3 border-b border-slate-100 px-5 py-4">
+  <div className="flex items-center justify-between gap-3 border-b border-slate-100 px-4 py-2.5">
     <div className="flex min-w-0 items-start gap-3">
-      {Icone && <Icone className="mt-0.5 size-5 shrink-0 text-ouro-500" aria-hidden />}
+      {Icone && <Icone className="size-4 shrink-0 text-slate-400" aria-hidden />}
       <div className="min-w-0">
-        <h2 className="text-[15px] font-semibold text-marinho-900">{titulo}</h2>
-        {descricao && <p className="mt-0.5 text-sm text-slate-500">{descricao}</p>}
+        <h2 className="text-[13px] font-semibold text-marinho-900">{titulo}</h2>
+        {descricao && <p className="text-xs text-slate-500">{descricao}</p>}
       </div>
     </div>
     {acao && <div className="shrink-0 whitespace-nowrap">{acao}</div>}
@@ -52,11 +52,11 @@ export const CabecalhoCartao = ({ titulo, descricao, acao, icone: Icone }) => (
 );
 
 export const CabecalhoPagina = ({ titulo, descricao, acoes, voltar }) => (
-  <header className="mb-6 flex flex-wrap items-end justify-between gap-4">
+  <header className="mb-5 flex flex-wrap items-end justify-between gap-3">
     <div className="min-w-0">
       {voltar}
-      <h1 className="text-2xl font-bold tracking-tight text-marinho-900">{titulo}</h1>
-      {descricao && <p className="mt-1 max-w-2xl text-sm text-slate-500">{descricao}</p>}
+      <h1 className="text-xl font-semibold tracking-tight text-marinho-900">{titulo}</h1>
+      {descricao && <p className="mt-0.5 max-w-2xl text-[13px] text-slate-500">{descricao}</p>}
     </div>
     {acoes && <div className="flex flex-wrap gap-2">{acoes}</div>}
   </header>
@@ -71,7 +71,7 @@ const SELOS = {
   ouro: "bg-ouro-50 text-ouro-700 ring-ouro-500/30",
 };
 export const Selo = ({ tom = "neutro", children, className }) => (
-  <span className={cx("inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium ring-1 ring-inset ring-transparent", SELOS[tom], className)}>{children}</span>
+  <span className={cx("inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset ring-transparent", SELOS[tom], className)}>{children}</span>
 );
 
 // ------------------------------------------------------------------ progresso
@@ -103,11 +103,11 @@ export const AnelProgresso = ({ valor = 0, tamanho = 64, espessura = 6, children
 };
 
 // ------------------------------------------------------------------ formulários
-const classeCampo = "block w-full rounded-lg border-0 bg-white px-3 py-2 text-sm text-slate-900 ring-1 ring-inset ring-slate-300 placeholder:text-slate-400 focus:ring-2 focus:ring-inset focus:ring-marinho-600 disabled:bg-slate-50 disabled:text-slate-500";
+const classeCampo = "block w-full rounded-md border-0 bg-white px-2.5 py-1.5 text-[13px] text-slate-900 ring-1 ring-inset ring-slate-300 placeholder:text-slate-400 focus:ring-2 focus:ring-inset focus:ring-marinho-600 disabled:bg-slate-50 disabled:text-slate-500";
 
 const Rotulado = ({ id, rotulo, ajuda, erro, children, className }) => (
   <div className={className}>
-    {rotulo && <label htmlFor={id} className="mb-1.5 block text-sm font-medium text-slate-700">{rotulo}</label>}
+    {rotulo && <label htmlFor={id} className="mb-1 block text-xs font-medium text-slate-600">{rotulo}</label>}
     {children}
     {erro ? <p className="mt-1 text-xs text-red-600" role="alert">{erro}</p> : ajuda ? <p className="mt-1 text-xs text-slate-500">{ajuda}</p> : null}
   </div>
@@ -182,13 +182,13 @@ export const Modal = ({ aberto, aoFechar, titulo, children, rodape, largura = "m
   if (!aberto) return null;
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-marinho-950/50 p-0 sm:items-center sm:p-4" onMouseDown={(e) => e.target === e.currentTarget && aoFechar()}>
-      <div ref={ref} role="dialog" aria-modal="true" aria-label={titulo} className={cx("w-full animate-surgir rounded-t-2xl bg-white shadow-xl sm:rounded-2xl", largura)}>
-        <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4">
-          <h2 className="text-base font-semibold text-marinho-900">{titulo}</h2>
+      <div ref={ref} role="dialog" aria-modal="true" aria-label={titulo} className={cx("w-full animate-surgir rounded-t-xl bg-white shadow-flutuante sm:rounded-xl", largura)}>
+        <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3">
+          <h2 className="text-sm font-semibold text-marinho-900">{titulo}</h2>
           <button type="button" onClick={aoFechar} className="rounded-md p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600" aria-label="Fechar"><X className="size-5" /></button>
         </div>
-        <div className="max-h-[70vh] overflow-y-auto px-5 py-4">{children}</div>
-        {rodape && <div className="flex justify-end gap-2 border-t border-slate-100 px-5 py-3">{rodape}</div>}
+        <div className="max-h-[70vh] overflow-y-auto px-4 py-4">{children}</div>
+        {rodape && <div className="flex justify-end gap-2 border-t border-slate-100 bg-slate-50/60 px-4 py-2.5">{rodape}</div>}
       </div>
     </div>
   );
@@ -206,8 +206,8 @@ export const CarregandoPagina = () => (
 );
 
 export const Vazio = ({ icone: Icone = Info, titulo, descricao, acao }) => (
-  <div className="flex flex-col items-center justify-center px-6 py-12 text-center">
-    <div className="mb-3 grid size-12 place-items-center rounded-full bg-marinho-50"><Icone className="size-6 text-marinho-500" aria-hidden /></div>
+  <div className="flex flex-col items-center justify-center px-6 py-10 text-center">
+    <div className="mb-2 grid size-9 place-items-center rounded-md bg-slate-100"><Icone className="size-4 text-slate-500" aria-hidden /></div>
     <p className="font-semibold text-marinho-900">{titulo}</p>
     {descricao && <p className="mt-1 max-w-sm text-sm text-slate-500">{descricao}</p>}
     {acao && <div className="mt-4">{acao}</div>}
@@ -221,12 +221,12 @@ export const ErroCarga = ({ erro, tentarDeNovo }) => (
 );
 
 export const Indicador = ({ rotulo, valor, detalhe, icone: Icone, tom = "marinho" }) => (
-  <Cartao className="p-4">
+  <Cartao className="p-3.5">
     <div className="flex items-center justify-between">
-      <p className="text-sm font-medium text-slate-500">{rotulo}</p>
+      <p className="text-xs font-medium text-slate-500">{rotulo}</p>
       {Icone && <Icone className={cx("size-5", tom === "ouro" ? "text-ouro-500" : tom === "perigo" ? "text-red-500" : "text-marinho-400")} aria-hidden />}
     </div>
-    <p className="mt-2 text-2xl font-bold tracking-tight text-marinho-900">{valor}</p>
+    <p className="mt-1 text-xl font-semibold tracking-tight text-marinho-900">{valor}</p>
     {detalhe && <p className="mt-1 text-xs text-slate-500">{detalhe}</p>}
   </Cartao>
 );

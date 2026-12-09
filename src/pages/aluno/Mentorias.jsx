@@ -25,7 +25,7 @@ const Mentorias = () => {
                     <div className="grid size-full place-items-center"><BookOpen className="size-8 text-ouro-300" aria-hidden /></div>
                   )}
                 </div>
-                <div className="p-5">
+                <div className="p-4">
                   <h2 className="font-semibold text-marinho-900">{m.nome}</h2>
                   <p className="mt-0.5 text-xs text-slate-500">{[m.banca, m.cargo].filter(Boolean).join(" · ") || "Preparação completa"}</p>
                   <div className="mt-4 flex items-baseline justify-between text-sm">

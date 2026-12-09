@@ -22,17 +22,17 @@ const SistemaAntigo = () => {
   if (carregando && !dados) return <CarregandoPagina />;
   if (erro) return <ErroCarga erro={erro} tentarDeNovo={recarregar} />;
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <CabecalhoPagina titulo="Sistema antigo" descricao={`Leitura contínua (somente leitura) de ${dados.url}. Nada é alterado lá.`}
         acoes={<><Botao variante="secundario" onClick={() => sincronizar(true)} disabled={dados.emAndamento || !dados.configurado}>Reler tudo</Botao><Botao icone={RefreshCw} onClick={() => sincronizar(false)} carregando={dados.emAndamento} disabled={!dados.configurado}>Sincronizar agora</Botao></>} />
-      <Cartao className="p-5 text-sm text-slate-600">
+      <Cartao className="p-4 text-sm text-slate-600">
         {dados.configurado ? <>Sincronização automática: <strong>{dados.intervaloMinutos ? `a cada ${dados.intervaloMinutos} min` : "desligada"}</strong>. Alunos, matrículas, metas, questões, avaliações e videoaulas feitos no sistema antigo aparecem aqui; as notas antigas são recalculadas pelo gabarito.</> : "Chave de exportação não configurada no servidor (LEGADO_EXPORT_KEY)."}
       </Cartao>
       <Cartao>
         <CabecalhoCartao titulo="Histórico" />
         <ul className="divide-y divide-slate-100">
           {dados.historico.map((s) => (
-            <li key={s.id} className="px-5 py-3 text-sm">
+            <li key={s.id} className="px-4 py-2.5 text-sm">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="font-medium text-slate-800">{dataHora(s.inicio)} · {s.resumo?.modo || "—"} · {s.origem}</span>
                 <Selo tom={s.status === "concluida" ? "sucesso" : s.status === "falhou" ? "perigo" : "alerta"}>{s.status}</Selo>

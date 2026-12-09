@@ -1,39 +1,18 @@
-import { lazy, Suspense } from "react";
+import { Suspense } from "react";
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { AuthProvider, useAuth } from "./contexts/AuthContext";
-import { AvisoProvider, CarregandoPagina } from "./components/ui";
+import { AvisoProvider } from "./components/ui";
 import { LayoutAluno, LayoutAdmin } from "./components/layout/Layouts";
+import { Telas } from "./rotas";
 
-// Cada tela é um pacote separado: o aluno não baixa o código do painel admin.
-const Login = lazy(() => import("./pages/publico/Login"));
-const RedefinirSenha = lazy(() => import("./pages/publico/RedefinirSenha"));
+const T = Telas;
 
-const Inicio = lazy(() => import("./pages/aluno/Inicio"));
-const Mentorias = lazy(() => import("./pages/aluno/Mentorias"));
-const Trilha = lazy(() => import("./pages/aluno/Trilha"));
-const Avaliacao = lazy(() => import("./pages/aluno/Avaliacao"));
-const Aula = lazy(() => import("./pages/aluno/Aula"));
-const AulasGravadas = lazy(() => import("./pages/aluno/AulasGravadas"));
-const Desempenho = lazy(() => import("./pages/aluno/Desempenho"));
-const Conquistas = lazy(() => import("./pages/aluno/Conquistas"));
-const Perfil = lazy(() => import("./pages/aluno/Perfil"));
-const Assinatura = lazy(() => import("./pages/aluno/Assinatura"));
-
-const Painel = lazy(() => import("./pages/admin/Painel"));
-const Risco = lazy(() => import("./pages/admin/Risco"));
-const Alunos = lazy(() => import("./pages/admin/Alunos"));
-const AlunoDetalhe = lazy(() => import("./pages/admin/AlunoDetalhe"));
-const MentoriasAdmin = lazy(() => import("./pages/admin/Mentorias"));
-const Financeiro = lazy(() => import("./pages/admin/Financeiro"));
-const Configuracoes = lazy(() => import("./pages/admin/Configuracoes"));
-const SistemaAntigo = lazy(() => import("./pages/admin/SistemaAntigo"));
-const Auditoria = lazy(() => import("./pages/admin/Auditoria"));
-const Reportes = lazy(() => import("./pages/admin/Reportes"));
+const TelaCheia = () => <div className="fixed inset-x-0 top-0 h-0.5 overflow-hidden bg-transparent"><div className="h-full w-1/3 animate-barra bg-ouro-400" /></div>;
 
 const Protegida = ({ equipe, children }) => {
   const { usuario, carregando, ehEquipe } = useAuth();
   const local = useLocation();
-  if (carregando) return <div className="p-8"><CarregandoPagina /></div>;
+  if (carregando) return <TelaCheia />;
   if (!usuario) return <Navigate to="/login" replace state={{ de: local.pathname }} />;
   if (equipe && !ehEquipe) return <Navigate to="/aluno" replace />;
   return children;
@@ -41,7 +20,7 @@ const Protegida = ({ equipe, children }) => {
 
 const Raiz = () => {
   const { usuario, carregando, ehEquipe } = useAuth();
-  if (carregando) return null;
+  if (carregando) return <TelaCheia />;
   if (!usuario) return <Navigate to="/login" replace />;
   return <Navigate to={ehEquipe ? "/admin" : "/aluno"} replace />;
 };
@@ -50,36 +29,37 @@ const App = () => (
   <BrowserRouter>
     <AuthProvider>
       <AvisoProvider>
-        <Suspense fallback={<div className="p-8"><CarregandoPagina /></div>}>
+        <Suspense fallback={<TelaCheia />}>
           <Routes>
             <Route path="/" element={<Raiz />} />
-            <Route path="/login" element={<Login />} />
-            <Route path="/redefinir-senha" element={<RedefinirSenha />} />
+            <Route path="/login" element={<T.login />} />
+            <Route path="/redefinir-senha" element={<T.redefinir />} />
 
+            {/* Os layouts têm o próprio Suspense: menu e topo ficam na tela enquanto a aba carrega. */}
             <Route path="/aluno" element={<Protegida><LayoutAluno /></Protegida>}>
-              <Route index element={<Inicio />} />
-              <Route path="mentorias" element={<Mentorias />} />
-              <Route path="mentorias/:id" element={<Trilha />} />
-              <Route path="avaliacoes/:id" element={<Avaliacao />} />
-              <Route path="aulas/:id" element={<Aula />} />
-              <Route path="aulas-gravadas" element={<AulasGravadas />} />
-              <Route path="desempenho" element={<Desempenho />} />
-              <Route path="conquistas" element={<Conquistas />} />
-              <Route path="perfil" element={<Perfil />} />
-              <Route path="assinatura" element={<Assinatura />} />
+              <Route index element={<T.inicio />} />
+              <Route path="mentorias" element={<T.mentorias />} />
+              <Route path="mentorias/:id" element={<T.trilha />} />
+              <Route path="avaliacoes/:id" element={<T.avaliacao />} />
+              <Route path="aulas/:id" element={<T.aula />} />
+              <Route path="aulas-gravadas" element={<T.gravadas />} />
+              <Route path="desempenho" element={<T.desempenho />} />
+              <Route path="conquistas" element={<T.conquistas />} />
+              <Route path="perfil" element={<T.perfil />} />
+              <Route path="assinatura" element={<T.assinatura />} />
             </Route>
 
             <Route path="/admin" element={<Protegida equipe><LayoutAdmin /></Protegida>}>
-              <Route index element={<Painel />} />
-              <Route path="risco" element={<Risco />} />
-              <Route path="alunos" element={<Alunos />} />
-              <Route path="alunos/:id" element={<AlunoDetalhe />} />
-              <Route path="mentorias" element={<MentoriasAdmin />} />
-              <Route path="financeiro" element={<Financeiro />} />
-              <Route path="configuracoes" element={<Configuracoes />} />
-              <Route path="sistema-antigo" element={<SistemaAntigo />} />
-              <Route path="auditoria" element={<Auditoria />} />
-              <Route path="reportes" element={<Reportes />} />
+              <Route index element={<T.painel />} />
+              <Route path="risco" element={<T.risco />} />
+              <Route path="alunos" element={<T.alunos />} />
+              <Route path="alunos/:id" element={<T.alunoDetalhe />} />
+              <Route path="mentorias" element={<T.mentoriasAdmin />} />
+              <Route path="financeiro" element={<T.financeiro />} />
+              <Route path="configuracoes" element={<T.configuracoes />} />
+              <Route path="sistema-antigo" element={<T.sistemaAntigo />} />
+              <Route path="auditoria" element={<T.auditoria />} />
+              <Route path="reportes" element={<T.reportes />} />
             </Route>
 
             <Route path="*" element={<Navigate to="/" replace />} />

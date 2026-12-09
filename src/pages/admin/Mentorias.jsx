@@ -44,20 +44,20 @@ const Mentorias = () => {
   if (carregando && !dados) return <CarregandoPagina />;
   if (erro) return <ErroCarga erro={erro} tentarDeNovo={recarregar} />;
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <CabecalhoPagina titulo="Mentorias e regras" descricao="A estrutura (metas, disciplinas e etapas) ainda vem do sistema antigo pela sincronização. Aqui você define as regras de aprovação de cada mentoria." />
       <Cartao>
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead className="bg-slate-50 text-left text-xs uppercase tracking-wider text-slate-500">
-              <tr><th className="px-5 py-2.5">Mentoria</th><th className="px-3 py-2.5 text-right">Alunos</th><th className="px-3 py-2.5 text-right">Metas</th><th className="px-3 py-2.5 text-right">Etapas</th><th className="px-3 py-2.5">Regras</th><th className="px-3 py-2.5" /></tr>
+              <tr><th className="px-4 py-2">Mentoria</th><th className="px-3 py-2.5 text-right">Alunos</th><th className="px-3 py-2.5 text-right">Metas</th><th className="px-3 py-2.5 text-right">Etapas</th><th className="px-3 py-2.5">Regras</th><th className="px-3 py-2.5" /></tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
               {dados.map((m) => {
                 const proprias = Object.keys(m.regras || {}).length;
                 return (
                   <tr key={m.id} className="hover:bg-slate-50">
-                    <td className="px-5 py-3"><p className="font-medium text-marinho-900">{m.nome}</p><p className="text-xs text-slate-500">{[m.banca, m.cargo].filter(Boolean).join(" · ") || "—"}</p></td>
+                    <td className="px-4 py-2.5"><p className="font-medium text-marinho-900">{m.nome}</p><p className="text-xs text-slate-500">{[m.banca, m.cargo].filter(Boolean).join(" · ") || "—"}</p></td>
                     <td className="px-3 py-3 text-right">{m.alunos}</td>
                     <td className="px-3 py-3 text-right">{m.metas}</td>
                     <td className="px-3 py-3 text-right">{m.ciclos}</td>

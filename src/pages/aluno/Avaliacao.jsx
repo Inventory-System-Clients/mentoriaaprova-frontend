@@ -131,6 +131,27 @@ const Avaliacao = () => {
 
   const esgotou = useCallback(() => { avisar("O tempo acabou. Sua avaliação foi entregue.", "erro"); recarregar(); }, [avisar, recarregar]);
 
+  // Atalhos: A–E ou 1–5 marcam (C/E no Certo/Errado), ← → navegam, Enter avança.
+  useEffect(() => {
+    if (!av || av.status !== "aberta" || confirmar || reportar) return undefined;
+    const tecla = (e) => {
+      if (e.ctrlKey || e.metaKey || e.altKey || ["INPUT", "TEXTAREA", "SELECT"].includes(e.target.tagName)) return;
+      const questao = av.questoes[atual];
+      if (!questao) return;
+      const chaves = Object.keys(questao.alternativas);
+      const k = e.key.toLowerCase();
+      let escolha = null;
+      if (questao.tipo === "ce") escolha = k === "c" || k === "1" ? "certo" : k === "e" || k === "2" ? "errado" : null;
+      else if (/^[1-5]$/.test(k)) escolha = chaves[Number(k) - 1];
+      else if (/^[a-e]$/.test(k)) escolha = chaves.find((c) => c.toLowerCase() === k);
+      if (escolha && chaves.includes(escolha)) { e.preventDefault(); responder(questao, escolha); return; }
+      if (e.key === "ArrowRight" || e.key === "Enter") { e.preventDefault(); setAtual((i) => Math.min(av.questoes.length - 1, i + 1)); }
+      if (e.key === "ArrowLeft") { e.preventDefault(); setAtual((i) => Math.max(0, i - 1)); }
+    };
+    window.addEventListener("keydown", tecla);
+    return () => window.removeEventListener("keydown", tecla);
+  });
+
   if (carregando && !av) return <CarregandoPagina />;
   if (erro) return <ErroCarga erro={erro} tentarDeNovo={recarregar} />;
 
@@ -149,14 +170,14 @@ const Avaliacao = () => {
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="text-xs font-semibold uppercase tracking-wider text-ouro-600">{av.ciclo ? `${av.ciclo.meta} · ${TIPO_CICLO[av.ciclo.tipo]}` : "Avaliação"} · tentativa {av.tentativaNumero}</p>
-          <h1 className="mt-1 text-xl font-bold text-marinho-900">{av.ciclo?.disciplina || av.ciclo?.titulo}</h1>
+          <h1 className="mt-1 text-[15px] font-semibold text-marinho-900">{av.ciclo?.disciplina || av.ciclo?.titulo}</h1>
           <p className="text-sm text-slate-500">{av.ciclo?.titulo}</p>
         </div>
         {!finalizada && av.tempoLimiteSegundos && <Cronometro inicio={av.iniciadoEm} limite={av.tempoLimiteSegundos} aoEsgotar={esgotou} />}
       </header>
 
       {finalizada && (resultado ? <Resultado r={resultado} av={av} /> : av.resultado && (
-        <Cartao className="flex flex-wrap items-center justify-between gap-3 p-5">
+        <Cartao className="flex flex-wrap items-center justify-between gap-3 p-4">
           <div className="flex items-center gap-3">
             {av.resultado.aprovado ? <CheckCircle2 className="size-7 text-emerald-500" aria-hidden /> : <XCircle className="size-7 text-red-400" aria-hidden />}
             <div>
@@ -192,7 +213,7 @@ const Avaliacao = () => {
       )}
 
       {!finalizada && q && (
-        <Cartao className="p-5 sm:p-6" key={q.id}>
+        <Cartao className="p-4 sm:p-5" key={q.id}>
           <div className="mb-3 flex flex-wrap items-center gap-2 text-xs text-slate-500">
             <span className="font-semibold text-marinho-900">Questão {atual + 1}</span>
             {[q.banca, q.orgao, q.ano].filter(Boolean).map((t) => <Selo key={t}>{t}</Selo>)}
@@ -205,7 +226,7 @@ const Avaliacao = () => {
             {Object.entries(q.alternativas).map(([chave, texto]) => {
               const marcada = q.resposta === chave;
               return (
-                <label key={chave} className={cx("flex cursor-pointer items-start gap-3 rounded-xl p-3 ring-1 transition-colors", marcada ? "bg-marinho-50 ring-2 ring-marinho-700" : "ring-slate-200 hover:bg-slate-50")}>
+                <label key={chave} className={cx("flex cursor-pointer items-start gap-3 rounded-lg p-3 ring-1 transition-colors", marcada ? "bg-marinho-50 ring-2 ring-marinho-700" : "ring-slate-200 hover:bg-slate-50")}>
                   <input type="radio" name={`q-${q.id}`} value={chave} checked={marcada} onChange={() => responder(q, chave)} className="sr-only" />
                   <span className={cx("grid size-7 shrink-0 place-items-center rounded-full text-xs font-bold uppercase", marcada ? "bg-marinho-900 text-white" : "bg-slate-100 text-slate-600")}>{q.tipo === "ce" ? (chave === "certo" ? "C" : "E") : chave}</span>
                   {q.tipo === "ce" ? <span className="pt-1 text-sm font-medium">{rotuloAlternativa(q.tipo, chave)}</span> : <Html html={texto} className="pt-0.5" />}
@@ -213,7 +234,8 @@ const Avaliacao = () => {
               );
             })}
           </fieldset>
-          <div className="mt-6 flex items-center justify-between gap-2">
+          <p className="mt-4 hidden text-[11px] text-slate-400 sm:block">Atalhos: {q.tipo === "ce" ? "C = certo, E = errado" : "A–E ou 1–5 para marcar"} · ← → para navegar · Enter para a próxima</p>
+          <div className="mt-3 flex items-center justify-between gap-2">
             <Botao variante="secundario" icone={ArrowLeft} onClick={() => setAtual((i) => Math.max(0, i - 1))} disabled={atual === 0}>Anterior</Botao>
             <button type="button" onClick={() => setReportar(q.id)} className="inline-flex items-center gap-1 text-xs text-slate-400 hover:text-slate-600"><Flag className="size-3.5" aria-hidden /> Reportar</button>
             {atual < av.questoes.length - 1 ? (
@@ -227,9 +249,9 @@ const Avaliacao = () => {
 
       {finalizada && (
         <section className="space-y-4" aria-label="Gabarito comentado">
-          <h2 className="text-lg font-semibold text-marinho-900">Gabarito comentado</h2>
+          <h2 className="text-[15px] font-semibold text-marinho-900">Gabarito comentado</h2>
           {av.questoes.map((x, i) => (
-            <Cartao key={x.id} className="p-5">
+            <Cartao key={x.id} className="p-4">
               <div className="mb-3 flex flex-wrap items-center gap-2 text-xs">
                 <span className="font-semibold text-marinho-900">Questão {i + 1}</span>
                 {x.acertou === true && <Selo tom="sucesso">Acertou</Selo>}
@@ -243,7 +265,7 @@ const Avaliacao = () => {
                   const correta = x.respostaCorreta === chave;
                   const marcada = x.resposta === chave;
                   return (
-                    <li key={chave} className={cx("flex items-start gap-3 rounded-xl p-3 ring-1", correta ? "bg-emerald-50 ring-emerald-300" : marcada ? "bg-red-50 ring-red-200" : "ring-slate-200")}>
+                    <li key={chave} className={cx("flex items-start gap-3 rounded-lg p-3 ring-1", correta ? "bg-emerald-50 ring-emerald-300" : marcada ? "bg-red-50 ring-red-200" : "ring-slate-200")}>
                       <span className={cx("grid size-7 shrink-0 place-items-center rounded-full text-xs font-bold uppercase", correta ? "bg-emerald-500 text-white" : marcada ? "bg-red-400 text-white" : "bg-slate-100 text-slate-600")}>{x.tipo === "ce" ? (chave === "certo" ? "C" : "E") : chave}</span>
                       {x.tipo === "ce" ? <span className="pt-1 text-sm">{rotuloAlternativa(x.tipo, chave)}</span> : <Html html={texto} className="pt-0.5 text-sm" />}
                     </li>
