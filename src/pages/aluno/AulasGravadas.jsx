@@ -35,7 +35,7 @@ const AulasGravadas = () => {
             <div className="relative sm:w-64">
               <Search className="pointer-events-none absolute left-2.5 top-2 size-4 text-slate-400" aria-hidden />
               <input type="search" value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Buscar aula" aria-label="Buscar aula"
-                className="h-8 w-full rounded-md border-0 bg-white pl-8 pr-2 text-[13px] ring-1 ring-inset ring-slate-300 focus:ring-2 focus:ring-marinho-600" />
+                className="h-8 w-full rounded-md border-0 bg-white pl-8 pr-2 text-[0.8125rem] ring-1 ring-inset ring-slate-300 focus:ring-2 focus:ring-marinho-600" />
             </div>
           </div>
           <Cartao>
@@ -48,8 +48,8 @@ const AulasGravadas = () => {
                         {a.concluida ? <CheckCircle2 className="size-4 text-emerald-600" aria-label="Assistida" /> : <PlayCircle className="size-4 text-ouro-300" aria-hidden />}
                       </span>
                       <div className="min-w-0 flex-1">
-                        <p className="truncate text-[13px] font-medium text-marinho-900">{a.titulo}</p>
-                        <div className="mt-0.5 flex items-center gap-2 text-[11.5px] text-slate-500">
+                        <p className="truncate text-[0.8125rem] font-medium text-marinho-900">{a.titulo}</p>
+                        <div className="mt-0.5 flex items-center gap-2 text-[0.7188rem] text-slate-500">
                           {a.recurso.duracao && <span className="inline-flex items-center gap-1"><Clock className="size-3" aria-hidden /> {a.recurso.duracao}</span>}
                           {a.percentual > 0 && !a.concluida && (
                             <span className="inline-flex items-center gap-1.5">
@@ -59,7 +59,7 @@ const AulasGravadas = () => {
                           )}
                         </div>
                       </div>
-                      <span className="text-[12px] font-medium text-marinho-700 opacity-0 transition-opacity group-hover:opacity-100">{a.percentual > 0 && !a.concluida ? "Continuar" : "Assistir"}</span>
+                      <span className="text-[0.75rem] font-medium text-marinho-700 opacity-0 transition-opacity group-hover:opacity-100">{a.percentual > 0 && !a.concluida ? "Continuar" : "Assistir"}</span>
                     </Link>
                   </li>
                 ))}

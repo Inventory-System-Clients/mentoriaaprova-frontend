@@ -75,22 +75,22 @@ const Matriculas = ({ a, recarregar }) => {
     <Cartao>
       <CabecalhoCartao titulo="Matrículas" />
       <ul className="divide-y divide-slate-100">
-        {a.usuario.Matriculas.length === 0 && <li className="px-4 py-3 text-[13px] text-slate-500">Nenhuma matrícula.</li>}
+        {a.usuario.Matriculas.length === 0 && <li className="px-4 py-3 text-[0.8125rem] text-slate-500">Nenhuma matrícula.</li>}
         {a.usuario.Matriculas.map((m) => (
           <li key={m.id} className="px-4 py-2.5">
             <div className="flex items-start justify-between gap-2">
-              <p className="min-w-0 text-[13px] font-medium leading-snug text-slate-800">{m.Mentoria?.nome}</p>
+              <p className="min-w-0 text-[0.8125rem] font-medium leading-snug text-slate-800">{m.Mentoria?.nome}</p>
               <select value={m.status} onChange={(e) => salvar(m.mentoriaId, e.target.value)} aria-label={`Situação da matrícula em ${m.Mentoria?.nome}`}
-                className={cx("shrink-0 rounded border-0 py-0.5 pl-1.5 pr-6 text-[11.5px] font-medium ring-1 ring-inset", m.status === "ativa" ? "bg-emerald-50 text-emerald-700 ring-emerald-200" : "bg-slate-50 text-slate-600 ring-slate-200")}>
+                className={cx("shrink-0 rounded border-0 py-0.5 pl-1.5 pr-6 text-[0.7188rem] font-medium ring-1 ring-inset", m.status === "ativa" ? "bg-emerald-50 text-emerald-700 ring-emerald-200" : "bg-slate-50 text-slate-600 ring-slate-200")}>
                 {["ativa", "pausada", "cancelada", "concluida"].map((s) => <option key={s} value={s}>{s}</option>)}
               </select>
             </div>
-            <p className="text-[11.5px] text-slate-500">desde {data(m.dataInicio)}{m.dataFim ? ` · até ${data(m.dataFim)}` : ""} · {m.origem}</p>
+            <p className="text-[0.7188rem] text-slate-500">desde {data(m.dataInicio)}{m.dataFim ? ` · até ${data(m.dataFim)}` : ""} · {m.origem}</p>
           </li>
         ))}
       </ul>
       <div className="flex gap-2 border-t border-slate-100 p-2.5">
-        <select value={nova} onChange={(e) => setNova(e.target.value)} aria-label="Nova matrícula" className="min-w-0 flex-1 rounded-md border-0 py-1 text-[12.5px] ring-1 ring-inset ring-slate-300">
+        <select value={nova} onChange={(e) => setNova(e.target.value)} aria-label="Nova matrícula" className="min-w-0 flex-1 rounded-md border-0 py-1 text-[0.7812rem] ring-1 ring-inset ring-slate-300">
           <option value="">Matricular em…</option>
           {mentorias?.filter((m) => !jaTem.has(m.id)).map((m) => <option key={m.id} value={m.id}>{m.nome}</option>)}
         </select>
@@ -128,11 +128,11 @@ const Progresso = ({ a, recarregar }) => {
         <Cartao key={p.mentoriaId}>
           <div className="flex items-center gap-3 border-b border-slate-100 px-4 py-3">
             <div className="min-w-0 flex-1">
-              <h3 className="truncate text-[13px] font-semibold text-marinho-900">{p.mentoria}</h3>
-              <p className="truncate text-[11.5px] text-slate-500">{p.progresso.aprovados}/{p.progresso.total} etapas · próxima: {p.proximoPasso?.ciclo.titulo || "—"}</p>
+              <h3 className="truncate text-[0.8125rem] font-semibold text-marinho-900">{p.mentoria}</h3>
+              <p className="truncate text-[0.7188rem] text-slate-500">{p.progresso.aprovados}/{p.progresso.total} etapas · próxima: {p.proximoPasso?.ciclo.titulo || "—"}</p>
             </div>
             <div className="w-24 text-right">
-              <span className="text-[15px] font-semibold text-marinho-900">{p.progresso.percentual}%</span>
+              <span className="text-[0.9375rem] font-semibold text-marinho-900">{p.progresso.percentual}%</span>
               <BarraProgresso valor={p.progresso.percentual} fina tom="ouro" className="mt-1" />
             </div>
           </div>
@@ -141,18 +141,18 @@ const Progresso = ({ a, recarregar }) => {
               const atual = m.status !== "concluida" && m.aprovados > 0;
               return (
                 <details key={m.id} className="group" open={atual}>
-                  <summary className="flex cursor-pointer list-none items-center gap-3 px-4 py-2 text-[13px] hover:bg-slate-50 [&::-webkit-details-marker]:hidden">
+                  <summary className="flex cursor-pointer list-none items-center gap-3 px-4 py-2 text-[0.8125rem] hover:bg-slate-50 [&::-webkit-details-marker]:hidden">
                     <ChevronRight className="size-3.5 shrink-0 text-slate-400 transition-transform group-open:rotate-90" aria-hidden />
                     <span className={cx("min-w-0 flex-1 truncate", m.status === "concluida" ? "text-slate-500" : "font-medium text-slate-800")}>{m.titulo}</span>
                     {m.status === "concluida" ? <Selo tom="sucesso">Concluída</Selo> : <BarraProgresso valor={m.percentual} fina tom="ouro" className="hidden w-24 sm:block" rotulo={m.titulo} />}
-                    <span className="w-10 text-right text-[11.5px] tabular-nums text-slate-500">{m.aprovados}/{m.total}</span>
+                    <span className="w-10 text-right text-[0.7188rem] tabular-nums text-slate-500">{m.aprovados}/{m.total}</span>
                   </summary>
                   <ul className="border-t border-slate-100 bg-slate-50/50 py-1 pl-10 pr-2">
                     {m.disciplinas.flatMap((d) => d.ciclos.map((c) => ({ ...c, disciplina: d.nome }))).map((c) => (
-                      <li key={c.id} className="flex items-center gap-2.5 py-1 text-[12.5px]">
+                      <li key={c.id} className="flex items-center gap-2.5 py-1 text-[0.7812rem]">
                         <IconeEtapa c={c} />
                         <span className="min-w-0 flex-1 truncate text-slate-700">{c.disciplina} <span className="text-slate-400">· {c.conteudo?.nome || TIPO_CICLO[c.tipo]}</span></span>
-                        <span className="shrink-0 text-[11.5px] tabular-nums text-slate-500">
+                        <span className="shrink-0 text-[0.7188rem] tabular-nums text-slate-500">
                           {c.tentativasUsadas ? <><strong className={cx("font-semibold", c.status === "aprovado" ? "text-emerald-600" : "text-slate-700")}>{pct(c.melhorPercentual)}</strong> · {c.tentativasUsadas}x</> : "—"}
                           {c.passadoDireto && <Selo className="ml-1.5" tom="ouro">manual</Selo>}
                         </span>
@@ -167,13 +167,13 @@ const Progresso = ({ a, recarregar }) => {
         </Cartao>
       ))}
       <Modal aberto={Boolean(etapa)} aoFechar={() => setEtapa(null)} titulo="Ajustar etapa">
-        <p className="mb-3 text-[13px] text-slate-600">{etapa?.disciplina} · {etapa?.titulo}</p>
+        <p className="mb-3 text-[0.8125rem] text-slate-600">{etapa?.disciplina} · {etapa?.titulo}</p>
         <div className="grid gap-2 sm:grid-cols-2">
           {ACOES_CICLO.map((x) => (
             <button key={x.acao} type="button" disabled={Boolean(executando)} onClick={() => executar(x.acao)}
               className="flex items-start gap-2.5 rounded-md p-2.5 text-left ring-1 ring-slate-200 hover:bg-slate-50 hover:ring-slate-300 disabled:opacity-50">
               <x.icone className="mt-0.5 size-4 shrink-0 text-marinho-700" aria-hidden />
-              <span><span className="block text-[13px] font-medium text-marinho-900">{x.rotulo}</span><span className="block text-[11.5px] text-slate-500">{x.desc}</span></span>
+              <span><span className="block text-[0.8125rem] font-medium text-marinho-900">{x.rotulo}</span><span className="block text-[0.7188rem] text-slate-500">{x.desc}</span></span>
             </button>
           ))}
         </div>
@@ -193,12 +193,12 @@ const Avaliacoes = ({ a }) => (
             <li key={v.id} className="flex items-center gap-3 px-4 py-2">
               {v.aprovado ? <CheckCircle2 className="size-4 shrink-0 text-emerald-500" aria-label="Aprovada" /> : <XCircle className="size-4 shrink-0 text-red-400" aria-label="Não aprovada" />}
               <div className="min-w-0 flex-1">
-                <p className="truncate text-[13px] text-slate-800">{v.Ciclo?.Disciplina?.nome} <span className="text-slate-400">· {v.meta} · {TIPO_CICLO[v.Ciclo?.tipo]}</span></p>
-                <p className="text-[11.5px] text-slate-500">{dataHora(v.finalizadoEm)}{v.origem === "legado" && " · sistema antigo"}</p>
+                <p className="truncate text-[0.8125rem] text-slate-800">{v.Ciclo?.Disciplina?.nome} <span className="text-slate-400">· {v.meta} · {TIPO_CICLO[v.Ciclo?.tipo]}</span></p>
+                <p className="text-[0.7188rem] text-slate-500">{dataHora(v.finalizadoEm)}{v.origem === "legado" && " · sistema antigo"}</p>
               </div>
               <div className="text-right">
-                <p className={cx("text-[13px] font-semibold tabular-nums", v.aprovado ? "text-emerald-600" : "text-red-600")}>{pct(v.percentual)}</p>
-                {divergente && <p className="text-[10.5px] text-amber-600" title="Nota gravada no sistema antigo, antes do recálculo pelo gabarito">antigo {pct(v.percentualOriginal)}</p>}
+                <p className={cx("text-[0.8125rem] font-semibold tabular-nums", v.aprovado ? "text-emerald-600" : "text-red-600")}>{pct(v.percentual)}</p>
+                {divergente && <p className="text-[0.6562rem] text-amber-600" title="Nota gravada no sistema antigo, antes do recálculo pelo gabarito">antigo {pct(v.percentualOriginal)}</p>}
               </div>
             </li>
           );
@@ -212,14 +212,14 @@ const Financeiro = ({ a }) => (
   <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
     <Cartao>
       <CabecalhoCartao titulo="Assinaturas" />
-      {a.assinaturas.length === 0 ? <p className="px-4 py-3 text-[13px] text-slate-500">Nenhuma assinatura — matrícula manual ou do sistema antigo.</p> : (
-        <ul className="divide-y divide-slate-100">{a.assinaturas.map((s) => <li key={s.id} className="flex items-center justify-between gap-2 px-4 py-2 text-[13px]"><span className="min-w-0 truncate">{s.Plano?.nome} · {dinheiro(s.valorCentavos)}</span><Selo tom={STATUS_PAG[s.status]}>{s.status}</Selo></li>)}</ul>
+      {a.assinaturas.length === 0 ? <p className="px-4 py-3 text-[0.8125rem] text-slate-500">Nenhuma assinatura — matrícula manual ou do sistema antigo.</p> : (
+        <ul className="divide-y divide-slate-100">{a.assinaturas.map((s) => <li key={s.id} className="flex items-center justify-between gap-2 px-4 py-2 text-[0.8125rem]"><span className="min-w-0 truncate">{s.Plano?.nome} · {dinheiro(s.valorCentavos)}</span><Selo tom={STATUS_PAG[s.status]}>{s.status}</Selo></li>)}</ul>
       )}
     </Cartao>
     <Cartao>
       <CabecalhoCartao titulo="Pagamentos" />
-      {a.pagamentos.length === 0 ? <p className="px-4 py-3 text-[13px] text-slate-500">Nenhum pagamento registrado.</p> : (
-        <ul className="divide-y divide-slate-100">{a.pagamentos.map((p) => <li key={p.id} className="flex items-center justify-between gap-2 px-4 py-2 text-[13px]"><span>{dinheiro(p.valorCentavos)} <span className="text-slate-400">· {data(p.pagoEm || p.createdAt)}</span></span><Selo tom={STATUS_PAG[p.status]}>{p.status}</Selo></li>)}</ul>
+      {a.pagamentos.length === 0 ? <p className="px-4 py-3 text-[0.8125rem] text-slate-500">Nenhum pagamento registrado.</p> : (
+        <ul className="divide-y divide-slate-100">{a.pagamentos.map((p) => <li key={p.id} className="flex items-center justify-between gap-2 px-4 py-2 text-[0.8125rem]"><span>{dinheiro(p.valorCentavos)} <span className="text-slate-400">· {data(p.pagoEm || p.createdAt)}</span></span><Selo tom={STATUS_PAG[p.status]}>{p.status}</Selo></li>)}</ul>
       )}
     </Cartao>
   </div>
@@ -238,17 +238,17 @@ const Observacoes = ({ a, recarregar }) => {
       <div className="p-3">
         <textarea value={texto} onChange={(e) => setTexto(e.target.value)} rows={2} placeholder="Anotação interna (só a equipe vê). Ctrl+Enter salva."
           onKeyDown={(e) => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey) && texto.trim()) salvar(); }}
-          className="block w-full resize-y rounded-md border-0 px-2.5 py-1.5 text-[13px] ring-1 ring-inset ring-slate-300 placeholder:text-slate-400 focus:ring-2 focus:ring-marinho-600" aria-label="Nova observação" />
+          className="block w-full resize-y rounded-md border-0 px-2.5 py-1.5 text-[0.8125rem] ring-1 ring-inset ring-slate-300 placeholder:text-slate-400 focus:ring-2 focus:ring-marinho-600" aria-label="Nova observação" />
         <div className="mt-2 flex justify-end"><Botao tamanho="sm" onClick={salvar} carregando={salvando} disabled={!texto.trim()}>Adicionar</Botao></div>
       </div>
       {a.observacoes.length > 0 && (
         <ol className="space-y-3 border-t border-slate-100 px-4 py-3">
           {a.observacoes.map((o) => (
             <li key={o.id} className="flex gap-2.5">
-              <Iniciais nome={o.autor?.nome || "?"} className="mt-0.5 size-6 text-[10px]" />
+              <Iniciais nome={o.autor?.nome || "?"} className="mt-0.5 size-6 text-[0.625rem]" />
               <div className="min-w-0">
-                <p className="text-[11.5px] text-slate-500"><strong className="font-medium text-slate-700">{primeiroNome(o.autor?.nome) || "—"}</strong> · {dataHora(o.createdAt)}</p>
-                <p className="whitespace-pre-wrap text-[13px] text-slate-800">{o.texto}</p>
+                <p className="text-[0.7188rem] text-slate-500"><strong className="font-medium text-slate-700">{primeiroNome(o.autor?.nome) || "—"}</strong> · {dataHora(o.createdAt)}</p>
+                <p className="whitespace-pre-wrap text-[0.8125rem] text-slate-800">{o.texto}</p>
               </div>
             </li>
           ))}
@@ -260,13 +260,13 @@ const Observacoes = ({ a, recarregar }) => {
 
 const Historico = ({ a }) => (
   <Cartao>
-    {a.historico.length === 0 ? <p className="px-4 py-3 text-[13px] text-slate-500">Nenhuma alteração registrada.</p> : (
+    {a.historico.length === 0 ? <p className="px-4 py-3 text-[0.8125rem] text-slate-500">Nenhuma alteração registrada.</p> : (
       <ol className="relative mx-4 my-3 space-y-3 border-l border-slate-200 pl-4">
         {a.historico.map((h) => (
           <li key={h.id} className="relative">
-            <span className="absolute -left-[21px] top-1.5 size-2 rounded-full bg-slate-300 ring-2 ring-white" aria-hidden />
-            <p className="text-[13px] text-slate-800 first-letter:uppercase">{h.acao.replaceAll("_", " ").toLowerCase()}</p>
-            <p className="text-[11.5px] text-slate-500">{h.Usuario?.nome || "sistema"} · {dataHora(h.createdAt)}</p>
+            <span className="absolute -left-[1.3125rem] top-1.5 size-2 rounded-full bg-slate-300 ring-2 ring-white" aria-hidden />
+            <p className="text-[0.8125rem] text-slate-800 first-letter:uppercase">{h.acao.replaceAll("_", " ").toLowerCase()}</p>
+            <p className="text-[0.7188rem] text-slate-500">{h.Usuario?.nome || "sistema"} · {dataHora(h.createdAt)}</p>
           </li>
         ))}
       </ol>
@@ -325,7 +325,7 @@ const AlunoDetalhe = () => {
 
   return (
     <div className="space-y-4">
-      <Link to="/admin/alunos" className="inline-flex items-center gap-1 text-[12.5px] font-medium text-slate-500 hover:text-marinho-800"><ArrowLeft className="size-3.5" aria-hidden /> Alunos</Link>
+      <Link to="/admin/alunos" className="inline-flex items-center gap-1 text-[0.7812rem] font-medium text-slate-500 hover:text-marinho-800"><ArrowLeft className="size-3.5" aria-hidden /> Alunos</Link>
 
       <header className="flex flex-wrap items-center gap-3">
         <Iniciais nome={u.nome} className="size-11 text-sm" />
@@ -335,20 +335,20 @@ const AlunoDetalhe = () => {
             <Selo tom={bloqueado ? "perigo" : "sucesso"}>{bloqueado ? "Bloqueado" : "Ativo"}</Selo>
             {u.papel !== "ALUNO" && <Selo tom="info">{PAPEL[u.papel]}</Selo>}
           </div>
-          <p className="truncate text-[12.5px] text-slate-500">{[u.email, u.telefone && telefone(u.telefone)].filter(Boolean).join(" · ")} · {u.origem === "legado" ? "veio do sistema antigo" : `cadastro em ${data(u.createdAt)}`}</p>
+          <p className="truncate text-[0.7812rem] text-slate-500">{[u.email, u.telefone && telefone(u.telefone)].filter(Boolean).join(" · ")} · {u.origem === "legado" ? "veio do sistema antigo" : `cadastro em ${data(u.createdAt)}`}</p>
         </div>
         <div className="flex flex-wrap gap-1.5">
-          {zap && <a href={zap} target="_blank" rel="noopener noreferrer" className="inline-flex h-7 items-center gap-1.5 rounded-md bg-emerald-600 px-2.5 text-[13px] font-medium text-white hover:bg-emerald-700"><MessageCircle className="size-3.5" aria-hidden /> WhatsApp</a>}
-          <a href={`mailto:${u.email}`} className="inline-flex h-7 items-center gap-1.5 rounded-md bg-white px-2.5 text-[13px] font-medium text-marinho-900 ring-1 ring-inset ring-slate-200 hover:bg-slate-50"><Mail className="size-3.5" aria-hidden /> E-mail</a>
+          {zap && <a href={zap} target="_blank" rel="noopener noreferrer" className="inline-flex h-7 items-center gap-1.5 rounded-md bg-emerald-600 px-2.5 text-[0.8125rem] font-medium text-white hover:bg-emerald-700"><MessageCircle className="size-3.5" aria-hidden /> WhatsApp</a>}
+          <a href={`mailto:${u.email}`} className="inline-flex h-7 items-center gap-1.5 rounded-md bg-white px-2.5 text-[0.8125rem] font-medium text-marinho-900 ring-1 ring-inset ring-slate-200 hover:bg-slate-50"><Mail className="size-3.5" aria-hidden /> E-mail</a>
           <Botao tamanho="sm" variante="secundario" icone={KeyRound} onClick={gerarLink}>Link de senha</Botao>
           <Botao tamanho="sm" variante={bloqueado ? "secundario" : "fantasma"} icone={bloqueado ? Unlock : Ban} onClick={alternarStatus} className={bloqueado ? "" : "text-red-600 hover:bg-red-50"}>{bloqueado ? "Desbloquear" : "Bloquear"}</Botao>
         </div>
       </header>
 
       {link && (
-        <div className="flex flex-wrap items-center gap-2 rounded-md bg-marinho-50 px-3 py-2 text-[12.5px] ring-1 ring-marinho-100">
+        <div className="flex flex-wrap items-center gap-2 rounded-md bg-marinho-50 px-3 py-2 text-[0.7812rem] ring-1 ring-marinho-100">
           <span className="text-marinho-800">Link único, válido por {link.validoPorHoras} h:</span>
-          <input readOnly value={link.link} onFocus={(e) => e.target.select()} className="min-w-0 flex-1 rounded bg-white px-2 py-1 font-mono text-[11.5px] ring-1 ring-slate-200" aria-label="Link de redefinição" />
+          <input readOnly value={link.link} onFocus={(e) => e.target.select()} className="min-w-0 flex-1 rounded bg-white px-2 py-1 font-mono text-[0.7188rem] ring-1 ring-slate-200" aria-label="Link de redefinição" />
           <Botao tamanho="sm" variante="secundario" icone={Copy} onClick={() => { navigator.clipboard.writeText(link.link); avisar("Link copiado."); }}>Copiar</Botao>
         </div>
       )}
@@ -369,8 +369,8 @@ const AlunoDetalhe = () => {
           {a.gamificacao.calendario?.length > 0 && (
             <Cartao className="p-3.5">
               <div className="mb-2 flex items-baseline justify-between">
-                <h2 className="text-[13px] font-semibold text-marinho-900">Constância</h2>
-                <span className="text-[11.5px] text-slate-500">{a.gamificacao.diasEstudados84} de 84 dias</span>
+                <h2 className="text-[0.8125rem] font-semibold text-marinho-900">Constância</h2>
+                <span className="text-[0.7188rem] text-slate-500">{a.gamificacao.diasEstudados84} de 84 dias</span>
               </div>
               <div className="overflow-x-auto"><MapaCalor calendario={a.gamificacao.calendario} /></div>
             </Cartao>

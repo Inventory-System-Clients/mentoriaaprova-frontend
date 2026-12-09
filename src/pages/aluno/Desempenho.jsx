@@ -17,17 +17,17 @@ const BarraMeta = ({ valor }) => (
 
 const Evolucao = ({ pontos }) => {
   const [foco, setFoco] = useState(null);
-  if (!pontos.length) return <p className="px-4 py-6 text-[13px] text-slate-500">Faça avaliações para acompanhar sua evolução semana a semana.</p>;
+  if (!pontos.length) return <p className="px-4 py-6 text-[0.8125rem] text-slate-500">Faça avaliações para acompanhar sua evolução semana a semana.</p>;
   const atual = foco !== null ? pontos[foco] : pontos[pontos.length - 1];
   return (
     <div className="px-4 py-3">
-      <p className="mb-2 text-[11.5px] text-slate-500">Semana de {atual.semana.slice(8, 10)}/{atual.semana.slice(5, 7)}: <strong className="text-marinho-900">{atual.aproveitamento}%</strong></p>
+      <p className="mb-2 text-[0.7188rem] text-slate-500">Semana de {atual.semana.slice(8, 10)}/{atual.semana.slice(5, 7)}: <strong className="text-marinho-900">{atual.aproveitamento}%</strong></p>
       <div className="relative flex h-32 items-end gap-1.5" role="img" aria-label={`Aproveitamento semanal: ${pontos.map((p) => `${p.aproveitamento}%`).join(", ")}`} onMouseLeave={() => setFoco(null)}>
         <div className="pointer-events-none absolute inset-x-0 border-t border-dashed border-emerald-500/60" style={{ bottom: `${META}%` }}>
-          <span className="absolute -top-3.5 right-0 text-[10px] text-emerald-600">{META}%</span>
+          <span className="absolute -top-3.5 right-0 text-[0.625rem] text-emerald-600">{META}%</span>
         </div>
         {pontos.map((p, i) => (
-          <div key={p.semana} className="flex h-full flex-1 items-end" onMouseEnter={() => setFoco(i)}>
+          <div key={p.semana} className="flex h-full max-w-12 flex-1 items-end" onMouseEnter={() => setFoco(i)}>
             <div className={cx("w-full rounded-sm transition-colors", foco === i || (foco === null && i === pontos.length - 1) ? "bg-marinho-800" : "bg-marinho-200")} style={{ height: `${Math.max(3, p.aproveitamento)}%` }} />
           </div>
         ))}
@@ -43,6 +43,7 @@ const Desempenho = () => {
   if (erro) return <ErroCarga erro={erro} tentarDeNovo={recarregar} />;
   const aprovadas = d.historico.filter((h) => h.aprovado).length;
   const disciplinas = [...d.porDisciplina].sort((a, b) => (ordem === "fracos" ? a.aproveitamento - b.aproveitamento : b.respondidas - a.respondidas));
+  const fracos = d.pontosFracos.filter((p) => p.aproveitamento < META);
   const acimaMeta = d.porDisciplina.filter((x) => x.aproveitamento >= META).length;
   return (
     <div className="space-y-4">
@@ -62,9 +63,9 @@ const Desempenho = () => {
             <ul className="space-y-3 px-4 py-3">
               {disciplinas.map((x) => (
                 <li key={x.id}>
-                  <div className="mb-1 flex items-baseline justify-between gap-2 text-[13px]">
+                  <div className="mb-1 flex items-baseline justify-between gap-2 text-[0.8125rem]">
                     <span className="min-w-0 truncate text-slate-800">{x.nome}</span>
-                    <span className="shrink-0 text-[11.5px] text-slate-500"><strong className="text-[13px] font-semibold text-marinho-900">{x.aproveitamento}%</strong> · {numero(x.respondidas)} q.</span>
+                    <span className="shrink-0 text-[0.7188rem] text-slate-500"><strong className="text-[0.8125rem] font-semibold text-marinho-900">{x.aproveitamento}%</strong> · {numero(x.respondidas)} q.</span>
                   </div>
                   <BarraMeta valor={x.aproveitamento} />
                 </li>
@@ -79,12 +80,12 @@ const Desempenho = () => {
           </Cartao>
           <Cartao>
             <CabecalhoCartao titulo="Assuntos para reforçar" icone={TrendingDown} />
-            {d.pontosFracos.length === 0 ? <p className="px-4 py-3 text-[13px] text-slate-500">Nenhum assunto crítico por enquanto.</p> : (
+            {fracos.length === 0 ? <p className="px-4 py-3 text-[0.8125rem] text-slate-500">Nenhum assunto crítico por enquanto.</p> : (
               <ul className="divide-y divide-slate-100">
-                {d.pontosFracos.map((p) => (
+                {fracos.map((p) => (
                   <li key={p.id} className="flex items-center gap-3 px-4 py-2">
-                    <div className="min-w-0 flex-1"><p className="truncate text-[13px] text-slate-800">{p.nome}</p><p className="truncate text-[11.5px] text-slate-400">{p.disciplina}</p></div>
-                    <span className={cx("text-[13px] font-semibold tabular-nums", p.aproveitamento < 50 ? "text-red-600" : "text-amber-600")}>{p.aproveitamento}%</span>
+                    <div className="min-w-0 flex-1"><p className="truncate text-[0.8125rem] text-slate-800">{p.nome}</p><p className="truncate text-[0.7188rem] text-slate-400">{p.disciplina}</p></div>
+                    <span className={cx("text-[0.8125rem] font-semibold tabular-nums", p.aproveitamento < 50 ? "text-red-600" : "text-amber-600")}>{p.aproveitamento}%</span>
                   </li>
                 ))}
               </ul>
@@ -102,10 +103,10 @@ const Desempenho = () => {
                 <Link to={`/aluno/avaliacoes/${h.id}`} className="group flex items-center gap-3 px-4 py-2 hover:bg-slate-50">
                   {h.aprovado ? <CheckCircle2 className="size-4 shrink-0 text-emerald-500" aria-label="Aprovada" /> : <XCircle className="size-4 shrink-0 text-red-400" aria-label="Não aprovada" />}
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-[13px] text-slate-800">{h.disciplina} <span className="text-slate-400">· {h.meta}</span></p>
-                    <p className="text-[11.5px] text-slate-500">{TIPO_CICLO[h.tipo] || "—"} · {data(h.finalizadoEm)}</p>
+                    <p className="truncate text-[0.8125rem] text-slate-800">{h.disciplina} <span className="text-slate-400">· {h.meta}</span></p>
+                    <p className="text-[0.7188rem] text-slate-500">{TIPO_CICLO[h.tipo] || "—"} · {data(h.finalizadoEm)}</p>
                   </div>
-                  <span className={cx("text-[13px] font-semibold tabular-nums", h.aprovado ? "text-emerald-600" : "text-red-600")}>{pct(h.percentual)}</span>
+                  <span className={cx("text-[0.8125rem] font-semibold tabular-nums", h.aprovado ? "text-emerald-600" : "text-red-600")}>{pct(h.percentual)}</span>
                   <ChevronRight className="size-4 text-slate-300 group-hover:text-slate-500" aria-hidden />
                 </Link>
               </li>

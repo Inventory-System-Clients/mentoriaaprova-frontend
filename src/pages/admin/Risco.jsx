@@ -40,7 +40,7 @@ const Risco = () => {
           { valor: "alto", rotulo: "Altos", contagem: contagem("alto") },
           { valor: "medio", rotulo: "Médios", contagem: contagem("medio") },
         ]} />
-        {contatados.size > 0 && <span className="text-[12px] text-slate-500">{contatados.size} contatado(s) nesta sessão</span>}
+        {contatados.size > 0 && <span className="text-[0.75rem] text-slate-500">{contatados.size} contatado(s) nesta sessão</span>}
       </div>
       <Cartao>
         {lista.length === 0 ? <Vazio icone={AlertTriangle} titulo="Nenhum aluno neste grupo" /> : (
@@ -52,12 +52,12 @@ const Risco = () => {
                 <li key={a.id} className={cx("flex items-center gap-3 px-4 py-2.5", feito && "bg-slate-50/80")}>
                   <span className={cx("h-8 w-1 shrink-0 rounded-full", a.nivel === "critico" ? "bg-red-500" : a.nivel === "alto" ? "bg-amber-400" : "bg-marinho-300")} title={NIVEL[a.nivel][1]} aria-label={`Risco ${NIVEL[a.nivel][1]}`} />
                   <div className="min-w-0 flex-1">
-                    <Link to={`/admin/alunos/${a.id}`} className={cx("text-[13px] font-medium hover:underline", feito ? "text-slate-500" : "text-marinho-900")}>{a.nome}</Link>
-                    <p className="truncate text-[11.5px] text-slate-500">{a.sinais.join(" · ")} · ativo {relativo(a.ultimaAtividade)}</p>
+                    <Link to={`/admin/alunos/${a.id}`} className={cx("text-[0.8125rem] font-medium hover:underline", feito ? "text-slate-500" : "text-marinho-900")}>{a.nome}</Link>
+                    <p className="truncate text-[0.7188rem] text-slate-500">{a.sinais.join(" · ")} · ativo {relativo(a.ultimaAtividade)}</p>
                   </div>
-                  {feito ? <span className="inline-flex items-center gap-1 text-[12px] text-emerald-700"><Check className="size-3.5" aria-hidden /> contatado</span> : zap && (
+                  {feito ? <span className="inline-flex items-center gap-1 text-[0.75rem] text-emerald-700"><Check className="size-3.5" aria-hidden /> contatado</span> : zap && (
                     <a href={zap} target="_blank" rel="noopener noreferrer" onClick={() => marcar(a.id)} title={telefone(a.telefone)}
-                      className="inline-flex h-7 shrink-0 items-center gap-1.5 rounded-md bg-emerald-600 px-2.5 text-[12.5px] font-medium text-white hover:bg-emerald-700">
+                      className="inline-flex h-7 shrink-0 items-center gap-1.5 rounded-md bg-emerald-600 px-2.5 text-[0.7812rem] font-medium text-white hover:bg-emerald-700">
                       <MessageCircle className="size-3.5" aria-hidden /> <span className="hidden sm:inline">Chamar</span>
                     </a>
                   )}

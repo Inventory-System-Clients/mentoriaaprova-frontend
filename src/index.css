@@ -49,9 +49,11 @@
 }
 
 @layer base {
-  html { -webkit-text-size-adjust: 100%; }
+  /* Escala geral: tudo é em rem, então texto, espaços e ícones crescem juntos. */
+  html { -webkit-text-size-adjust: 100%; font-size: 106.25%; }
+  @media (min-width: 1280px) { html { font-size: 109.375%; } }
   body {
-    @apply bg-[#f6f7f9] text-[13.5px] text-slate-800 antialiased;
+    @apply bg-[#f6f7f9] text-[0.8438rem] text-slate-800 antialiased;
     font-variant-numeric: tabular-nums;
   }
   :focus-visible { @apply outline-2 outline-offset-2 outline-ouro-400; }
@@ -60,7 +62,7 @@
 
 @layer components {
   /* Conteúdo HTML vindo do banco de questões (enunciados, comentários). */
-  .conteudo-html { @apply text-[15px] leading-relaxed text-slate-800; overflow-wrap: anywhere; }
+  .conteudo-html { @apply text-[0.9375rem] leading-relaxed text-slate-800; overflow-wrap: anywhere; }
   .conteudo-html p { @apply mb-2; }
   .conteudo-html img { @apply my-2 h-auto max-w-full rounded; }
   .conteudo-html table { @apply my-2 block max-w-full overflow-x-auto text-sm; }

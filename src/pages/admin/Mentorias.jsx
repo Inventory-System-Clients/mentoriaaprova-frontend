@@ -53,10 +53,10 @@ const Mentorias = () => {
             return (
               <li key={m.id} className="flex flex-wrap items-center gap-x-4 gap-y-1.5 px-4 py-2.5 hover:bg-slate-50">
                 <div className="min-w-0 flex-1 basis-60">
-                  <p className="truncate text-[13px] font-medium text-marinho-900">{m.nome}</p>
-                  <p className="truncate text-[11.5px] text-slate-500">{[m.banca, m.cargo].filter(Boolean).join(" · ") || "—"}</p>
+                  <p className="truncate text-[0.8125rem] font-medium text-marinho-900">{m.nome}</p>
+                  <p className="truncate text-[0.7188rem] text-slate-500">{[m.banca, m.cargo].filter(Boolean).join(" · ") || "—"}</p>
                 </div>
-                <dl className="flex gap-4 text-[12px] text-slate-500">
+                <dl className="flex gap-4 text-[0.75rem] text-slate-500">
                   <div><dt className="sr-only">Alunos</dt><dd><strong className="font-semibold tabular-nums text-marinho-900">{m.alunos}</strong> alunos</dd></div>
                   <div><dt className="sr-only">Metas</dt><dd><strong className="font-semibold tabular-nums text-marinho-900">{m.metas}</strong> metas</dd></div>
                   <div><dt className="sr-only">Etapas</dt><dd><strong className="font-semibold tabular-nums text-marinho-900">{m.ciclos}</strong> etapas</dd></div>

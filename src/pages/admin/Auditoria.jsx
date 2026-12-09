@@ -20,12 +20,12 @@ const Auditoria = () => {
               const det = Object.keys(l.detalhes || {}).length > 0;
               const linha = (
                 <div className="flex min-w-0 items-center gap-3">
-                  <Iniciais nome={l.Usuario?.nome || "Sistema"} className="size-6 text-[10px]" />
-                  <p className="min-w-0 flex-1 truncate text-[13px] text-slate-800">
+                  <Iniciais nome={l.Usuario?.nome || "Sistema"} className="size-6 text-[0.625rem]" />
+                  <p className="min-w-0 flex-1 truncate text-[0.8125rem] text-slate-800">
                     <strong className="font-medium">{primeiroNome(l.Usuario?.nome) || "Sistema"}</strong> <span className="text-slate-600">{l.acao.replaceAll("_", " ").toLowerCase()}</span> <span className="text-slate-400">{l.entidade}{l.entidadeId ? ` #${l.entidadeId}` : ""}</span>
                   </p>
-                  <span className="hidden shrink-0 text-[11.5px] text-slate-400 sm:inline">{l.ip}</span>
-                  <span className="shrink-0 text-[11.5px] tabular-nums text-slate-500" title={dataHora(l.createdAt)}>{relativo(l.createdAt)}</span>
+                  <span className="hidden shrink-0 text-[0.7188rem] text-slate-400 sm:inline">{l.ip}</span>
+                  <span className="shrink-0 text-[0.7188rem] tabular-nums text-slate-500" title={dataHora(l.createdAt)}>{relativo(l.createdAt)}</span>
                 </div>
               );
               return (
@@ -33,7 +33,7 @@ const Auditoria = () => {
                   {det ? (
                     <details className="group">
                       <summary className="cursor-pointer list-none [&::-webkit-details-marker]:hidden">{linha}</summary>
-                      <pre className="ml-9 mt-1.5 max-h-48 overflow-auto rounded bg-slate-50 p-2 font-mono text-[11px] text-slate-600">{JSON.stringify(l.detalhes, null, 2)}</pre>
+                      <pre className="ml-9 mt-1.5 max-h-48 overflow-auto rounded bg-slate-50 p-2 font-mono text-[0.6875rem] text-slate-600">{JSON.stringify(l.detalhes, null, 2)}</pre>
                     </details>
                   ) : linha}
                 </li>

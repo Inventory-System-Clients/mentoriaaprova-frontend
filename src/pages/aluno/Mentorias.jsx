@@ -24,15 +24,15 @@ const Mentorias = () => {
                     {m.imagemUrl ? <img src={m.imagemUrl} alt="" loading="lazy" className="size-full object-cover" /> : <div className="grid size-full place-items-center"><BookOpen className="size-6 text-ouro-300" aria-hidden /></div>}
                   </div>
                   <div className="min-w-0 flex-1">
-                    <h2 className="truncate text-[13.5px] font-semibold text-marinho-900">{m.nome}</h2>
-                    <p className="truncate text-[11.5px] text-slate-500">{[m.banca, m.cargo].filter(Boolean).join(" · ") || "Preparação completa"}</p>
-                    <p className="mt-1.5 text-[12px] text-slate-600">
+                    <h2 className="truncate text-[0.8438rem] font-semibold text-marinho-900">{m.nome}</h2>
+                    <p className="truncate text-[0.7188rem] text-slate-500">{[m.banca, m.cargo].filter(Boolean).join(" · ") || "Preparação completa"}</p>
+                    <p className="mt-1.5 text-[0.75rem] text-slate-600">
                       <strong className="font-semibold text-marinho-900">{m.metasConcluidas}</strong> de {m.totalMetas} metas
                       {fim !== null && <span className={fim <= 15 ? "text-amber-700" : "text-slate-400"}> · {fim > 0 ? `acesso até ${data(m.matricula.dataFim)}` : "acesso encerrado"}</span>}
                     </p>
                   </div>
                   <AnelProgresso valor={m.progresso.percentual} tamanho={52} espessura={5}>
-                    <span className="text-[12px] font-semibold text-marinho-900">{m.progresso.percentual}%</span>
+                    <span className="text-[0.75rem] font-semibold text-marinho-900">{m.progresso.percentual}%</span>
                   </AnelProgresso>
                   <ArrowRight className="hidden size-4 shrink-0 text-slate-300 transition-transform group-hover:translate-x-0.5 group-hover:text-marinho-700 sm:block" aria-hidden />
                 </Cartao>

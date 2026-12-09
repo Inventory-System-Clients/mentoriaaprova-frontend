@@ -35,12 +35,12 @@ const SistemaAntigo = () => {
           </FaixaNumeros>
         );
       })()}
-      <p className="text-[12.5px] text-slate-500">Alunos, matrículas, metas, questões, avaliações e videoaulas feitos no sistema antigo aparecem aqui; as notas antigas são recalculadas pelo gabarito.</p>
+      <p className="text-[0.7812rem] text-slate-500">Alunos, matrículas, metas, questões, avaliações e videoaulas feitos no sistema antigo aparecem aqui; as notas antigas são recalculadas pelo gabarito.</p>
       <Cartao>
         <CabecalhoCartao titulo="Histórico" />
         <ul className="divide-y divide-slate-100">
           {dados.historico.map((s) => (
-            <li key={s.id} className="px-4 py-2 text-[13px]">
+            <li key={s.id} className="px-4 py-2 text-[0.8125rem]">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="font-medium text-slate-800">{dataHora(s.inicio)} · {s.resumo?.modo || "—"} · {s.origem}</span>
                 <Selo tom={s.status === "concluida" ? "sucesso" : s.status === "falhou" ? "perigo" : "alerta"}>{s.status}</Selo>

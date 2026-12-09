@@ -108,11 +108,11 @@ const Alunos = () => {
         <div className="relative min-w-0 flex-1">
           <Search className="pointer-events-none absolute left-2.5 top-2 size-4 text-slate-400" aria-hidden />
           <input ref={campoBusca} type="search" value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Nome, e-mail, telefone ou CPF" aria-label="Buscar alunos"
-            className="block h-8 w-full rounded-md border-0 bg-white pl-8 pr-8 text-[13px] ring-1 ring-inset ring-slate-300 focus:ring-2 focus:ring-marinho-600" />
-          <kbd className="pointer-events-none absolute right-2 top-1.5 hidden rounded border border-slate-200 px-1 text-[10px] text-slate-400 sm:block">/</kbd>
+            className="block h-8 w-full rounded-md border-0 bg-white pl-8 pr-8 text-[0.8125rem] ring-1 ring-inset ring-slate-300 focus:ring-2 focus:ring-marinho-600" />
+          <kbd className="pointer-events-none absolute right-2 top-1.5 hidden rounded border border-slate-200 px-1 text-[0.625rem] text-slate-400 sm:block">/</kbd>
         </div>
         <div className="flex gap-2">
-          <select value={mentoriaId} onChange={(e) => setMentoriaId(e.target.value)} aria-label="Filtrar por mentoria" className="h-8 min-w-0 flex-1 rounded-md border-0 bg-white py-0 text-[13px] ring-1 ring-inset ring-slate-300 sm:w-56 sm:flex-none">
+          <select value={mentoriaId} onChange={(e) => setMentoriaId(e.target.value)} aria-label="Filtrar por mentoria" className="h-8 min-w-0 flex-1 rounded-md border-0 bg-white py-0 text-[0.8125rem] ring-1 ring-inset ring-slate-300 sm:w-56 sm:flex-none">
             <option value="">Todas as mentorias</option>
             {mentorias?.map((m) => <option key={m.id} value={m.id}>{m.nome}</option>)}
           </select>
@@ -128,7 +128,7 @@ const Alunos = () => {
             <Vazio icone={Users} titulo="Nenhum aluno encontrado" descricao="Ajuste a busca ou os filtros." />
           ) : (
             <>
-              <div className="hidden grid-cols-[minmax(0,2fr)_minmax(0,2fr)_140px_110px_24px] gap-3 border-b border-slate-100 px-4 py-2 text-[11px] font-medium uppercase tracking-wider text-slate-400 md:grid">
+              <div className="hidden grid-cols-[minmax(0,2fr)_minmax(0,2fr)_140px_110px_24px] gap-3 border-b border-slate-100 px-4 py-2 text-[0.6875rem] font-medium uppercase tracking-wider text-slate-400 md:grid">
                 <span>Aluno</span><span>Mentorias ativas</span><span>WhatsApp</span><span>Último acesso</span><span />
               </div>
               <ul className="divide-y divide-slate-100">
@@ -139,17 +139,17 @@ const Alunos = () => {
                   return (
                     <li key={a.id} className="group relative grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-0.5 px-4 py-2 hover:bg-slate-50 md:grid-cols-[minmax(0,2fr)_minmax(0,2fr)_140px_110px_24px]">
                       <div className="contents md:flex md:min-w-0 md:items-center md:gap-3">
-                        <Iniciais nome={a.nome} className="row-span-2 size-8 text-[11px]" />
+                        <Iniciais nome={a.nome} className="row-span-2 size-8 text-[0.6875rem]" />
                         <div className="min-w-0">
-                          <Link to={`/admin/alunos/${a.id}`} className="block truncate text-[13px] font-medium text-marinho-900 after:absolute after:inset-0">{a.nome}</Link>
-                          <p className="truncate text-[11.5px] text-slate-500">{a.email}</p>
+                          <Link to={`/admin/alunos/${a.id}`} className="block truncate text-[0.8125rem] font-medium text-marinho-900 after:absolute after:inset-0">{a.nome}</Link>
+                          <p className="truncate text-[0.7188rem] text-slate-500">{a.email}</p>
                         </div>
                       </div>
-                      <p className="col-start-2 truncate text-[12px] text-slate-600 md:col-start-auto">{ativas.join(", ") || <span className="text-slate-400">sem matrícula ativa</span>}</p>
+                      <p className="col-start-2 truncate text-[0.75rem] text-slate-600 md:col-start-auto">{ativas.join(", ") || <span className="text-slate-400">sem matrícula ativa</span>}</p>
                       <div className="hidden md:block">
-                        {zap ? <a href={zap} target="_blank" rel="noopener noreferrer" className="relative z-10 inline-flex items-center gap-1 text-[12.5px] text-slate-600 hover:text-emerald-700"><MessageCircle className="size-3.5" aria-hidden />{telefone(a.telefone)}</a> : <span className="text-slate-400">—</span>}
+                        {zap ? <a href={zap} target="_blank" rel="noopener noreferrer" className="relative z-10 inline-flex items-center gap-1 text-[0.7812rem] text-slate-600 hover:text-emerald-700"><MessageCircle className="size-3.5" aria-hidden />{telefone(a.telefone)}</a> : <span className="text-slate-400">—</span>}
                       </div>
-                      <span className={cx("col-start-3 row-start-1 text-right text-[12px] md:col-start-auto md:row-start-auto md:text-left", dias > 14 ? "text-red-600" : dias > 7 ? "text-amber-700" : "text-slate-500")}>
+                      <span className={cx("col-start-3 row-start-1 text-right text-[0.75rem] md:col-start-auto md:row-start-auto md:text-left", dias > 14 ? "text-red-600" : dias > 7 ? "text-amber-700" : "text-slate-500")}>
                         {a.status === "bloqueado" ? <Selo tom="perigo">Bloqueado</Selo> : relativo(a.ultimoAcessoEm)}
                       </span>
                       <ChevronRight className="hidden size-4 text-slate-300 group-hover:text-slate-500 md:block" aria-hidden />
@@ -157,7 +157,7 @@ const Alunos = () => {
                   );
                 })}
               </ul>
-              <div className="flex items-center justify-between border-t border-slate-100 px-4 py-2 text-[12.5px] text-slate-500">
+              <div className="flex items-center justify-between border-t border-slate-100 px-4 py-2 text-[0.7812rem] text-slate-500">
                 <span>{numero(dados.total)} aluno(s)</span>
                 <div className="flex items-center gap-2">
                   <Botao tamanho="sm" variante="secundario" icone={ChevronLeft} onClick={() => setPagina((p) => p - 1)} disabled={pagina <= 1} aria-label="Página anterior" />

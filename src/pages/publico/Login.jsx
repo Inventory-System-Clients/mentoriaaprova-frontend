@@ -64,7 +64,7 @@ const Login = () => {
           </ul>
         </div>
         <p className="text-xs text-marinho-300">© {new Date().getFullYear()} Mentoria Aprova</p>
-        <div className="pointer-events-none absolute -right-24 -top-24 size-96 rounded-full border-[40px] border-ouro-400/10" aria-hidden />
+        <div className="pointer-events-none absolute -right-24 -top-24 size-96 rounded-full border-[2.5rem] border-ouro-400/10" aria-hidden />
       </section>
 
       <section className="flex items-center justify-center px-6 py-12">
@@ -79,7 +79,7 @@ const Login = () => {
             <Campo rotulo="E-mail ou usuário" type="text" autoComplete="username" inputMode="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
             <div className="relative">
               <Campo rotulo="Senha" type={verSenha ? "text" : "password"} autoComplete="current-password" value={senha} onChange={(e) => setSenha(e.target.value)} required />
-              <button type="button" onClick={() => setVerSenha((v) => !v)} className="absolute right-2 top-[30px] rounded p-1.5 text-slate-400 hover:text-slate-600" aria-label={verSenha ? "Ocultar senha" : "Mostrar senha"}>
+              <button type="button" onClick={() => setVerSenha((v) => !v)} className="absolute right-2 top-[1.875rem] rounded p-1.5 text-slate-400 hover:text-slate-600" aria-label={verSenha ? "Ocultar senha" : "Mostrar senha"}>
                 {verSenha ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
               </button>
             </div>

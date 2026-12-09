@@ -18,8 +18,8 @@ const forca = (s) => {
 const Secao = ({ titulo, descricao, children }) => (
   <div className="grid gap-3 border-b border-slate-100 px-4 py-4 last:border-0 md:grid-cols-[220px_minmax(0,1fr)] md:gap-6">
     <div>
-      <h2 className="text-[13px] font-semibold text-marinho-900">{titulo}</h2>
-      {descricao && <p className="mt-0.5 text-[12px] text-slate-500">{descricao}</p>}
+      <h2 className="text-[0.8125rem] font-semibold text-marinho-900">{titulo}</h2>
+      {descricao && <p className="mt-0.5 text-[0.75rem] text-slate-500">{descricao}</p>}
     </div>
     <div className="max-w-md">{children}</div>
   </div>
@@ -75,8 +75,8 @@ const Perfil = () => {
       <div className="flex items-center gap-3">
         <Iniciais nome={p.nome} className="size-11 text-sm" />
         <div className="min-w-0">
-          <p className="truncate text-[15px] font-semibold text-marinho-900">{p.nome}</p>
-          <p className="truncate text-[12.5px] text-slate-500">{p.email}</p>
+          <p className="truncate text-[0.9375rem] font-semibold text-marinho-900">{p.nome}</p>
+          <p className="truncate text-[0.7812rem] text-slate-500">{p.email}</p>
         </div>
       </div>
       <Abas valor={aba} onChange={(v) => setParams(v === "dados" ? {} : { aba: v }, { replace: true })}
@@ -113,7 +113,7 @@ const Perfil = () => {
                   {f && (
                     <div className="mt-1.5" aria-live="polite">
                       <div className="flex gap-1">{[1, 2, 3, 4].map((i) => <span key={i} className={cx("h-1 flex-1 rounded-full", i <= f.n ? f.cor : "bg-slate-200")} />)}</div>
-                      <p className="mt-1 text-[11.5px] text-slate-500">{f.rotulo}</p>
+                      <p className="mt-1 text-[0.7188rem] text-slate-500">{f.rotulo}</p>
                     </div>
                   )}
                 </div>
@@ -128,12 +128,12 @@ const Perfil = () => {
 
         {aba === "privacidade" && (
           <Secao titulo="LGPD" descricao="Como usamos seus dados.">
-            <div className="flex items-start gap-3 text-[13px]">
+            <div className="flex items-start gap-3 text-[0.8125rem]">
               <ShieldCheck className="mt-0.5 size-5 shrink-0 text-emerald-500" aria-hidden />
               <div>
                 <p className="text-slate-600">Usamos seus dados só para a sua preparação: acesso, acompanhamento de desempenho e contato da equipe. Seu CPF não aparece para outros alunos.</p>
                 {p.consentimentoLgpdEm ? (
-                  <p className="mt-2 text-[12px] text-slate-500">Ciente desde {dataHora(p.consentimentoLgpdEm)}.</p>
+                  <p className="mt-2 text-[0.75rem] text-slate-500">Ciente desde {dataHora(p.consentimentoLgpdEm)}.</p>
                 ) : (
                   <Botao tamanho="sm" variante="secundario" className="mt-3" onClick={aceitarLgpd}>Estou ciente</Botao>
                 )}

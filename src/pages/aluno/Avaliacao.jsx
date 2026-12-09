@@ -170,7 +170,7 @@ const Avaliacao = () => {
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="text-xs font-semibold uppercase tracking-wider text-ouro-600">{av.ciclo ? `${av.ciclo.meta} · ${TIPO_CICLO[av.ciclo.tipo]}` : "Avaliação"} · tentativa {av.tentativaNumero}</p>
-          <h1 className="mt-1 text-[15px] font-semibold text-marinho-900">{av.ciclo?.disciplina || av.ciclo?.titulo}</h1>
+          <h1 className="mt-1 text-[0.9375rem] font-semibold text-marinho-900">{av.ciclo?.disciplina || av.ciclo?.titulo}</h1>
           <p className="text-sm text-slate-500">{av.ciclo?.titulo}</p>
         </div>
         {!finalizada && av.tempoLimiteSegundos && <Cronometro inicio={av.iniciadoEm} limite={av.tempoLimiteSegundos} aoEsgotar={esgotou} />}
@@ -234,7 +234,7 @@ const Avaliacao = () => {
               );
             })}
           </fieldset>
-          <p className="mt-4 hidden text-[11px] text-slate-400 sm:block">Atalhos: {q.tipo === "ce" ? "C = certo, E = errado" : "A–E ou 1–5 para marcar"} · ← → para navegar · Enter para a próxima</p>
+          <p className="mt-4 hidden text-[0.6875rem] text-slate-400 sm:block">Atalhos: {q.tipo === "ce" ? "C = certo, E = errado" : "A–E ou 1–5 para marcar"} · ← → para navegar · Enter para a próxima</p>
           <div className="mt-3 flex items-center justify-between gap-2">
             <Botao variante="secundario" icone={ArrowLeft} onClick={() => setAtual((i) => Math.max(0, i - 1))} disabled={atual === 0}>Anterior</Botao>
             <button type="button" onClick={() => setReportar(q.id)} className="inline-flex items-center gap-1 text-xs text-slate-400 hover:text-slate-600"><Flag className="size-3.5" aria-hidden /> Reportar</button>
@@ -249,7 +249,7 @@ const Avaliacao = () => {
 
       {finalizada && (
         <section className="space-y-4" aria-label="Gabarito comentado">
-          <h2 className="text-[15px] font-semibold text-marinho-900">Gabarito comentado</h2>
+          <h2 className="text-[0.9375rem] font-semibold text-marinho-900">Gabarito comentado</h2>
           {av.questoes.map((x, i) => (
             <Cartao key={x.id} className="p-4">
               <div className="mb-3 flex flex-wrap items-center gap-2 text-xs">

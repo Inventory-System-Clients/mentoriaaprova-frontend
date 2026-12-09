@@ -82,7 +82,7 @@ const PlayerYoutube = ({ aula, aoProgresso }) => {
     <div className="relative aspect-video w-full overflow-hidden rounded-lg bg-black" onContextMenu={(e) => e.preventDefault()}>
       <div ref={alvo} className="absolute inset-0 size-full" />
       {aula.marcaDagua && (
-        <span className={cx("pointer-events-none absolute select-none rounded bg-black/25 px-2 py-0.5 text-[11px] font-medium text-white/60 transition-all duration-1000", posicoes[posMarca])} aria-hidden>
+        <span className={cx("pointer-events-none absolute select-none rounded bg-black/25 px-2 py-0.5 text-[0.6875rem] font-medium text-white/60 transition-all duration-1000", posicoes[posMarca])} aria-hidden>
           {aula.marcaDagua}
         </span>
       )}
@@ -180,7 +180,7 @@ const Aula = () => {
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div className="min-w-0">
               <p className="text-xs font-semibold uppercase tracking-wider text-ouro-600">{aula.recurso.titulo}</p>
-              <h1 className="mt-1 text-[15px] font-semibold text-marinho-900">{aula.titulo}</h1>
+              <h1 className="mt-1 text-[0.9375rem] font-semibold text-marinho-900">{aula.titulo}</h1>
             </div>
             {progresso?.concluida ? (
               <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-3 py-1.5 text-sm font-semibold text-emerald-700"><CheckCircle2 className="size-4" aria-hidden /> Concluída</span>

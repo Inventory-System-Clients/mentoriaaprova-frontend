@@ -98,7 +98,7 @@ const Cupons = () => {
           {dados.map((c) => (
             <li key={c.id} className="flex items-center justify-between gap-3 px-4 py-2 text-sm">
               <span className="flex min-w-0 items-center gap-2">
-                <code className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-[12px] font-semibold text-marinho-900">{c.codigo}</code>
+                <code className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-[0.75rem] font-semibold text-marinho-900">{c.codigo}</code>
                 <span className="truncate text-slate-600">{c.tipo === "percentual" ? `${c.valor}% off` : `${dinheiro(c.valor)} off`} · {c.usos}{c.usosMaximos ? `/${c.usosMaximos}` : ""} uso(s){c.validoAte ? ` · até ${data(c.validoAte)}` : ""}</span>
               </span>
               <button type="button" onClick={() => alternar(c)} title={c.ativo ? "Clique para desativar" : "Clique para ativar"}><Selo tom={c.ativo ? "sucesso" : "neutro"}>{c.ativo ? "Ativo" : "Inativo"}</Selo></button>
@@ -114,12 +114,12 @@ const TOM = { aprovado: "sucesso", ativa: "sucesso", authorized: "sucesso", pend
 
 const LinhaPessoa = ({ nome, titulo, detalhe, valor, status }) => (
   <li className="flex items-center gap-3 px-4 py-2">
-    <Iniciais nome={nome} className="size-7 text-[10px]" />
+    <Iniciais nome={nome} className="size-7 text-[0.625rem]" />
     <div className="min-w-0 flex-1">
-      <p className="truncate text-[13px] text-slate-800">{titulo}</p>
-      <p className="truncate text-[11.5px] text-slate-500">{detalhe}</p>
+      <p className="truncate text-[0.8125rem] text-slate-800">{titulo}</p>
+      <p className="truncate text-[0.7188rem] text-slate-500">{detalhe}</p>
     </div>
-    <span className="text-[13px] font-medium tabular-nums text-marinho-900">{valor}</span>
+    <span className="text-[0.8125rem] font-medium tabular-nums text-marinho-900">{valor}</span>
     <Selo tom={TOM[status]} className="w-20 justify-center">{status}</Selo>
   </li>
 );
@@ -148,12 +148,12 @@ const Financeiro = () => {
               {planos.map((p) => (
                 <Cartao key={p.id} as="button" type="button" onClick={() => setEditando(p)} className={cx("group p-4 text-left transition-shadow hover:ring-slate-300", !p.ativo && "opacity-70")}>
                   <div className="flex items-start justify-between gap-2">
-                    <p className="min-w-0 truncate text-[13px] font-semibold text-marinho-900">{p.nome}</p>
+                    <p className="min-w-0 truncate text-[0.8125rem] font-semibold text-marinho-900">{p.nome}</p>
                     <Selo tom={p.ativo ? "sucesso" : "neutro"}>{p.ativo ? "À venda" : "Inativo"}</Selo>
                   </div>
-                  <p className="mt-2 text-xl font-semibold tracking-tight text-marinho-900">{dinheiro(p.valorCentavos)}<span className="text-[12px] font-normal text-slate-500"> /{p.frequenciaMeses === 1 ? "mês" : `${p.frequenciaMeses} meses`}</span></p>
-                  {p.frequenciaMeses > 1 && <p className="text-[11.5px] text-slate-500">equivale a {dinheiro(p.valorCentavos / p.frequenciaMeses)}/mês</p>}
-                  <div className="mt-3 flex items-center justify-between text-[11.5px] text-slate-500">
+                  <p className="mt-2 text-xl font-semibold tracking-tight text-marinho-900">{dinheiro(p.valorCentavos)}<span className="text-[0.75rem] font-normal text-slate-500"> /{p.frequenciaMeses === 1 ? "mês" : `${p.frequenciaMeses} meses`}</span></p>
+                  {p.frequenciaMeses > 1 && <p className="text-[0.7188rem] text-slate-500">equivale a {dinheiro(p.valorCentavos / p.frequenciaMeses)}/mês</p>}
+                  <div className="mt-3 flex items-center justify-between text-[0.7188rem] text-slate-500">
                     <span>{p.mentoriaIds.length ? `${p.mentoriaIds.length} mentoria(s)` : "Todas as mentorias"} · {p.beneficios.length} benefício(s)</span>
                     <Pencil className="size-3.5 text-slate-300 group-hover:text-slate-600" aria-hidden />
                   </div>

@@ -56,8 +56,8 @@ const Linha = ({ chave, rotulo, tipo, ajuda, valor, alterado, podeEditar, mudar 
   return (
     <div className={cx("flex items-center justify-between gap-4 px-4 py-2.5", alterado && "bg-ouro-50/60")}>
       <div className="min-w-0">
-        <label htmlFor={id} className="block text-[13px] text-slate-800">{texto}</label>
-        {ajuda && <p className="text-[11.5px] text-slate-500">{ajuda}</p>}
+        <label htmlFor={id} className="block text-[0.8125rem] text-slate-800">{texto}</label>
+        {ajuda && <p className="text-[0.7188rem] text-slate-500">{ajuda}</p>}
       </div>
       {tipo === "b" ? (
         <button id={id} type="button" role="switch" aria-checked={Boolean(valor)} disabled={!podeEditar} onClick={() => mudar(!valor)}
@@ -68,8 +68,8 @@ const Linha = ({ chave, rotulo, tipo, ajuda, valor, alterado, podeEditar, mudar 
         <div className={cx("flex shrink-0 items-center rounded-md bg-white ring-1 ring-inset ring-slate-300 focus-within:ring-2 focus-within:ring-marinho-600", tipo === "n" ? "w-28" : "w-full max-w-60")}>
           <input id={id} type={tipo === "n" ? "number" : "text"} min={tipo === "n" ? 0 : undefined} disabled={!podeEditar} value={valor ?? ""}
             onChange={(e) => mudar(tipo === "n" ? (e.target.value === "" ? "" : Number(e.target.value)) : e.target.value)}
-            className="min-w-0 flex-1 rounded-md border-0 bg-transparent px-2 py-1 text-right text-[13px] focus:ring-0 disabled:text-slate-500" />
-          {unidade && <span className="max-w-14 truncate pr-2 text-[11px] text-slate-400" title={unidade}>{unidade}</span>}
+            className="min-w-0 flex-1 rounded-md border-0 bg-transparent px-2 py-1 text-right text-[0.8125rem] focus:ring-0 disabled:text-slate-500" />
+          {unidade && <span className="max-w-14 truncate pr-2 text-[0.6875rem] text-slate-400" title={unidade}>{unidade}</span>}
         </div>
       )}
     </div>
@@ -114,7 +114,7 @@ const Configuracoes = () => {
             const n = alterados.filter((a) => a.startsWith(`${g.grupo}.`)).length;
             return (
               <button key={g.grupo} type="button" onClick={() => setSecao(g.grupo)} aria-current={secao === g.grupo}
-                className={cx("flex shrink-0 items-center gap-2 rounded-md px-2.5 py-1.5 text-left text-[13px] font-medium", secao === g.grupo ? "bg-white text-marinho-900 ring-1 ring-slate-200" : "text-slate-600 hover:bg-slate-200/50")}>
+                className={cx("flex shrink-0 items-center gap-2 rounded-md px-2.5 py-1.5 text-left text-[0.8125rem] font-medium", secao === g.grupo ? "bg-white text-marinho-900 ring-1 ring-slate-200" : "text-slate-600 hover:bg-slate-200/50")}>
                 <g.icone className={cx("size-4", secao === g.grupo ? "text-ouro-500" : "text-slate-400")} aria-hidden />
                 <span className="flex-1 whitespace-nowrap">{g.titulo}</span>
                 {n > 0 && <span className="size-1.5 rounded-full bg-ouro-500" title={`${n} alteração(ões) não salva(s)`} />}
@@ -124,7 +124,7 @@ const Configuracoes = () => {
         </nav>
         <Cartao>
           <div className="border-b border-slate-100 px-4 py-2.5">
-            <h2 className="text-[13px] font-semibold text-marinho-900">{grupoAtivo.titulo}</h2>
+            <h2 className="text-[0.8125rem] font-semibold text-marinho-900">{grupoAtivo.titulo}</h2>
           </div>
           <div className="divide-y divide-slate-100">
             {grupoAtivo.campos.map(([chave, rotulo, tipo, ajuda]) => (
@@ -138,7 +138,7 @@ const Configuracoes = () => {
 
       {alterados.length > 0 && (
         <div className="fixed inset-x-0 bottom-4 z-30 flex justify-center px-3">
-          <div className="flex w-full max-w-lg animate-surgir items-center gap-3 rounded-lg bg-marinho-900 py-2 pl-4 pr-2 text-[13px] text-white shadow-flutuante">
+          <div className="flex w-full max-w-lg animate-surgir items-center gap-3 rounded-lg bg-marinho-900 py-2 pl-4 pr-2 text-[0.8125rem] text-white shadow-flutuante">
             <span className="flex-1">{alterados.length} alteração(ões) em {gruposAlterados.map((g) => g.titulo.split(" ")[0].toLowerCase()).join(", ")}</span>
             <button type="button" onClick={() => setRascunho(structuredClone(dados))} className="rounded px-2 py-1 text-marinho-200 hover:text-white">Descartar</button>
             <Botao tamanho="sm" variante="destaque" onClick={salvar} carregando={salvando}>Salvar</Botao>

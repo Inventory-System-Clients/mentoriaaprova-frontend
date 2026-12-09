@@ -27,7 +27,7 @@ const Reportes = () => {
         {dados.itens.length === 0 ? <Vazio icone={Flag} titulo="Nada por aqui" /> : (
           <ul className="divide-y divide-slate-100">
             {dados.itens.map((r) => (
-              <li key={r.id} className="flex flex-wrap items-start gap-3 px-4 py-2.5 text-[13px]">
+              <li key={r.id} className="flex flex-wrap items-start gap-3 px-4 py-2.5 text-[0.8125rem]">
                 <div className="min-w-0 flex-1">
                   <p className="flex flex-wrap items-center gap-2"><Selo tom={r.motivo === "gabarito" ? "perigo" : "alerta"}>{MOTIVOS[r.motivo] || r.motivo}</Selo><button type="button" className="font-medium text-marinho-700 hover:underline" onClick={() => abrir(r.questaoId)}>Ver questão #{r.questaoId}</button></p>
                   <p className="mt-0.5 whitespace-pre-wrap text-slate-600">{r.texto}</p>

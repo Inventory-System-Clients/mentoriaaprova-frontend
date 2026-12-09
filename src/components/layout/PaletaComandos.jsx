@@ -73,16 +73,16 @@ export const PaletaComandos = ({ aberta, aoFechar, itens, buscaAlunos }) => {
             aria-controls="paleta-lista"
             aria-activedescendant={resultados[indice] ? `paleta-${indice}` : undefined}
           />
-          <kbd className="rounded border border-slate-200 px-1.5 text-[10px] text-slate-400">esc</kbd>
+          <kbd className="rounded border border-slate-200 px-1.5 text-[0.625rem] text-slate-400">esc</kbd>
         </div>
         <ul id="paleta-lista" role="listbox" className="max-h-80 overflow-y-auto py-1">
-          {resultados.length === 0 && <li className="px-4 py-6 text-center text-[13px] text-slate-400">Nada encontrado.</li>}
+          {resultados.length === 0 && <li className="px-4 py-6 text-center text-[0.8125rem] text-slate-400">Nada encontrado.</li>}
           {resultados.map((r, i) => {
             const cabecalho = r.grupo !== grupoAnterior ? r.grupo : null;
             grupoAnterior = r.grupo;
             return (
               <li key={`${r.para}-${i}`}>
-                {cabecalho && <p className="px-3.5 pb-1 pt-2 text-[10px] font-semibold uppercase tracking-wider text-slate-400">{cabecalho}</p>}
+                {cabecalho && <p className="px-3.5 pb-1 pt-2 text-[0.625rem] font-semibold uppercase tracking-wider text-slate-400">{cabecalho}</p>}
                 <button
                   id={`paleta-${i}`}
                   type="button"
@@ -90,7 +90,7 @@ export const PaletaComandos = ({ aberta, aoFechar, itens, buscaAlunos }) => {
                   aria-selected={i === indice}
                   onMouseEnter={() => setIndice(i)}
                   onClick={() => ir(r)}
-                  className={cx("flex w-full items-center gap-2.5 px-3.5 py-2 text-left text-[13px]", i === indice ? "bg-marinho-50 text-marinho-900" : "text-slate-700")}
+                  className={cx("flex w-full items-center gap-2.5 px-3.5 py-2 text-left text-[0.8125rem]", i === indice ? "bg-marinho-50 text-marinho-900" : "text-slate-700")}
                 >
                   <r.icone className="size-4 shrink-0 text-slate-400" aria-hidden />
                   <span className="flex-1 truncate">{r.rotulo}{r.detalhe && <span className="ml-2 text-slate-400">{r.detalhe}</span>}</span>

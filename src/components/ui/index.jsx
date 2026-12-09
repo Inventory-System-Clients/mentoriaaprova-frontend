@@ -11,7 +11,7 @@ const VARIANTES = {
   fantasma: "text-marinho-800 hover:bg-marinho-50 disabled:text-slate-400",
   perigo: "bg-red-600 text-white hover:bg-red-700 disabled:bg-red-300",
 };
-const TAMANHOS = { sm: "h-7 px-2.5 text-[13px] gap-1.5", md: "h-9 px-3.5 text-[13px] gap-2", lg: "h-11 px-5 text-sm gap-2" };
+const TAMANHOS = { sm: "h-7 px-2.5 text-[0.8125rem] gap-1.5", md: "h-9 px-3.5 text-[0.8125rem] gap-2", lg: "h-11 px-5 text-sm gap-2" };
 
 export const Botao = ({ variante = "primario", tamanho = "md", carregando, icone: Icone, className, children, disabled, ...props }) => (
   <button
@@ -43,7 +43,7 @@ export const CabecalhoCartao = ({ titulo, descricao, acao, icone: Icone }) => (
     <div className="flex min-w-0 items-start gap-3">
       {Icone && <Icone className="size-4 shrink-0 text-slate-400" aria-hidden />}
       <div className="min-w-0">
-        <h2 className="text-[13px] font-semibold text-marinho-900">{titulo}</h2>
+        <h2 className="text-[0.8125rem] font-semibold text-marinho-900">{titulo}</h2>
         {descricao && <p className="text-xs text-slate-500">{descricao}</p>}
       </div>
     </div>
@@ -56,7 +56,7 @@ export const CabecalhoPagina = ({ titulo, descricao, acoes, voltar }) => (
     <div className="min-w-0">
       {voltar}
       <h1 className="text-xl font-semibold tracking-tight text-marinho-900">{titulo}</h1>
-      {descricao && <p className="mt-0.5 max-w-2xl text-[13px] text-slate-500">{descricao}</p>}
+      {descricao && <p className="mt-0.5 max-w-2xl text-[0.8125rem] text-slate-500">{descricao}</p>}
     </div>
     {acoes && <div className="flex flex-wrap gap-2">{acoes}</div>}
   </header>
@@ -71,7 +71,7 @@ const SELOS = {
   ouro: "bg-ouro-50 text-ouro-700 ring-ouro-500/30",
 };
 export const Selo = ({ tom = "neutro", children, className }) => (
-  <span className={cx("inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset ring-transparent", SELOS[tom], className)}>{children}</span>
+  <span className={cx("inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[0.6875rem] font-medium ring-1 ring-inset ring-transparent", SELOS[tom], className)}>{children}</span>
 );
 
 // ------------------------------------------------------------------ progresso
@@ -103,7 +103,7 @@ export const AnelProgresso = ({ valor = 0, tamanho = 64, espessura = 6, children
 };
 
 // ------------------------------------------------------------------ formulários
-const classeCampo = "block w-full rounded-md border-0 bg-white px-2.5 py-1.5 text-[13px] text-slate-900 ring-1 ring-inset ring-slate-300 placeholder:text-slate-400 focus:ring-2 focus:ring-inset focus:ring-marinho-600 disabled:bg-slate-50 disabled:text-slate-500";
+const classeCampo = "block w-full rounded-md border-0 bg-white px-2.5 py-1.5 text-[0.8125rem] text-slate-900 ring-1 ring-inset ring-slate-300 placeholder:text-slate-400 focus:ring-2 focus:ring-inset focus:ring-marinho-600 disabled:bg-slate-50 disabled:text-slate-500";
 
 const Rotulado = ({ id, rotulo, ajuda, erro, children, className }) => (
   <div className={className}>
@@ -238,10 +238,10 @@ export const Abas = ({ abas, valor, onChange, className }) => (
     <div className="flex min-w-max gap-4 border-b border-slate-200" role="tablist">
       {abas.map((a) => (
         <button key={a.valor} type="button" role="tab" aria-selected={valor === a.valor} onClick={() => onChange(a.valor)}
-          className={cx("relative -mb-px flex items-center gap-1.5 border-b-2 py-2 text-[13px] font-medium transition-colors",
+          className={cx("relative -mb-px flex items-center gap-1.5 border-b-2 py-2 text-[0.8125rem] font-medium transition-colors",
             valor === a.valor ? "border-marinho-900 text-marinho-900" : "border-transparent text-slate-500 hover:text-slate-800")}>
           {a.rotulo}
-          {a.contagem !== undefined && <span className={cx("rounded px-1 text-[10.5px] tabular-nums", valor === a.valor ? "bg-marinho-900 text-white" : "bg-slate-200/70 text-slate-600")}>{a.contagem}</span>}
+          {a.contagem !== undefined && <span className={cx("rounded px-1 text-[0.6562rem] tabular-nums", valor === a.valor ? "bg-marinho-900 text-white" : "bg-slate-200/70 text-slate-600")}>{a.contagem}</span>}
         </button>
       ))}
     </div>
@@ -253,10 +253,10 @@ export const Segmentos = ({ opcoes, valor, onChange, className, rotulo }) => (
   <div className={cx("inline-flex max-w-full gap-0.5 overflow-x-auto rounded-md bg-slate-200/60 p-0.5", className)} role="radiogroup" aria-label={rotulo}>
     {opcoes.map((o) => (
       <button key={o.valor} type="button" role="radio" aria-checked={valor === o.valor} onClick={() => onChange(o.valor)}
-        className={cx("flex shrink-0 items-center gap-1 whitespace-nowrap rounded-[5px] px-2.5 py-1 text-[12.5px] font-medium transition-colors",
+        className={cx("flex shrink-0 items-center gap-1 whitespace-nowrap rounded-[0.3125rem] px-2.5 py-1 text-[0.7812rem] font-medium transition-colors",
           valor === o.valor ? "bg-white text-marinho-900 shadow-sm" : "text-slate-600 hover:text-slate-900")}>
         {o.rotulo}
-        {o.contagem !== undefined && <span className="text-[11px] text-slate-400 tabular-nums">{o.contagem}</span>}
+        {o.contagem !== undefined && <span className="text-[0.6875rem] text-slate-400 tabular-nums">{o.contagem}</span>}
       </button>
     ))}
   </div>
@@ -266,7 +266,7 @@ export const Segmentos = ({ opcoes, valor, onChange, className, rotulo }) => (
 export const ListaDados = ({ itens, className }) => (
   <dl className={cx("divide-y divide-slate-100", className)}>
     {itens.filter(Boolean).map(([rotulo, valor]) => (
-      <div key={rotulo} className="flex items-baseline justify-between gap-3 py-1.5 text-[13px]">
+      <div key={rotulo} className="flex items-baseline justify-between gap-3 py-1.5 text-[0.8125rem]">
         <dt className="shrink-0 text-slate-500">{rotulo}</dt>
         <dd className="min-w-0 truncate text-right text-slate-800">{valor ?? "—"}</dd>
       </div>
@@ -277,9 +277,9 @@ export const ListaDados = ({ itens, className }) => (
 // Número grande com rótulo, sem cartão (para faixas de indicadores).
 export const Numero = ({ rotulo, valor, detalhe, tom, className }) => (
   <div className={cx("min-w-0", className)}>
-    <p className="truncate text-[11.5px] text-slate-500">{rotulo}</p>
+    <p className="truncate text-[0.7188rem] text-slate-500">{rotulo}</p>
     <p className={cx("text-lg font-semibold tracking-tight", tom === "perigo" ? "text-red-600" : tom === "sucesso" ? "text-emerald-600" : tom === "ouro" ? "text-ouro-600" : "text-marinho-900")}>{valor}</p>
-    {detalhe && <p className="truncate text-[11px] text-slate-400">{detalhe}</p>}
+    {detalhe && <p className="truncate text-[0.6875rem] text-slate-400">{detalhe}</p>}
   </div>
 );
 
@@ -294,7 +294,7 @@ export const Iniciais = ({ nome, className }) => {
   let h = 0;
   for (const ch of String(nome)) h = (h * 31 + ch.charCodeAt(0)) % 5;
   const cores = ["bg-marinho-100 text-marinho-800", "bg-ouro-100 text-ouro-700", "bg-emerald-100 text-emerald-800", "bg-sky-100 text-sky-800", "bg-rose-100 text-rose-800"];
-  return <span className={cx("grid shrink-0 place-items-center rounded-full font-semibold", cores[h], className || "size-8 text-[11px]")} aria-hidden>{ini}</span>;
+  return <span className={cx("grid shrink-0 place-items-center rounded-full font-semibold", cores[h], className || "size-8 text-[0.6875rem]")} aria-hidden>{ini}</span>;
 };
 
 // Link de WhatsApp com mensagem pronta.

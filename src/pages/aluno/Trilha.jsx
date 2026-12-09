@@ -19,13 +19,13 @@ const LinhaCiclo = ({ ciclo, destaque, aoIniciar, iniciando }) => {
     <li id={`ciclo-${ciclo.id}`} className={cx("flex flex-wrap items-center gap-3 px-4 py-2.5 sm:flex-nowrap", destaque && "bg-ouro-50/70")}>
       <IconeStatus status={ciclo.status} />
       <div className="min-w-0 flex-1">
-        <p className={cx("text-[13px] font-medium", ciclo.status === "bloqueado" ? "text-slate-400" : "text-slate-800")}>{ciclo.conteudo?.nome || ciclo.titulo}</p>
-        <p className="text-[11.5px] text-slate-500">
+        <p className={cx("text-[0.8125rem] font-medium", ciclo.status === "bloqueado" ? "text-slate-400" : "text-slate-800")}>{ciclo.conteudo?.nome || ciclo.titulo}</p>
+        <p className="text-[0.7188rem] text-slate-500">
           {TIPO_CICLO[ciclo.tipo]} · {ciclo.questoesPrevistas} questões · aprovação com {ciclo.percentualMinimo}%
           {ciclo.tentativasUsadas > 0 && ` · melhor nota ${pct(ciclo.melhorPercentual)}`}
           {ciclo.tentativasRestantes !== null && ciclo.status !== "aprovado" && ` · ${ciclo.tentativasRestantes} tentativa(s) restante(s)`}
         </p>
-        {ciclo.motivoBloqueio && <p className="mt-0.5 text-[11.5px] text-slate-400">{ciclo.motivoBloqueio}</p>}
+        {ciclo.motivoBloqueio && <p className="mt-0.5 text-[0.7188rem] text-slate-400">{ciclo.motivoBloqueio}</p>}
       </div>
       {ciclo.status !== "bloqueado" && (
         <Botao
@@ -90,7 +90,7 @@ const LinhaMetas = ({ metas, selecionada, aoEscolher }) => {
             <li key={m.id} className="flex items-center">
               {i > 0 && <span className={cx("h-px w-4 sm:w-6", m.status === "bloqueada" ? "bg-slate-200" : "bg-ouro-300")} aria-hidden />}
               <button type="button" onClick={() => aoEscolher(m.id)} aria-current={ativa ? "step" : undefined} title={`${m.titulo} · ${m.aprovados}/${m.total}`}
-                className={cx("relative grid size-9 place-items-center rounded-full text-[12px] font-semibold tabular-nums transition-all",
+                className={cx("relative grid size-9 place-items-center rounded-full text-[0.75rem] font-semibold tabular-nums transition-all",
                   ativa && "ring-2 ring-marinho-900 ring-offset-2 ring-offset-[#f6f7f9]",
                   m.status === "concluida" ? "bg-emerald-500 text-white" : m.status === "bloqueada" ? "bg-slate-200 text-slate-400" : "bg-ouro-400 text-marinho-950")}>
                 {m.status === "concluida" ? <CheckCircle2 className="size-4" aria-hidden /> : m.status === "bloqueada" ? <Lock className="size-3.5" aria-hidden /> : String(m.numero || i + 1).padStart(2, "0")}
@@ -150,15 +150,15 @@ const Trilha = () => {
 
   return (
     <div className="space-y-4">
-      <Link to="/aluno/mentorias" className="inline-flex items-center gap-1 text-[12.5px] font-medium text-slate-500 hover:text-marinho-800"><ArrowLeft className="size-3.5" aria-hidden /> Minhas mentorias</Link>
+      <Link to="/aluno/mentorias" className="inline-flex items-center gap-1 text-[0.7812rem] font-medium text-slate-500 hover:text-marinho-800"><ArrowLeft className="size-3.5" aria-hidden /> Minhas mentorias</Link>
 
       <header className="flex flex-wrap items-center gap-4">
         <AnelProgresso valor={t.progresso.percentual} tamanho={56} espessura={5}>
-          <span className="text-[13px] font-semibold text-marinho-900">{t.progresso.percentual}%</span>
+          <span className="text-[0.8125rem] font-semibold text-marinho-900">{t.progresso.percentual}%</span>
         </AnelProgresso>
         <div className="min-w-0 flex-1">
           <h1 className="text-lg font-semibold tracking-tight text-marinho-900">{t.mentoria.nome}</h1>
-          <p className="text-[12.5px] text-slate-500">{t.progresso.aprovados} de {t.progresso.total} etapas aprovadas{t.mentoria.banca ? ` · banca ${t.mentoria.banca}` : ""}</p>
+          <p className="text-[0.7812rem] text-slate-500">{t.progresso.aprovados} de {t.progresso.total} etapas aprovadas{t.mentoria.banca ? ` · banca ${t.mentoria.banca}` : ""}</p>
         </div>
         {proximo && (
           <Botao variante="destaque" icone={PlayIcon} carregando={iniciando === proximo.id} onClick={() => iniciar(proximo)} className="w-full sm:w-auto">
@@ -168,7 +168,7 @@ const Trilha = () => {
       </header>
 
       {!t.regras.progressaoLivre && (
-        <p className="flex items-start gap-1.5 text-[12px] text-slate-500">
+        <p className="flex items-start gap-1.5 text-[0.75rem] text-slate-500">
           <Info className="mt-px size-3.5 shrink-0" aria-hidden />
           Cada etapa é aprovada com {t.regras.percentualMinimoAvaliacao}% de acertos. A próxima meta de uma disciplina abre quando você aprova {t.regras.percentualConclusaoMeta}% das etapas dela na meta atual.
         </p>
@@ -183,8 +183,8 @@ const Trilha = () => {
             <section aria-label={meta.titulo} className="space-y-3">
               <div className="flex items-center gap-3">
                 <div className="min-w-0 flex-1">
-                  <h2 className={cx("truncate text-[15px] font-semibold", meta.status === "bloqueada" ? "text-slate-500" : "text-marinho-900")}>{meta.titulo}</h2>
-                  <p className="text-[12px] text-slate-500">{meta.aprovados} de {meta.total} etapas · {meta.status === "concluida" ? "concluída" : meta.status === "bloqueada" ? "bloqueada" : `${meta.percentual}% feito`}</p>
+                  <h2 className={cx("truncate text-[0.9375rem] font-semibold", meta.status === "bloqueada" ? "text-slate-500" : "text-marinho-900")}>{meta.titulo}</h2>
+                  <p className="text-[0.75rem] text-slate-500">{meta.aprovados} de {meta.total} etapas · {meta.status === "concluida" ? "concluída" : meta.status === "bloqueada" ? "bloqueada" : `${meta.percentual}% feito`}</p>
                 </div>
                 <div className="flex gap-1">
                   <Botao tamanho="sm" variante="secundario" icone={ChevronLeft} disabled={idx <= 0} onClick={() => setEscolhida(t.metas[idx - 1].id)} aria-label="Meta anterior" />
@@ -197,8 +197,8 @@ const Trilha = () => {
                     <div className="flex items-center justify-between gap-2 border-b border-slate-100 px-4 py-2">
                       <div className="flex min-w-0 items-center gap-2">
                         <span className="size-2 shrink-0 rounded-full" style={{ background: d.cor || "#d6a640" }} aria-hidden />
-                        <p className="truncate text-[13px] font-semibold text-marinho-900">{d.nome}</p>
-                        <span className={cx("text-[11.5px] tabular-nums", d.aprovados === d.total ? "font-medium text-emerald-600" : "text-slate-400")}>{d.aprovados}/{d.total}</span>
+                        <p className="truncate text-[0.8125rem] font-semibold text-marinho-900">{d.nome}</p>
+                        <span className={cx("text-[0.7188rem] tabular-nums", d.aprovados === d.total ? "font-medium text-emerald-600" : "text-slate-400")}>{d.aprovados}/{d.total}</span>
                       </div>
                       <Botao tamanho="sm" variante="fantasma" icone={PlayCircle} onClick={() => setAulas({ metaId: meta.id, disciplinaId: d.id, nome: d.nome })}>Aulas</Botao>
                     </div>
