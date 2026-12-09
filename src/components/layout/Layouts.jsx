@@ -1,41 +1,47 @@
-import { Suspense, useCallback, useEffect, useState } from "react";
+import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import {
   Home, BookOpen, PlayCircle, BarChart3, Trophy, User, CreditCard, LogOut, LayoutDashboard, Users, AlertTriangle, GraduationCap,
-  Settings, RefreshCw, ScrollText, Flag, Wallet, Menu, X, Eye, Search, PanelLeftClose, PanelLeftOpen,
+  Settings, RefreshCw, ScrollText, Flag, Wallet, Menu, X, Eye, Search, ChevronDown, Bell,
 } from "lucide-react";
 import { useAuth } from "../../contexts/AuthContext";
 import { cx } from "../ui";
-import { primeiroNome, PAPEL } from "../../utils/formato";
-import { useCarregandoGlobal, prefetch } from "../../hooks/useApi";
+import { primeiroNome, relativo, PAPEL } from "../../utils/formato";
+import { useApi, useCarregandoGlobal, prefetch } from "../../hooks/useApi";
+import { api } from "../../api/cliente";
 import { precarregarArea, precarregarTela, ROTA_TELA } from "../../rotas";
 import { PaletaComandos, useAtalhoPaleta } from "./PaletaComandos";
 
+// `topo`: aparece direto no header em telas largas. Todo o resto fica no menu.
 const MENU_ALUNO = [
-  { to: "/aluno", icone: Home, rotulo: "Início", fim: true },
-  { to: "/aluno/mentorias", icone: BookOpen, rotulo: "Mentorias" },
-  { to: "/aluno/aulas-gravadas", icone: PlayCircle, rotulo: "Aulas" },
-  { to: "/aluno/desempenho", icone: BarChart3, rotulo: "Desempenho" },
-  { to: "/aluno/conquistas", icone: Trophy, rotulo: "Conquistas" },
-  { to: "/aluno/assinatura", icone: CreditCard, rotulo: "Assinatura" },
-  { to: "/aluno/perfil", icone: User, rotulo: "Perfil" },
+  { itens: [
+    { to: "/aluno", icone: Home, rotulo: "Início", desc: "Plano de hoje e sequência", fim: true, topo: true },
+    { to: "/aluno/mentorias", icone: BookOpen, rotulo: "Mentorias", desc: "Trilhas, metas e provas", topo: true },
+    { to: "/aluno/aulas-gravadas", icone: PlayCircle, rotulo: "Aulas", desc: "Biblioteca de aulas gravadas", topo: true },
+    { to: "/aluno/desempenho", icone: BarChart3, rotulo: "Desempenho", desc: "Notas e pontos fracos", topo: true },
+    { to: "/aluno/conquistas", icone: Trophy, rotulo: "Conquistas", desc: "XP, medalhas e ranking", topo: true },
+  ] },
+  { secao: "Conta", itens: [
+    { to: "/aluno/assinatura", icone: CreditCard, rotulo: "Assinatura", desc: "Plano e pagamentos" },
+    { to: "/aluno/perfil", icone: User, rotulo: "Perfil", desc: "Dados, senha e privacidade" },
+  ] },
 ];
 
 const MENU_ADMIN = [
   { secao: "Operação", itens: [
-    { to: "/admin", icone: LayoutDashboard, rotulo: "Painel", fim: true },
-    { to: "/admin/risco", icone: AlertTriangle, rotulo: "Alunos em risco" },
-    { to: "/admin/alunos", icone: Users, rotulo: "Alunos" },
+    { to: "/admin", icone: LayoutDashboard, rotulo: "Painel", desc: "Visão geral do dia", fim: true, topo: true },
+    { to: "/admin/risco", icone: AlertTriangle, rotulo: "Em risco", desc: "Quem precisa de contato", topo: true },
+    { to: "/admin/alunos", icone: Users, rotulo: "Alunos", desc: "Cadastro, progresso e liberações", topo: true },
   ] },
   { secao: "Conteúdo", itens: [
-    { to: "/admin/mentorias", icone: GraduationCap, rotulo: "Mentorias e regras" },
-    { to: "/admin/reportes", icone: Flag, rotulo: "Questões reportadas" },
+    { to: "/admin/mentorias", icone: GraduationCap, rotulo: "Mentorias", desc: "Estrutura e regras de liberação", topo: true },
+    { to: "/admin/reportes", icone: Flag, rotulo: "Reportes", desc: "Questões com problema" },
   ] },
   { secao: "Gestão", itens: [
-    { to: "/admin/financeiro", icone: Wallet, rotulo: "Financeiro" },
-    { to: "/admin/configuracoes", icone: Settings, rotulo: "Configurações" },
-    { to: "/admin/sistema-antigo", icone: RefreshCw, rotulo: "Sistema antigo" },
-    { to: "/admin/auditoria", icone: ScrollText, rotulo: "Auditoria" },
+    { to: "/admin/financeiro", icone: Wallet, rotulo: "Financeiro", desc: "Planos, assinaturas e receita", topo: true },
+    { to: "/admin/configuracoes", icone: Settings, rotulo: "Configurações", desc: "Regras da plataforma" },
+    { to: "/admin/sistema-antigo", icone: RefreshCw, rotulo: "Sistema antigo", desc: "Sincronização com o WordPress" },
+    { to: "/admin/auditoria", icone: ScrollText, rotulo: "Auditoria", desc: "Quem fez o quê" },
   ] },
 ];
 
@@ -47,7 +53,7 @@ const aoApontar = (to) => () => {
 };
 
 // Barra fina no topo enquanto há requisição em andamento (no lugar de esqueletos piscando).
-const BarraProgresso = () => {
+const BarraCarregando = () => {
   const carregando = useCarregandoGlobal();
   return (
     <div className={cx("pointer-events-none fixed inset-x-0 top-0 z-[70] h-0.5 overflow-hidden transition-opacity duration-300", carregando ? "opacity-100" : "opacity-0")} aria-hidden>
@@ -56,155 +62,233 @@ const BarraProgresso = () => {
   );
 };
 
-const CarregandoAba = () => <div className="h-40" aria-busy="true" />;
-
-const ItemMenu = ({ to, icone: Icone, rotulo, fim, compacto, aoClicar }) => (
-  <NavLink
-    to={to}
-    end={fim}
-    onClick={aoClicar}
-    onMouseEnter={aoApontar(to)}
-    onFocus={aoApontar(to)}
-    title={compacto ? rotulo : undefined}
-    className={({ isActive }) =>
-      cx(
-        "group flex h-8 items-center gap-2.5 rounded-md px-2.5 text-[13px] font-medium transition-colors",
-        compacto && "justify-center px-0",
-        isActive ? "bg-white/10 text-white" : "text-marinho-100/75 hover:bg-white/5 hover:text-white",
-      )
-    }
-  >
-    {({ isActive }) => (
-      <>
-        <Icone className={cx("size-4 shrink-0", isActive ? "text-ouro-300" : "text-marinho-200/70 group-hover:text-marinho-100")} aria-hidden />
-        {!compacto && <span className="truncate">{rotulo}</span>}
-      </>
-    )}
-  </NavLink>
+const Avatar = ({ nome, className }) => (
+  <span className={cx("grid shrink-0 place-items-center rounded-full bg-ouro-400 font-semibold text-marinho-950", className)} aria-hidden>
+    {primeiroNome(nome)[0] || "?"}
+  </span>
 );
 
-const Usuario = ({ compacto }) => {
-  const { usuario, sair } = useAuth();
-  const navegar = useNavigate();
+// Fecha ao clicar fora ou apertar Esc.
+const useFecharFora = (aberto, fechar, refs) => {
+  useEffect(() => {
+    if (!aberto) return undefined;
+    const clique = (e) => { if (!refs.some((r) => r.current?.contains(e.target))) fechar(); };
+    const tecla = (e) => e.key === "Escape" && fechar();
+    document.addEventListener("mousedown", clique);
+    document.addEventListener("keydown", tecla);
+    return () => { document.removeEventListener("mousedown", clique); document.removeEventListener("keydown", tecla); };
+  }, [aberto, fechar, refs]);
+};
+
+// Sino de avisos (comunicados da equipe) no header do aluno.
+const Sino = () => {
+  const { dados: avisos, recarregar } = useApi("/aluno/notificacoes", { frescorMs: 60_000 });
+  const [aberto, setAberto] = useState(false);
+  const botao = useRef(null);
+  const caixa = useRef(null);
+  const fechar = useCallback(() => setAberto(false), []);
+  useFecharFora(aberto, fechar, [botao, caixa]);
+  const novos = avisos?.filter((a) => !a.lidaEm).length || 0;
+  const abrir = () => {
+    setAberto((a) => !a);
+    if (!aberto && novos) api.post("/aluno/notificacoes/lidas").then(recarregar).catch(() => {});
+  };
   return (
-    <div className={cx("flex items-center gap-2.5 border-t border-white/10 p-2.5", compacto && "flex-col")}>
-      <div className="grid size-7 shrink-0 place-items-center rounded-md bg-ouro-400 text-xs font-bold text-marinho-950" title={usuario?.nome}>{primeiroNome(usuario?.nome)[0]}</div>
-      {!compacto && (
-        <div className="min-w-0 flex-1 leading-tight">
-          <p className="truncate text-[13px] font-medium text-white">{primeiroNome(usuario?.nome)}</p>
-          <p className="truncate text-[11px] text-marinho-200">{PAPEL[usuario?.papel]}</p>
+    <div className="relative">
+      <button ref={botao} type="button" onClick={abrir} aria-expanded={aberto} aria-label={novos ? `Avisos: ${novos} novo(s)` : "Avisos"}
+        className="relative grid size-9 place-items-center rounded-md text-marinho-200 hover:bg-white/10 hover:text-white">
+        <Bell className="size-4" />
+        {novos > 0 && <span className="absolute right-1.5 top-1.5 grid min-w-3.5 place-items-center rounded-full bg-ouro-400 px-0.5 text-[9px] font-bold leading-3.5 text-marinho-950">{novos}</span>}
+      </button>
+      {aberto && (
+        <div ref={caixa} className="fixed inset-x-2 top-12 z-50 animate-surgir overflow-hidden rounded-lg bg-white shadow-flutuante ring-1 ring-slate-200 sm:absolute sm:inset-x-auto sm:right-0 sm:top-10 sm:w-80">
+          <p className="border-b border-slate-100 px-3 py-2 text-[12px] font-semibold text-marinho-900">Avisos da equipe</p>
+          {!avisos?.length ? <p className="px-3 py-6 text-center text-[12.5px] text-slate-500">Nenhum aviso por enquanto.</p> : (
+            <ul className="max-h-96 divide-y divide-slate-100 overflow-y-auto">
+              {avisos.slice(0, 20).map((a) => (
+                <li key={a.id} className="px-3 py-2">
+                  <div className="flex items-start justify-between gap-2">
+                    <p className="text-[13px] font-medium text-marinho-900">{!a.lidaEm && <span className="mr-1.5 inline-block size-1.5 rounded-full bg-ouro-400 align-middle" aria-label="Novo" />}{a.titulo}</p>
+                    <span className="shrink-0 text-[11px] text-slate-400">{relativo(a.createdAt)}</span>
+                  </div>
+                  {a.mensagem && <p className="mt-0.5 whitespace-pre-wrap text-[12.5px] text-slate-600">{a.mensagem}</p>}
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
       )}
-      <button type="button" onClick={() => { sair(); navegar("/login"); }} className="rounded p-1.5 text-marinho-200 hover:bg-white/10 hover:text-white" aria-label="Sair" title="Sair">
-        <LogOut className="size-3.5" />
-      </button>
     </div>
   );
 };
 
-// Estrutura comum: barra lateral (recolhível), topo com busca e área de conteúdo.
-const Estrutura = ({ menu, itensPaleta, buscaAlunos, larguraConteudo, inferior }) => {
+const MenuUsuario = () => {
+  const { usuario, sair } = useAuth();
+  const navegar = useNavigate();
+  const [aberto, setAberto] = useState(false);
+  const botao = useRef(null);
+  const caixa = useRef(null);
+  const fechar = useCallback(() => setAberto(false), []);
+  useFecharFora(aberto, fechar, [botao, caixa]);
+  return (
+    <div className="relative hidden lg:block">
+      <button ref={botao} type="button" onClick={() => setAberto((a) => !a)} aria-expanded={aberto} aria-haspopup="menu"
+        className="flex h-8 items-center gap-2 rounded-full py-1 pl-1 pr-2 text-white hover:bg-white/10">
+        <Avatar nome={usuario?.nome} className="size-6 text-[11px]" />
+        <span className="max-w-28 truncate text-[13px]">{primeiroNome(usuario?.nome)}</span>
+        <ChevronDown className="size-3.5 text-marinho-200" aria-hidden />
+      </button>
+      {aberto && (
+        <div ref={caixa} role="menu" className="absolute right-0 top-10 w-56 animate-surgir overflow-hidden rounded-lg bg-white py-1 shadow-flutuante ring-1 ring-slate-200">
+          <div className="border-b border-slate-100 px-3 py-2">
+            <p className="truncate text-[13px] font-medium text-marinho-900">{usuario?.nome}</p>
+            <p className="truncate text-[11px] text-slate-500">{usuario?.email}</p>
+          </div>
+          <Link to="/aluno/perfil" role="menuitem" onClick={fechar} className="flex items-center gap-2 px-3 py-1.5 text-[13px] text-slate-700 hover:bg-slate-50"><User className="size-3.5" /> Meu perfil</Link>
+          <button type="button" role="menuitem" onClick={() => { sair(); navegar("/login"); }} className="flex w-full items-center gap-2 px-3 py-1.5 text-[13px] text-red-600 hover:bg-red-50"><LogOut className="size-3.5" /> Sair</button>
+        </div>
+      )}
+    </div>
+  );
+};
+
+// Menu completo: folha lateral no celular, painel suspenso no computador.
+const PainelMenu = ({ aberto, fechar, menu, ancora }) => {
+  const { usuario, sair } = useAuth();
+  const navegar = useNavigate();
+  const caixa = useRef(null);
+  useFecharFora(aberto, fechar, [caixa, ancora]);
+  useEffect(() => {
+    if (!aberto) return undefined;
+    const largo = window.matchMedia("(min-width: 1024px)").matches;
+    if (!largo) document.body.style.overflow = "hidden";
+    caixa.current?.querySelector("a")?.focus({ preventScroll: true });
+    return () => { document.body.style.overflow = ""; };
+  }, [aberto]);
+  if (!aberto) return null;
+
+  const grupos = menu.map((g) => (
+    <div key={g.secao || "principal"} className="min-w-0">
+      {g.secao && <p className="mb-1 px-2 text-[10.5px] font-semibold uppercase tracking-wider text-slate-400">{g.secao}</p>}
+      <ul className="space-y-0.5">
+        {g.itens.map((m) => (
+          <li key={m.to}>
+            <NavLink to={m.to} end={m.fim} onClick={fechar} onMouseEnter={aoApontar(m.to)} onFocus={aoApontar(m.to)}
+              className={({ isActive }) => cx("group flex items-center gap-3 rounded-md px-2 py-2 transition-colors", isActive ? "bg-marinho-50" : "hover:bg-slate-50")}>
+              {({ isActive }) => (
+                <>
+                  <span className={cx("grid size-8 shrink-0 place-items-center rounded-md ring-1", isActive ? "bg-marinho-900 text-ouro-300 ring-marinho-900" : "bg-white text-marinho-700 ring-slate-200 group-hover:ring-slate-300")}>
+                    <m.icone className="size-4" aria-hidden />
+                  </span>
+                  <span className="min-w-0 leading-tight">
+                    <span className="block text-[13px] font-medium text-marinho-900">{m.rotulo}</span>
+                    <span className="block truncate text-[11.5px] text-slate-500">{m.desc}</span>
+                  </span>
+                </>
+              )}
+            </NavLink>
+          </li>
+        ))}
+      </ul>
+    </div>
+  ));
+
+  return (
+    <>
+      <div className="fixed inset-0 top-12 z-30 bg-marinho-950/40 lg:bg-marinho-950/15" aria-hidden />
+      <div ref={caixa} id="menu-principal" role="dialog" aria-label="Menu" className="fixed inset-x-0 bottom-0 top-12 z-40 flex animate-surgir flex-col bg-white lg:bottom-auto lg:border-b lg:border-slate-200 lg:shadow-flutuante">
+        <nav className={cx("mx-auto grid w-full max-w-7xl flex-1 content-start gap-5 overflow-y-auto px-3 py-4 sm:px-5 lg:flex-none lg:gap-8 lg:py-5", menu.length > 2 ? "lg:grid-cols-4" : "lg:grid-cols-3")} aria-label="Menu principal">
+          {grupos}
+        </nav>
+        <div className="flex items-center gap-3 border-t border-slate-100 px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] lg:hidden">
+          <Avatar nome={usuario?.nome} className="size-8 text-xs" />
+          <div className="min-w-0 flex-1 leading-tight">
+            <p className="truncate text-[13px] font-medium text-marinho-900">{usuario?.nome}</p>
+            <p className="truncate text-[11px] text-slate-500">{PAPEL[usuario?.papel]}</p>
+          </div>
+          <button type="button" onClick={() => { sair(); navegar("/login"); }} className="flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-[13px] font-medium text-red-600 hover:bg-red-50"><LogOut className="size-3.5" /> Sair</button>
+        </div>
+      </div>
+    </>
+  );
+};
+
+const Estrutura = ({ menu, itensPaleta, buscaAlunos, largura, sino }) => {
   const { ehEquipe } = useAuth();
   const local = useLocation();
-  const [compacto, setCompacto] = useState(() => localStorage.getItem("ma_menu_compacto") === "1");
-  const [gaveta, setGaveta] = useState(false);
+  const [menuAberto, setMenuAberto] = useState(false);
   const [paleta, setPaleta] = useState(false);
-  const abrirPaleta = useCallback(() => setPaleta(true), []);
+  const botaoMenu = useRef(null);
+  const abrirPaleta = useCallback(() => { setMenuAberto(false); setPaleta(true); }, []);
+  const fecharMenu = useCallback(() => setMenuAberto(false), []);
   useAtalhoPaleta(abrirPaleta);
 
   useEffect(() => { precarregarArea(ehEquipe); }, [ehEquipe]);
-  useEffect(() => { setGaveta(false); window.scrollTo(0, 0); }, [local.pathname]);
-  const alternar = () => setCompacto((c) => { localStorage.setItem("ma_menu_compacto", c ? "0" : "1"); return !c; });
+  useEffect(() => { setMenuAberto(false); window.scrollTo(0, 0); }, [local.pathname]);
 
-  const navegacao = (c) => (
-    <nav className="flex-1 space-y-4 overflow-y-auto px-2 py-3" aria-label="Menu principal">
-      {menu.map((g) => (
-        <div key={g.secao || "principal"} className="space-y-0.5">
-          {g.secao && !c && <p className="px-2.5 pb-1 text-[10px] font-semibold uppercase tracking-wider text-marinho-300/70">{g.secao}</p>}
-          {g.itens.map((m) => <ItemMenu key={m.to} {...m} compacto={c} />)}
-        </div>
-      ))}
-    </nav>
-  );
-
-  const marca = (c) => (
-    <Link to="/" className="flex h-12 items-center gap-2 px-3.5" aria-label="Mentoria Aprova — início">
-      <img src="/icone.png" alt="" width="26" height="26" className="size-[26px] shrink-0 rounded bg-white p-0.5" />
-      {!c && <span className="text-[13px] font-semibold tracking-wide text-white">Mentoria <span className="text-ouro-300">Aprova</span></span>}
-    </Link>
-  );
+  const topo = menu.flatMap((g) => g.itens).filter((m) => m.topo);
 
   return (
-    <div className={cx("min-h-dvh transition-[padding] duration-200", compacto ? "lg:pl-14" : "lg:pl-56")}>
-      <BarraProgresso />
-      <aside className={cx("fixed inset-y-0 left-0 z-30 hidden flex-col bg-marinho-900 transition-[width] duration-200 lg:flex", compacto ? "w-14" : "w-56")}>
-        {marca(compacto)}
-        {navegacao(compacto)}
-        <button type="button" onClick={alternar} className="mx-2 mb-1 flex h-8 items-center justify-center gap-2 rounded-md text-[12px] text-marinho-200 hover:bg-white/5 hover:text-white" aria-label={compacto ? "Expandir menu" : "Recolher menu"}>
-          {compacto ? <PanelLeftOpen className="size-4" /> : <><PanelLeftClose className="size-4" /> Recolher</>}
-        </button>
-        <Usuario compacto={compacto} />
-      </aside>
+    <div className="min-h-dvh">
+      <BarraCarregando />
+      <header className="sticky top-0 z-50 h-12 bg-marinho-900 text-white">
+        <div className={cx("mx-auto flex h-full items-center gap-1 px-2 sm:px-4", largura)}>
+          <button ref={botaoMenu} type="button" onClick={() => setMenuAberto((a) => !a)} aria-expanded={menuAberto} aria-controls="menu-principal"
+            className="grid size-9 place-items-center rounded-md text-marinho-100 hover:bg-white/10 hover:text-white" aria-label={menuAberto ? "Fechar menu" : "Abrir menu"}>
+            {menuAberto ? <X className="size-[18px]" /> : <Menu className="size-[18px]" />}
+          </button>
+          <Link to="/" className="mr-3 flex shrink-0 items-center gap-2 pl-1" aria-label="Mentoria Aprova — início">
+            <img src="/icone.png" alt="" width="24" height="24" className="size-6 rounded bg-white p-0.5" />
+            <span className="hidden text-[13px] font-semibold tracking-wide sm:inline">Mentoria <span className="text-ouro-300">Aprova</span></span>
+          </Link>
 
-      {gaveta && (
-        <div className="fixed inset-0 z-40 lg:hidden">
-          <div className="absolute inset-0 bg-marinho-950/50" onClick={() => setGaveta(false)} aria-hidden />
-          <aside className="absolute inset-y-0 left-0 flex w-64 animate-surgir flex-col bg-marinho-900">
-            <div className="flex items-center justify-between pr-2">{marca(false)}<button type="button" onClick={() => setGaveta(false)} className="p-1.5 text-white" aria-label="Fechar menu"><X className="size-4" /></button></div>
-            {navegacao(false)}
-            <Usuario />
-          </aside>
+          <nav className="hidden h-full items-stretch gap-0.5 lg:flex" aria-label="Atalhos">
+            {topo.map((m) => (
+              <NavLink key={m.to} to={m.to} end={m.fim} onMouseEnter={aoApontar(m.to)} onFocus={aoApontar(m.to)}
+                className={({ isActive }) => cx("relative flex items-center px-2.5 text-[13px] font-medium transition-colors",
+                  isActive ? "text-white after:absolute after:inset-x-2.5 after:bottom-0 after:h-0.5 after:rounded-full after:bg-ouro-400" : "text-marinho-200 hover:text-white")}>
+                {m.rotulo}
+              </NavLink>
+            ))}
+          </nav>
+
+          <button type="button" onClick={abrirPaleta} className="ml-auto flex h-8 items-center gap-2 rounded-md px-2 text-[13px] text-marinho-200 ring-1 ring-white/10 hover:bg-white/5 hover:text-white sm:w-52 sm:px-2.5" aria-label="Buscar">
+            <Search className="size-3.5 shrink-0" aria-hidden />
+            <span className="hidden flex-1 truncate text-left sm:inline">{buscaAlunos ? "Buscar aluno…" : "Ir para…"}</span>
+            <kbd className="hidden rounded bg-white/10 px-1 font-sans text-[10px] sm:inline">Ctrl K</kbd>
+          </button>
+          {sino && <Sino />}
+          <MenuUsuario />
         </div>
-      )}
-
-      <header className="sticky top-0 z-20 flex h-12 items-center gap-2 border-b border-slate-200/80 bg-[#f6f7f9]/85 px-3 backdrop-blur sm:px-5">
-        <button type="button" onClick={() => setGaveta(true)} className={cx("rounded p-1.5 text-marinho-900 lg:hidden", inferior && "hidden")} aria-label="Abrir menu"><Menu className="size-4" /></button>
-        {inferior && <img src="/icone.png" alt="Mentoria Aprova" width="24" height="24" className="size-6 rounded lg:hidden" />}
-        <button type="button" onClick={abrirPaleta} className="ml-auto flex h-8 w-full max-w-xs items-center gap-2 rounded-md bg-white px-2.5 text-[13px] text-slate-400 ring-1 ring-slate-200 hover:ring-slate-300 lg:ml-0">
-          <Search className="size-3.5" aria-hidden />
-          <span className="flex-1 truncate text-left">{buscaAlunos ? "Buscar aluno ou tela…" : "Ir para…"}</span>
-          <kbd className="hidden rounded border border-slate-200 px-1 text-[10px] sm:inline">Ctrl K</kbd>
-        </button>
       </header>
 
-      <main className={cx("mx-auto w-full px-3 py-5 sm:px-5", larguraConteudo, inferior && "pb-20 lg:pb-6")}>
-        <Suspense fallback={<CarregandoAba />}>
+      <PainelMenu aberto={menuAberto} fechar={fecharMenu} menu={menu} ancora={botaoMenu} />
+
+      <main className={cx("mx-auto w-full px-3 pb-10 pt-5 sm:px-4", largura)}>
+        <Suspense fallback={<div className="h-40" aria-busy="true" />}>
           <div key={local.pathname} className="animate-surgir">
             <Outlet />
           </div>
         </Suspense>
       </main>
 
-      {inferior && (
-        <nav className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-slate-200 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden" aria-label="Navegação principal">
-          {inferior.map((m) => (
-            <NavLink key={m.to} to={m.to} end={m.fim} className={({ isActive }) => cx("flex flex-col items-center gap-0.5 py-1.5 text-[10.5px] font-medium", isActive ? "text-marinho-900" : "text-slate-400")}>
-              {({ isActive }) => (
-                <>
-                  <m.icone className={cx("size-[18px]", isActive && "text-ouro-500")} aria-hidden />
-                  {m.rotulo}
-                </>
-              )}
-            </NavLink>
-          ))}
-        </nav>
-      )}
-
       <PaletaComandos aberta={paleta} aoFechar={() => setPaleta(false)} itens={itensPaleta} buscaAlunos={buscaAlunos} />
     </div>
   );
 };
 
-const paraPaleta = (lista, grupo) => lista.map((m) => ({ rotulo: m.rotulo, icone: m.icone, para: m.to, grupo }));
+const paraPaleta = (menu) => menu.flatMap((g) => g.itens.map((m) => ({ rotulo: m.rotulo, icone: m.icone, para: m.to, grupo: "Telas" })));
+
+const ATALHO_EQUIPE = { secao: "Equipe", itens: [{ to: "/admin", icone: LayoutDashboard, rotulo: "Painel da equipe", desc: "Voltar à gestão" }] };
+const ATALHO_ALUNO = { secao: "Aluno", itens: [{ to: "/aluno", icone: Eye, rotulo: "Ver como aluno", desc: "A plataforma pelo olhar do aluno" }] };
 
 export const LayoutAluno = () => {
   const { ehEquipe } = useAuth();
-  const menu = [{ itens: MENU_ALUNO }, ...(ehEquipe ? [{ secao: "Equipe", itens: [{ to: "/admin", icone: LayoutDashboard, rotulo: "Painel da equipe" }] }] : [])];
-  return <Estrutura menu={menu} itensPaleta={paraPaleta(MENU_ALUNO, "Telas")} larguraConteudo="max-w-5xl" inferior={MENU_ALUNO.slice(0, 5)} />;
+  const menu = ehEquipe ? [...MENU_ALUNO, ATALHO_EQUIPE] : MENU_ALUNO;
+  return <Estrutura menu={menu} itensPaleta={paraPaleta(menu)} largura="max-w-5xl" sino />;
 };
 
 export const LayoutAdmin = () => {
-  const menu = [...MENU_ADMIN, { secao: "Aluno", itens: [{ to: "/aluno", icone: Eye, rotulo: "Ver como aluno" }] }];
-  const itens = [...MENU_ADMIN.flatMap((g) => paraPaleta(g.itens, "Telas")), { rotulo: "Ver como aluno", icone: Eye, para: "/aluno", grupo: "Telas" }];
-  return <Estrutura menu={menu} itensPaleta={itens} buscaAlunos larguraConteudo="max-w-7xl" />;
+  const menu = [...MENU_ADMIN, ATALHO_ALUNO];
+  return <Estrutura menu={menu} itensPaleta={paraPaleta(menu)} buscaAlunos largura="max-w-7xl" />;
 };

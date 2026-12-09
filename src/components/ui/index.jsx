@@ -231,6 +231,79 @@ export const Indicador = ({ rotulo, valor, detalhe, icone: Icone, tom = "marinho
   </Cartao>
 );
 
+// ------------------------------------------------------------------ navegação interna
+// Abas sublinhadas: [{ valor, rotulo, contagem? }]. Rolam na horizontal no celular.
+export const Abas = ({ abas, valor, onChange, className }) => (
+  <div className={cx("-mx-3 overflow-x-auto px-3 sm:mx-0 sm:px-0", className)}>
+    <div className="flex min-w-max gap-4 border-b border-slate-200" role="tablist">
+      {abas.map((a) => (
+        <button key={a.valor} type="button" role="tab" aria-selected={valor === a.valor} onClick={() => onChange(a.valor)}
+          className={cx("relative -mb-px flex items-center gap-1.5 border-b-2 py-2 text-[13px] font-medium transition-colors",
+            valor === a.valor ? "border-marinho-900 text-marinho-900" : "border-transparent text-slate-500 hover:text-slate-800")}>
+          {a.rotulo}
+          {a.contagem !== undefined && <span className={cx("rounded px-1 text-[10.5px] tabular-nums", valor === a.valor ? "bg-marinho-900 text-white" : "bg-slate-200/70 text-slate-600")}>{a.contagem}</span>}
+        </button>
+      ))}
+    </div>
+  </div>
+);
+
+// Filtro em pílulas (segmentado): [{ valor, rotulo, contagem? }].
+export const Segmentos = ({ opcoes, valor, onChange, className, rotulo }) => (
+  <div className={cx("inline-flex max-w-full gap-0.5 overflow-x-auto rounded-md bg-slate-200/60 p-0.5", className)} role="radiogroup" aria-label={rotulo}>
+    {opcoes.map((o) => (
+      <button key={o.valor} type="button" role="radio" aria-checked={valor === o.valor} onClick={() => onChange(o.valor)}
+        className={cx("flex shrink-0 items-center gap-1 whitespace-nowrap rounded-[5px] px-2.5 py-1 text-[12.5px] font-medium transition-colors",
+          valor === o.valor ? "bg-white text-marinho-900 shadow-sm" : "text-slate-600 hover:text-slate-900")}>
+        {o.rotulo}
+        {o.contagem !== undefined && <span className="text-[11px] text-slate-400 tabular-nums">{o.contagem}</span>}
+      </button>
+    ))}
+  </div>
+);
+
+// Lista de pares rótulo/valor compacta.
+export const ListaDados = ({ itens, className }) => (
+  <dl className={cx("divide-y divide-slate-100", className)}>
+    {itens.filter(Boolean).map(([rotulo, valor]) => (
+      <div key={rotulo} className="flex items-baseline justify-between gap-3 py-1.5 text-[13px]">
+        <dt className="shrink-0 text-slate-500">{rotulo}</dt>
+        <dd className="min-w-0 truncate text-right text-slate-800">{valor ?? "—"}</dd>
+      </div>
+    ))}
+  </dl>
+);
+
+// Número grande com rótulo, sem cartão (para faixas de indicadores).
+export const Numero = ({ rotulo, valor, detalhe, tom, className }) => (
+  <div className={cx("min-w-0", className)}>
+    <p className="truncate text-[11.5px] text-slate-500">{rotulo}</p>
+    <p className={cx("text-lg font-semibold tracking-tight", tom === "perigo" ? "text-red-600" : tom === "sucesso" ? "text-emerald-600" : tom === "ouro" ? "text-ouro-600" : "text-marinho-900")}>{valor}</p>
+    {detalhe && <p className="truncate text-[11px] text-slate-400">{detalhe}</p>}
+  </div>
+);
+
+// Faixa de indicadores separados por divisórias.
+export const FaixaNumeros = ({ children, className }) => (
+  <Cartao className={cx("grid grid-cols-2 divide-slate-100 sm:flex sm:divide-x [&>*]:px-4 [&>*]:py-3 sm:[&>*]:flex-1", className)}>{children}</Cartao>
+);
+
+export const Iniciais = ({ nome, className }) => {
+  const partes = String(nome || "?").trim().split(/\s+/);
+  const ini = (partes[0][0] + (partes.length > 1 ? partes[partes.length - 1][0] : "")).toUpperCase();
+  let h = 0;
+  for (const ch of String(nome)) h = (h * 31 + ch.charCodeAt(0)) % 5;
+  const cores = ["bg-marinho-100 text-marinho-800", "bg-ouro-100 text-ouro-700", "bg-emerald-100 text-emerald-800", "bg-sky-100 text-sky-800", "bg-rose-100 text-rose-800"];
+  return <span className={cx("grid shrink-0 place-items-center rounded-full font-semibold", cores[h], className || "size-8 text-[11px]")} aria-hidden>{ini}</span>;
+};
+
+// Link de WhatsApp com mensagem pronta.
+export const linkWhatsApp = (fone, mensagem) => {
+  const d = String(fone || "").replace(/\D/g, "");
+  if (!d) return null;
+  return `https://wa.me/${d.length <= 11 ? `55${d}` : d}${mensagem ? `?text=${encodeURIComponent(mensagem)}` : ""}`;
+};
+
 // ------------------------------------------------------------------ avisos (toasts)
 const AvisoContext = createContext(() => {});
 export const useAviso = () => useContext(AvisoContext);

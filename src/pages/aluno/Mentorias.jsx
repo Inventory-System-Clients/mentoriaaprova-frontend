@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
-import { BookOpen } from "lucide-react";
+import { ArrowRight, BookOpen } from "lucide-react";
 import { useApi } from "../../hooks/useApi";
-import { BarraProgresso, Botao, Cartao, CabecalhoPagina, CarregandoPagina, ErroCarga, Vazio } from "../../components/ui";
+import { AnelProgresso, Botao, Cartao, CabecalhoPagina, CarregandoPagina, ErroCarga, Vazio } from "../../components/ui";
 import { data } from "../../utils/formato";
 
 const Mentorias = () => {
@@ -14,30 +14,31 @@ const Mentorias = () => {
       {dados.length === 0 ? (
         <Cartao><Vazio icone={BookOpen} titulo="Nenhuma mentoria ativa" descricao="Fale com a equipe ou assine um plano para liberar sua trilha." acao={<Link to="/aluno/assinatura"><Botao variante="secundario">Ver planos</Botao></Link>} /></Cartao>
       ) : (
-        <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
-          {dados.map((m) => (
-            <Link key={m.id} to={`/aluno/mentorias/${m.id}`} className="group">
-              <Cartao className="h-full overflow-hidden transition-shadow group-hover:shadow-md">
-                <div className="aspect-[16/7] bg-marinho-900">
-                  {m.imagemUrl ? (
-                    <img src={m.imagemUrl} alt="" loading="lazy" className="size-full object-cover" />
-                  ) : (
-                    <div className="grid size-full place-items-center"><BookOpen className="size-8 text-ouro-300" aria-hidden /></div>
-                  )}
-                </div>
-                <div className="p-4">
-                  <h2 className="font-semibold text-marinho-900">{m.nome}</h2>
-                  <p className="mt-0.5 text-xs text-slate-500">{[m.banca, m.cargo].filter(Boolean).join(" · ") || "Preparação completa"}</p>
-                  <div className="mt-4 flex items-baseline justify-between text-sm">
-                    <span className="text-slate-600">{m.metasConcluidas}/{m.totalMetas} metas</span>
-                    <span className="font-bold text-marinho-900">{m.progresso.percentual}%</span>
+        <div className="grid gap-3 md:grid-cols-2">
+          {dados.map((m) => {
+            const fim = m.matricula.dataFim ? Math.ceil((new Date(`${m.matricula.dataFim}T23:59:59`) - Date.now()) / 86400_000) : null;
+            return (
+              <Link key={m.id} to={`/aluno/mentorias/${m.id}`} className="group">
+                <Cartao className="flex h-full items-center gap-4 p-3.5 transition-colors group-hover:ring-slate-300">
+                  <div className="relative size-16 shrink-0 overflow-hidden rounded-md bg-marinho-900">
+                    {m.imagemUrl ? <img src={m.imagemUrl} alt="" loading="lazy" className="size-full object-cover" /> : <div className="grid size-full place-items-center"><BookOpen className="size-6 text-ouro-300" aria-hidden /></div>}
                   </div>
-                  <BarraProgresso valor={m.progresso.percentual} tom="ouro" className="mt-1.5" rotulo={`Progresso em ${m.nome}`} />
-                  <p className="mt-3 text-xs text-slate-400">Atualizada em {data(m.updatedAt)}{m.matricula.dataFim ? ` · acesso até ${data(m.matricula.dataFim)}` : ""}</p>
-                </div>
-              </Cartao>
-            </Link>
-          ))}
+                  <div className="min-w-0 flex-1">
+                    <h2 className="truncate text-[13.5px] font-semibold text-marinho-900">{m.nome}</h2>
+                    <p className="truncate text-[11.5px] text-slate-500">{[m.banca, m.cargo].filter(Boolean).join(" · ") || "Preparação completa"}</p>
+                    <p className="mt-1.5 text-[12px] text-slate-600">
+                      <strong className="font-semibold text-marinho-900">{m.metasConcluidas}</strong> de {m.totalMetas} metas
+                      {fim !== null && <span className={fim <= 15 ? "text-amber-700" : "text-slate-400"}> · {fim > 0 ? `acesso até ${data(m.matricula.dataFim)}` : "acesso encerrado"}</span>}
+                    </p>
+                  </div>
+                  <AnelProgresso valor={m.progresso.percentual} tamanho={52} espessura={5}>
+                    <span className="text-[12px] font-semibold text-marinho-900">{m.progresso.percentual}%</span>
+                  </AnelProgresso>
+                  <ArrowRight className="hidden size-4 shrink-0 text-slate-300 transition-transform group-hover:translate-x-0.5 group-hover:text-marinho-700 sm:block" aria-hidden />
+                </Cartao>
+              </Link>
+            );
+          })}
         </div>
       )}
     </>

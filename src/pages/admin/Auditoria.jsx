@@ -2,8 +2,8 @@ import { useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useApi } from "../../hooks/useApi";
 import { qs } from "../../api/cliente";
-import { Botao, Cartao, CabecalhoPagina, CarregandoPagina, ErroCarga, Vazio } from "../../components/ui";
-import { dataHora } from "../../utils/formato";
+import { Botao, Cartao, CabecalhoPagina, CarregandoPagina, ErroCarga, Iniciais, Vazio } from "../../components/ui";
+import { dataHora, primeiroNome, relativo } from "../../utils/formato";
 
 const Auditoria = () => {
   const [pagina, setPagina] = useState(1);
@@ -12,19 +12,33 @@ const Auditoria = () => {
   if (erro) return <ErroCarga erro={erro} tentarDeNovo={recarregar} />;
   return (
     <div className="space-y-4">
-      <CabecalhoPagina titulo="Auditoria" descricao="Quem mudou o quê e quando. Senhas, tokens e CPF nunca aparecem aqui." />
+      <CabecalhoPagina titulo="Auditoria" descricao="Quem mudou o quê e quando. Clique numa linha para ver o detalhe. Senhas, tokens e CPF nunca aparecem aqui." />
       <Cartao>
         {dados.itens.length === 0 ? <Vazio titulo="Nada registrado ainda" /> : (
           <ul className="divide-y divide-slate-100">
-            {dados.itens.map((l) => (
-              <li key={l.id} className="px-4 py-2.5 text-sm">
-                <div className="flex flex-wrap justify-between gap-2">
-                  <span className="font-medium text-slate-800">{l.acao.replaceAll("_", " ").toLowerCase()} · {l.entidade}{l.entidadeId ? ` #${l.entidadeId}` : ""}</span>
-                  <span className="text-xs text-slate-500">{l.Usuario?.nome || "sistema"} · {dataHora(l.createdAt)} · {l.ip}</span>
+            {dados.itens.map((l) => {
+              const det = Object.keys(l.detalhes || {}).length > 0;
+              const linha = (
+                <div className="flex min-w-0 items-center gap-3">
+                  <Iniciais nome={l.Usuario?.nome || "Sistema"} className="size-6 text-[10px]" />
+                  <p className="min-w-0 flex-1 truncate text-[13px] text-slate-800">
+                    <strong className="font-medium">{primeiroNome(l.Usuario?.nome) || "Sistema"}</strong> <span className="text-slate-600">{l.acao.replaceAll("_", " ").toLowerCase()}</span> <span className="text-slate-400">{l.entidade}{l.entidadeId ? ` #${l.entidadeId}` : ""}</span>
+                  </p>
+                  <span className="hidden shrink-0 text-[11.5px] text-slate-400 sm:inline">{l.ip}</span>
+                  <span className="shrink-0 text-[11.5px] tabular-nums text-slate-500" title={dataHora(l.createdAt)}>{relativo(l.createdAt)}</span>
                 </div>
-                {Object.keys(l.detalhes || {}).length > 0 && <pre className="mt-1 max-h-32 overflow-auto rounded bg-slate-50 p-2 text-[11px] text-slate-600">{JSON.stringify(l.detalhes, null, 1)}</pre>}
-              </li>
-            ))}
+              );
+              return (
+                <li key={l.id} className="px-4 py-2">
+                  {det ? (
+                    <details className="group">
+                      <summary className="cursor-pointer list-none [&::-webkit-details-marker]:hidden">{linha}</summary>
+                      <pre className="ml-9 mt-1.5 max-h-48 overflow-auto rounded bg-slate-50 p-2 font-mono text-[11px] text-slate-600">{JSON.stringify(l.detalhes, null, 2)}</pre>
+                    </details>
+                  ) : linha}
+                </li>
+              );
+            })}
           </ul>
         )}
         <div className="flex items-center justify-end gap-2 border-t border-slate-100 px-4 py-2.5 text-sm text-slate-500">

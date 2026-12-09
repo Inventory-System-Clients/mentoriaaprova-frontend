@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Flag } from "lucide-react";
 import { useApi } from "../../hooks/useApi";
 import { api } from "../../api/cliente";
-import { Botao, Cartao, CabecalhoPagina, CarregandoPagina, ErroCarga, Modal, Vazio, useAviso, cx } from "../../components/ui";
+import { Botao, Cartao, CabecalhoPagina, CarregandoPagina, ErroCarga, Modal, Segmentos, Selo, Vazio, useAviso, cx } from "../../components/ui";
 import { sanitizar } from "../../utils/html";
 import { dataHora } from "../../utils/formato";
 
@@ -19,19 +19,17 @@ const Reportes = () => {
   if (erro) return <ErroCarga erro={erro} tentarDeNovo={recarregar} />;
   return (
     <div className="space-y-4">
-      <CabecalhoPagina titulo="Questões reportadas" descricao="Problemas apontados pelos alunos durante as avaliações. A correção da questão em si ainda é feita no banco de questões do sistema antigo." />
-      <div className="flex gap-2">
-        {["pendente", "analise", "corrigido", "descartado"].map((s) => (
-          <button key={s} type="button" onClick={() => setStatus(s)} className={cx("rounded-full px-3 py-1.5 text-sm font-medium capitalize", status === s ? "bg-marinho-900 text-white" : "bg-white text-slate-600 ring-1 ring-slate-200")}>{s === "analise" ? "Em análise" : s}</button>
-        ))}
-      </div>
+      <CabecalhoPagina titulo="Questões reportadas" descricao="Problemas apontados pelos alunos nas provas. A questão em si ainda é corrigida no banco do sistema antigo." />
+      <Segmentos rotulo="Situação" valor={status} onChange={setStatus} opcoes={[
+        { valor: "pendente", rotulo: "Pendentes" }, { valor: "analise", rotulo: "Em análise" }, { valor: "corrigido", rotulo: "Corrigidos" }, { valor: "descartado", rotulo: "Descartados" },
+      ]} />
       <Cartao>
         {dados.itens.length === 0 ? <Vazio icone={Flag} titulo="Nada por aqui" /> : (
           <ul className="divide-y divide-slate-100">
             {dados.itens.map((r) => (
-              <li key={r.id} className="flex flex-wrap items-start gap-3 px-4 py-2.5 text-sm">
+              <li key={r.id} className="flex flex-wrap items-start gap-3 px-4 py-2.5 text-[13px]">
                 <div className="min-w-0 flex-1">
-                  <p className="font-medium text-slate-800">{MOTIVOS[r.motivo] || r.motivo} · <button type="button" className="text-marinho-700 hover:underline" onClick={() => abrir(r.questaoId)}>questão #{r.questaoId}</button></p>
+                  <p className="flex flex-wrap items-center gap-2"><Selo tom={r.motivo === "gabarito" ? "perigo" : "alerta"}>{MOTIVOS[r.motivo] || r.motivo}</Selo><button type="button" className="font-medium text-marinho-700 hover:underline" onClick={() => abrir(r.questaoId)}>Ver questão #{r.questaoId}</button></p>
                   <p className="mt-0.5 whitespace-pre-wrap text-slate-600">{r.texto}</p>
                   <p className="mt-0.5 text-xs text-slate-400">{dataHora(r.createdAt)}</p>
                 </div>

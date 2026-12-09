@@ -1,31 +1,31 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
-import { ArrowLeft, CheckCircle2, ChevronDown, Lock, PlayCircle, RotateCcw, PlayIcon, Circle, Info } from "lucide-react";
+import { ArrowLeft, CheckCircle2, ChevronLeft, ChevronRight, Lock, PlayCircle, RotateCcw, PlayIcon, Circle, Info } from "lucide-react";
 import { useApi } from "../../hooks/useApi";
 import { api } from "../../api/cliente";
-import { AnelProgresso, BarraProgresso, Botao, Cartao, CarregandoPagina, ErroCarga, Modal, Selo, Vazio, useAviso, cx } from "../../components/ui";
+import { AnelProgresso, Botao, Cartao, CarregandoPagina, ErroCarga, Modal, Vazio, useAviso, cx } from "../../components/ui";
 import { TIPO_CICLO, pct } from "../../utils/formato";
 
 const IconeStatus = ({ status }) => {
-  if (status === "aprovado") return <CheckCircle2 className="size-5 shrink-0 text-emerald-500" aria-label="Aprovada" />;
-  if (status === "bloqueado") return <Lock className="size-5 shrink-0 text-slate-300" aria-label="Bloqueada" />;
-  if (status === "em_andamento") return <RotateCcw className="size-5 shrink-0 text-ouro-500" aria-label="Em andamento" />;
-  return <Circle className="size-5 shrink-0 text-marinho-300" aria-label="Disponível" />;
+  if (status === "aprovado") return <CheckCircle2 className="size-4 shrink-0 text-emerald-500" aria-label="Aprovada" />;
+  if (status === "bloqueado") return <Lock className="size-4 shrink-0 text-slate-300" aria-label="Bloqueada" />;
+  if (status === "em_andamento") return <RotateCcw className="size-4 shrink-0 text-ouro-500" aria-label="Em andamento" />;
+  return <Circle className="size-4 shrink-0 text-marinho-300" aria-label="Disponível" />;
 };
 
 const LinhaCiclo = ({ ciclo, destaque, aoIniciar, iniciando }) => {
   const rotuloBotao = ciclo.avaliacaoAbertaId ? "Continuar" : ciclo.status === "aprovado" ? "Refazer" : ciclo.tentativasUsadas ? "Nova tentativa" : "Começar";
   return (
-    <li id={`ciclo-${ciclo.id}`} className={cx("flex flex-wrap items-center gap-3 px-4 py-3 sm:flex-nowrap", destaque && "bg-ouro-50")}>
+    <li id={`ciclo-${ciclo.id}`} className={cx("flex flex-wrap items-center gap-3 px-4 py-2.5 sm:flex-nowrap", destaque && "bg-ouro-50/70")}>
       <IconeStatus status={ciclo.status} />
       <div className="min-w-0 flex-1">
-        <p className={cx("text-sm font-medium", ciclo.status === "bloqueado" ? "text-slate-400" : "text-slate-800")}>{ciclo.conteudo?.nome || ciclo.titulo}</p>
-        <p className="text-xs text-slate-500">
+        <p className={cx("text-[13px] font-medium", ciclo.status === "bloqueado" ? "text-slate-400" : "text-slate-800")}>{ciclo.conteudo?.nome || ciclo.titulo}</p>
+        <p className="text-[11.5px] text-slate-500">
           {TIPO_CICLO[ciclo.tipo]} · {ciclo.questoesPrevistas} questões · aprovação com {ciclo.percentualMinimo}%
           {ciclo.tentativasUsadas > 0 && ` · melhor nota ${pct(ciclo.melhorPercentual)}`}
           {ciclo.tentativasRestantes !== null && ciclo.status !== "aprovado" && ` · ${ciclo.tentativasRestantes} tentativa(s) restante(s)`}
         </p>
-        {ciclo.motivoBloqueio && <p className="mt-0.5 text-xs text-slate-400">{ciclo.motivoBloqueio}</p>}
+        {ciclo.motivoBloqueio && <p className="mt-0.5 text-[11.5px] text-slate-400">{ciclo.motivoBloqueio}</p>}
       </div>
       {ciclo.status !== "bloqueado" && (
         <Botao
@@ -75,6 +75,37 @@ const ModalAulas = ({ alvo, mentoriaId, aoFechar }) => {
   );
 };
 
+// Linha do tempo das metas: mostra onde o aluno está e troca de meta sem rolar a página.
+const LinhaMetas = ({ metas, selecionada, aoEscolher }) => {
+  const ref = useRef(null);
+  useEffect(() => {
+    ref.current?.querySelector('[aria-current="step"]')?.scrollIntoView({ inline: "center", block: "nearest" });
+  }, [selecionada]);
+  return (
+    <div ref={ref} className="-mx-3 overflow-x-auto px-3 pb-1 sm:mx-0 sm:px-0">
+      <ol className="flex min-w-max items-center">
+        {metas.map((m, i) => {
+          const ativa = m.id === selecionada;
+          return (
+            <li key={m.id} className="flex items-center">
+              {i > 0 && <span className={cx("h-px w-4 sm:w-6", m.status === "bloqueada" ? "bg-slate-200" : "bg-ouro-300")} aria-hidden />}
+              <button type="button" onClick={() => aoEscolher(m.id)} aria-current={ativa ? "step" : undefined} title={`${m.titulo} · ${m.aprovados}/${m.total}`}
+                className={cx("relative grid size-9 place-items-center rounded-full text-[12px] font-semibold tabular-nums transition-all",
+                  ativa && "ring-2 ring-marinho-900 ring-offset-2 ring-offset-[#f6f7f9]",
+                  m.status === "concluida" ? "bg-emerald-500 text-white" : m.status === "bloqueada" ? "bg-slate-200 text-slate-400" : "bg-ouro-400 text-marinho-950")}>
+                {m.status === "concluida" ? <CheckCircle2 className="size-4" aria-hidden /> : m.status === "bloqueada" ? <Lock className="size-3.5" aria-hidden /> : String(m.numero || i + 1).padStart(2, "0")}
+                {m.status !== "concluida" && m.status !== "bloqueada" && m.percentual > 0 && (
+                  <svg className="absolute inset-0 -rotate-90" viewBox="0 0 36 36" aria-hidden><circle cx="18" cy="18" r="16.5" fill="none" stroke="#0b1f3a" strokeWidth="2" strokeDasharray={`${(m.percentual / 100) * 103.7} 103.7`} strokeLinecap="round" /></svg>
+                )}
+              </button>
+            </li>
+          );
+        })}
+      </ol>
+    </div>
+  );
+};
+
 const Trilha = () => {
   const { id } = useParams();
   const [params] = useSearchParams();
@@ -82,22 +113,20 @@ const Trilha = () => {
   const navegar = useNavigate();
   const avisar = useAviso();
   const { dados: t, erro, carregando, recarregar } = useApi(`/aluno/mentorias/${id}`);
-  const [abertas, setAbertas] = useState(new Set());
+  const [escolhida, setEscolhida] = useState(null);
   const [iniciando, setIniciando] = useState(null);
   const [aulas, setAulas] = useState(null);
 
-  // Abre a meta em que o aluno está (ou a do ciclo pedido na URL).
+  // Meta em que o aluno está (ou a do ciclo pedido na URL).
   const metaAtual = useMemo(() => {
     if (!t) return null;
     const alvo = cicloDestaque || t.proximoPasso?.ciclo.id;
     return t.metas.find((m) => m.disciplinas.some((d) => d.ciclos.some((c) => c.id === alvo)))?.id ?? t.metas[0]?.id;
   }, [t, cicloDestaque]);
+  const selecionada = escolhida ?? metaAtual;
   useEffect(() => {
-    if (metaAtual) setAbertas((a) => new Set(a).add(metaAtual));
     if (cicloDestaque) setTimeout(() => document.getElementById(`ciclo-${cicloDestaque}`)?.scrollIntoView({ block: "center", behavior: "smooth" }), 150);
-  }, [metaAtual, cicloDestaque]);
-
-  const alternar = (metaId) => setAbertas((a) => { const n = new Set(a); n.has(metaId) ? n.delete(metaId) : n.add(metaId); return n; });
+  }, [cicloDestaque]);
 
   const iniciar = async (ciclo) => {
     if (ciclo.avaliacaoAbertaId) return navegar(`/aluno/avaliacoes/${ciclo.avaliacaoAbertaId}`);
@@ -115,73 +144,73 @@ const Trilha = () => {
 
   if (carregando && !t) return <CarregandoPagina />;
   if (erro) return <ErroCarga erro={erro} tentarDeNovo={recarregar} />;
+  const idx = t.metas.findIndex((m) => m.id === selecionada);
+  const meta = t.metas[idx];
+  const proximo = t.proximoPasso?.ciclo;
 
   return (
     <div className="space-y-4">
-      <Link to="/aluno/mentorias" className="inline-flex items-center gap-1 text-sm font-medium text-slate-500 hover:text-marinho-800"><ArrowLeft className="size-4" aria-hidden /> Minhas mentorias</Link>
+      <Link to="/aluno/mentorias" className="inline-flex items-center gap-1 text-[12.5px] font-medium text-slate-500 hover:text-marinho-800"><ArrowLeft className="size-3.5" aria-hidden /> Minhas mentorias</Link>
 
-      <Cartao className="flex flex-wrap items-center gap-5 p-4 sm:p-5">
-        <AnelProgresso valor={t.progresso.percentual} tamanho={84} espessura={7}>
-          <span className="text-lg font-bold text-marinho-900">{t.progresso.percentual}%</span>
+      <header className="flex flex-wrap items-center gap-4">
+        <AnelProgresso valor={t.progresso.percentual} tamanho={56} espessura={5}>
+          <span className="text-[13px] font-semibold text-marinho-900">{t.progresso.percentual}%</span>
         </AnelProgresso>
         <div className="min-w-0 flex-1">
-          <h1 className="text-[15px] font-semibold text-marinho-900 sm:text-2xl">{t.mentoria.nome}</h1>
-          <p className="mt-1 text-sm text-slate-500">{t.progresso.aprovados} de {t.progresso.total} etapas aprovadas{t.mentoria.banca ? ` · banca ${t.mentoria.banca}` : ""}</p>
-          {!t.regras.progressaoLivre && (
-            <p className="mt-2 flex items-start gap-1.5 text-xs text-slate-500">
-              <Info className="mt-px size-3.5 shrink-0" aria-hidden />
-              Cada etapa é aprovada com {t.regras.percentualMinimoAvaliacao}% de acertos. A próxima meta de uma disciplina abre quando você aprova {t.regras.percentualConclusaoMeta}% das etapas dela na meta atual.
-            </p>
-          )}
+          <h1 className="text-lg font-semibold tracking-tight text-marinho-900">{t.mentoria.nome}</h1>
+          <p className="text-[12.5px] text-slate-500">{t.progresso.aprovados} de {t.progresso.total} etapas aprovadas{t.mentoria.banca ? ` · banca ${t.mentoria.banca}` : ""}</p>
         </div>
-      </Cartao>
+        {proximo && (
+          <Botao variante="destaque" icone={PlayIcon} carregando={iniciando === proximo.id} onClick={() => iniciar(proximo)} className="w-full sm:w-auto">
+            {proximo.avaliacaoAbertaId ? "Continuar prova" : "Próxima etapa"}
+          </Botao>
+        )}
+      </header>
+
+      {!t.regras.progressaoLivre && (
+        <p className="flex items-start gap-1.5 text-[12px] text-slate-500">
+          <Info className="mt-px size-3.5 shrink-0" aria-hidden />
+          Cada etapa é aprovada com {t.regras.percentualMinimoAvaliacao}% de acertos. A próxima meta de uma disciplina abre quando você aprova {t.regras.percentualConclusaoMeta}% das etapas dela na meta atual.
+        </p>
+      )}
 
       {t.metas.length === 0 ? (
         <Cartao><Vazio titulo="Trilha em preparação" descricao="As metas desta mentoria ainda estão sendo publicadas pela equipe." /></Cartao>
       ) : (
-        <ol className="space-y-3">
-          {t.metas.map((meta) => {
-            const aberta = abertas.has(meta.id);
-            return (
-              <li key={meta.id}>
-                <Cartao className="overflow-hidden">
-                  <button type="button" onClick={() => alternar(meta.id)} aria-expanded={aberta} className="flex w-full items-center gap-4 px-4 py-3 text-left hover:bg-slate-50">
-                    <div className={cx("grid size-10 shrink-0 place-items-center rounded-lg text-sm font-bold", meta.status === "concluida" ? "bg-emerald-50 text-emerald-600" : meta.status === "bloqueada" ? "bg-slate-100 text-slate-400" : "bg-ouro-50 text-ouro-600")}>
-                      {meta.status === "concluida" ? <CheckCircle2 className="size-5" aria-hidden /> : meta.status === "bloqueada" ? <Lock className="size-4" aria-hidden /> : String(meta.numero || "").padStart(2, "0")}
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <p className={cx("font-semibold", meta.status === "bloqueada" ? "text-slate-400" : "text-marinho-900")}>{meta.titulo}</p>
-                      <div className="mt-1.5 flex items-center gap-3">
-                        <BarraProgresso valor={meta.percentual} tom={meta.status === "concluida" ? "sucesso" : "ouro"} fina className="max-w-48 flex-1" rotulo={`Progresso da ${meta.titulo}`} />
-                        <span className="text-xs text-slate-500">{meta.aprovados}/{meta.total}</span>
+        <>
+          <LinhaMetas metas={t.metas} selecionada={selecionada} aoEscolher={setEscolhida} />
+          {meta && (
+            <section aria-label={meta.titulo} className="space-y-3">
+              <div className="flex items-center gap-3">
+                <div className="min-w-0 flex-1">
+                  <h2 className={cx("truncate text-[15px] font-semibold", meta.status === "bloqueada" ? "text-slate-500" : "text-marinho-900")}>{meta.titulo}</h2>
+                  <p className="text-[12px] text-slate-500">{meta.aprovados} de {meta.total} etapas · {meta.status === "concluida" ? "concluída" : meta.status === "bloqueada" ? "bloqueada" : `${meta.percentual}% feito`}</p>
+                </div>
+                <div className="flex gap-1">
+                  <Botao tamanho="sm" variante="secundario" icone={ChevronLeft} disabled={idx <= 0} onClick={() => setEscolhida(t.metas[idx - 1].id)} aria-label="Meta anterior" />
+                  <Botao tamanho="sm" variante="secundario" icone={ChevronRight} disabled={idx >= t.metas.length - 1} onClick={() => setEscolhida(t.metas[idx + 1].id)} aria-label="Próxima meta" />
+                </div>
+              </div>
+              <div className="grid gap-3 lg:grid-cols-2">
+                {meta.disciplinas.map((d) => (
+                  <Cartao key={d.id} className="self-start overflow-hidden">
+                    <div className="flex items-center justify-between gap-2 border-b border-slate-100 px-4 py-2">
+                      <div className="flex min-w-0 items-center gap-2">
+                        <span className="size-2 shrink-0 rounded-full" style={{ background: d.cor || "#d6a640" }} aria-hidden />
+                        <p className="truncate text-[13px] font-semibold text-marinho-900">{d.nome}</p>
+                        <span className={cx("text-[11.5px] tabular-nums", d.aprovados === d.total ? "font-medium text-emerald-600" : "text-slate-400")}>{d.aprovados}/{d.total}</span>
                       </div>
+                      <Botao tamanho="sm" variante="fantasma" icone={PlayCircle} onClick={() => setAulas({ metaId: meta.id, disciplinaId: d.id, nome: d.nome })}>Aulas</Botao>
                     </div>
-                    <ChevronDown className={cx("size-5 text-slate-400 transition-transform", aberta && "rotate-180")} aria-hidden />
-                  </button>
-                  {aberta && (
-                    <div className="space-y-4 border-t border-slate-100 bg-slate-50/50 p-3 sm:p-4">
-                      {meta.disciplinas.map((d) => (
-                        <div key={d.id} className="overflow-hidden rounded-lg bg-white ring-1 ring-slate-200">
-                          <div className="flex items-center justify-between gap-2 border-b border-slate-100 px-4 py-2.5">
-                            <div className="flex min-w-0 items-center gap-2">
-                              <span className="size-2.5 shrink-0 rounded-full" style={{ background: d.cor || "#d6a640" }} aria-hidden />
-                              <p className="truncate text-sm font-semibold text-marinho-900">{d.nome}</p>
-                              <Selo tom={d.aprovados === d.total ? "sucesso" : "neutro"}>{d.aprovados}/{d.total}</Selo>
-                            </div>
-                            <Botao tamanho="sm" variante="fantasma" icone={PlayCircle} onClick={() => setAulas({ metaId: meta.id, disciplinaId: d.id, nome: d.nome })}>Aulas</Botao>
-                          </div>
-                          <ul className="divide-y divide-slate-100">
-                            {d.ciclos.map((c) => <LinhaCiclo key={c.id} ciclo={c} destaque={c.id === cicloDestaque} aoIniciar={iniciar} iniciando={iniciando} />)}
-                          </ul>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                </Cartao>
-              </li>
-            );
-          })}
-        </ol>
+                    <ul className="divide-y divide-slate-100">
+                      {d.ciclos.map((c) => <LinhaCiclo key={c.id} ciclo={c} destaque={c.id === cicloDestaque || c.id === proximo?.id} aoIniciar={iniciar} iniciando={iniciando} />)}
+                    </ul>
+                  </Cartao>
+                ))}
+              </div>
+            </section>
+          )}
+        </>
       )}
       <ModalAulas alvo={aulas} mentoriaId={id} aoFechar={() => setAulas(null)} />
     </div>

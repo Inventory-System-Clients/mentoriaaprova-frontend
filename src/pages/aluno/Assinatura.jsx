@@ -3,7 +3,7 @@ import { useSearchParams } from "react-router-dom";
 import { Check, CreditCard, Receipt } from "lucide-react";
 import { useApi } from "../../hooks/useApi";
 import { api } from "../../api/cliente";
-import { Botao, Campo, Cartao, CabecalhoCartao, CabecalhoPagina, CarregandoPagina, ErroCarga, Modal, Selo, Vazio, useAviso } from "../../components/ui";
+import { Botao, Campo, Cartao, CabecalhoCartao, CabecalhoPagina, CarregandoPagina, ErroCarga, Modal, Selo, Vazio, cx, useAviso } from "../../components/ui";
 import { data, dinheiro } from "../../utils/formato";
 
 const STATUS = { ativa: ["sucesso", "Ativa"], pendente: ["alerta", "Aguardando pagamento"], inadimplente: ["perigo", "Pagamento pendente"], cancelada: ["neutro", "Cancelada"], pausada: ["alerta", "Pausada"] };
@@ -54,7 +54,7 @@ const Assinatura = () => {
     <div className="space-y-4">
       <CabecalhoPagina titulo="Assinatura" descricao="Seu plano, suas cobranças e seus recibos." />
       {params.get("retorno") && (
-        <Cartao className="bg-marinho-50 p-4 text-sm text-marinho-800">Recebemos seu retorno do Mercado Pago. Assim que o pagamento for confirmado por eles, seu acesso é liberado automaticamente (geralmente em minutos).</Cartao>
+        <Cartao className="bg-marinho-50 p-3 text-[13px] text-marinho-800">Recebemos seu retorno do Mercado Pago. Assim que o pagamento for confirmado por eles, seu acesso é liberado automaticamente (geralmente em minutos).</Cartao>
       )}
 
       {minha.assinaturas.length > 0 && (
@@ -62,10 +62,10 @@ const Assinatura = () => {
           <CabecalhoCartao titulo="Minhas assinaturas" icone={CreditCard} />
           <ul className="divide-y divide-slate-100">
             {minha.assinaturas.map((a) => (
-              <li key={a.id} className="flex flex-wrap items-center gap-3 px-4 py-3">
+              <li key={a.id} className="flex flex-wrap items-center gap-3 px-4 py-2.5">
                 <div className="min-w-0 flex-1">
-                  <p className="font-semibold text-marinho-900">{a.Plano?.nome}</p>
-                  <p className="text-sm text-slate-500">{dinheiro(a.valorCentavos)} / {periodo(a.Plano?.frequenciaMeses)}{a.proximaCobranca && a.status === "ativa" ? ` · próxima cobrança em ${data(a.proximaCobranca)}` : ""}</p>
+                  <p className="text-[13px] font-semibold text-marinho-900">{a.Plano?.nome}</p>
+                  <p className="text-[12px] text-slate-500">{dinheiro(a.valorCentavos)} / {periodo(a.Plano?.frequenciaMeses)}{a.proximaCobranca && a.status === "ativa" ? ` · próxima cobrança em ${data(a.proximaCobranca)}` : ""}</p>
                 </div>
                 <Selo tom={STATUS[a.status]?.[0]}>{STATUS[a.status]?.[1] || a.status}</Selo>
                 {a.status === "pendente" && a.checkoutUrl && <a href={a.checkoutUrl}><Botao tamanho="sm" variante="destaque">Concluir pagamento</Botao></a>}
@@ -78,22 +78,33 @@ const Assinatura = () => {
 
       {!ativa && (
         <section aria-label="Planos">
-          <h2 className="mb-3 text-[15px] font-semibold text-marinho-900">Planos</h2>
+          <h2 className="mb-3 text-[13px] font-semibold text-marinho-900">Escolha seu plano</h2>
           {!planos?.length ? (
             <Cartao><Vazio icone={CreditCard} titulo="Planos em breve" descricao="A contratação online ainda não foi aberta. Fale com a equipe para se matricular." /></Cartao>
           ) : (
-            <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-              {planos.map((p) => (
-                <Cartao key={p.id} className="flex flex-col p-6">
-                  <p className="font-semibold text-marinho-900">{p.nome}</p>
-                  <p className="mt-2"><span className="text-2xl font-semibold text-marinho-900">{dinheiro(p.valorCentavos)}</span><span className="text-sm text-slate-500"> / {periodo(p.frequenciaMeses)}</span></p>
-                  {p.descricao && <p className="mt-2 text-sm text-slate-600">{p.descricao}</p>}
-                  <ul className="mt-4 flex-1 space-y-2">
-                    {p.beneficios.map((b) => <li key={b} className="flex gap-2 text-sm text-slate-700"><Check className="mt-0.5 size-4 shrink-0 text-emerald-500" aria-hidden />{b}</li>)}
-                  </ul>
-                  <Botao className="mt-6 w-full" variante="destaque" onClick={() => { setEscolhido(p); setSimulacao(null); setCupom(""); }}>Assinar</Botao>
-                </Cartao>
-              ))}
+            <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+              {(() => {
+                const mensal = (p) => p.valorCentavos / p.frequenciaMeses;
+                const base = Math.max(...planos.map(mensal));
+                const melhor = planos.length > 1 ? planos.reduce((a, b) => (mensal(b) < mensal(a) ? b : a)) : null;
+                return planos.map((p) => {
+                  const economia = base > 0 ? Math.round((1 - mensal(p) / base) * 100) : 0;
+                  const destaque = melhor?.id === p.id && economia > 0;
+                  return (
+                    <Cartao key={p.id} className={cx("relative flex flex-col p-5", destaque && "ring-2 ring-ouro-400")}>
+                      {destaque && <span className="absolute -top-2.5 left-4 rounded bg-ouro-400 px-1.5 py-0.5 text-[10.5px] font-semibold text-marinho-950">Melhor custo</span>}
+                      <p className="text-[13px] font-semibold text-marinho-900">{p.nome}</p>
+                      <p className="mt-2"><span className="text-2xl font-semibold tracking-tight text-marinho-900">{dinheiro(p.valorCentavos)}</span><span className="text-[12.5px] text-slate-500"> / {periodo(p.frequenciaMeses)}</span></p>
+                      {p.frequenciaMeses > 1 && <p className="text-[12px] text-slate-500">{dinheiro(mensal(p))}/mês{economia > 0 && <span className="font-medium text-emerald-600"> · economize {economia}%</span>}</p>}
+                      {p.descricao && <p className="mt-2 text-[13px] text-slate-600">{p.descricao}</p>}
+                      <ul className="mt-3 flex-1 space-y-1.5">
+                        {p.beneficios.map((b) => <li key={b} className="flex gap-2 text-[13px] text-slate-700"><Check className="mt-0.5 size-3.5 shrink-0 text-emerald-500" aria-hidden />{b}</li>)}
+                      </ul>
+                      <Botao className="mt-5 w-full" variante={destaque ? "destaque" : "primario"} onClick={() => { setEscolhido(p); setSimulacao(null); setCupom(""); }}>Assinar</Botao>
+                    </Cartao>
+                  );
+                });
+              })()}
             </div>
           )}
         </section>
@@ -104,7 +115,7 @@ const Assinatura = () => {
         {minha.pagamentos.length === 0 ? <p className="px-4 py-3 text-sm text-slate-500">Nenhum pagamento registrado.</p> : (
           <ul className="divide-y divide-slate-100">
             {minha.pagamentos.map((p) => (
-              <li key={p.id} className="flex items-center justify-between gap-3 px-4 py-2.5 text-sm">
+              <li key={p.id} className="flex items-center justify-between gap-3 px-4 py-2 text-[13px]">
                 <div><p className="font-medium text-slate-800">{dinheiro(p.valorCentavos)}</p><p className="text-xs text-slate-500">{data(p.pagoEm || p.createdAt)} · {p.metodo || "—"} · código {p.provedorId}</p></div>
                 <Selo tom={PAG[p.status]?.[0]}>{PAG[p.status]?.[1] || p.status}</Selo>
               </li>

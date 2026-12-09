@@ -1,8 +1,8 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Award, Building2, CreditCard, TrendingUp } from "lucide-react";
 import { useApi } from "../../hooks/useApi";
 import { api } from "../../api/cliente";
-import { Alternador, Botao, Campo, Cartao, CabecalhoCartao, CabecalhoPagina, CarregandoPagina, ErroCarga, useAviso } from "../../components/ui";
+import { Botao, Cartao, CabecalhoPagina, CarregandoPagina, ErroCarga, cx, useAviso } from "../../components/ui";
 import { useAuth } from "../../contexts/AuthContext";
 
 // Cada grupo vira um formulário a partir desta descrição (sem regra fixa no código).
@@ -46,42 +46,105 @@ const GRUPOS = [
   ] },
 ];
 
-const Grupo = ({ def, valores, podeEditar, aoSalvar }) => {
-  const avisar = useAviso();
-  const [v, setV] = useState(valores);
-  const [salvando, setSalvando] = useState(false);
-  useEffect(() => setV(valores), [valores]);
-  const mudou = JSON.stringify(v) !== JSON.stringify(valores);
-  const salvar = async () => {
-    setSalvando(true);
-    try { await api.put(`/admin/configuracoes/${def.grupo}`, v); avisar("Configurações salvas."); aoSalvar(); } catch (e) { avisar(e.detalhes ? `${e.message} ${Object.values(e.detalhes).flat().join(" ")}` : e.message, "erro"); } finally { setSalvando(false); }
-  };
+// Linha de ajuste: rótulo e explicação à esquerda, controle compacto à direita.
+const UNIDADE = /\s*\(([^)]*)\)\s*$/;
+const Linha = ({ chave, rotulo, tipo, ajuda, valor, alterado, podeEditar, mudar }) => {
+  const achada = tipo === "n" ? UNIDADE.exec(rotulo)?.[1] : null;
+  const unidade = achada && achada.length <= 8 && !achada.includes("=") ? achada : null;
+  const texto = unidade ? rotulo.replace(UNIDADE, "") : rotulo;
+  const id = `cfg-${chave}`;
   return (
-    <Cartao>
-      <CabecalhoCartao titulo={def.titulo} icone={def.icone} acao={podeEditar && <Botao tamanho="sm" onClick={salvar} carregando={salvando} disabled={!mudou}>Salvar</Botao>} />
-      <div className="grid gap-x-6 gap-y-3 p-4 sm:grid-cols-2">
-        {def.campos.map(([chave, rotulo, tipo, ajuda]) =>
-          tipo === "b" ? (
-            <div key={chave} className="sm:col-span-2"><Alternador rotulo={rotulo} descricao={ajuda} marcado={Boolean(v[chave])} disabled={!podeEditar} onChange={(x) => setV({ ...v, [chave]: x })} /></div>
-          ) : (
-            <Campo key={chave} rotulo={rotulo} ajuda={ajuda} type={tipo === "n" ? "number" : "text"} min={tipo === "n" ? 0 : undefined} disabled={!podeEditar} value={v[chave] ?? ""} onChange={(e) => setV({ ...v, [chave]: tipo === "n" ? Number(e.target.value) : e.target.value })} />
-          ),
-        )}
+    <div className={cx("flex items-center justify-between gap-4 px-4 py-2.5", alterado && "bg-ouro-50/60")}>
+      <div className="min-w-0">
+        <label htmlFor={id} className="block text-[13px] text-slate-800">{texto}</label>
+        {ajuda && <p className="text-[11.5px] text-slate-500">{ajuda}</p>}
       </div>
-    </Cartao>
+      {tipo === "b" ? (
+        <button id={id} type="button" role="switch" aria-checked={Boolean(valor)} disabled={!podeEditar} onClick={() => mudar(!valor)}
+          className={cx("relative inline-flex h-5 w-9 shrink-0 rounded-full transition-colors disabled:opacity-50", valor ? "bg-marinho-800" : "bg-slate-300")}>
+          <span className={cx("absolute top-0.5 size-4 rounded-full bg-white shadow transition-transform", valor ? "translate-x-4.5" : "translate-x-0.5")} />
+        </button>
+      ) : (
+        <div className={cx("flex shrink-0 items-center rounded-md bg-white ring-1 ring-inset ring-slate-300 focus-within:ring-2 focus-within:ring-marinho-600", tipo === "n" ? "w-28" : "w-full max-w-60")}>
+          <input id={id} type={tipo === "n" ? "number" : "text"} min={tipo === "n" ? 0 : undefined} disabled={!podeEditar} value={valor ?? ""}
+            onChange={(e) => mudar(tipo === "n" ? (e.target.value === "" ? "" : Number(e.target.value)) : e.target.value)}
+            className="min-w-0 flex-1 rounded-md border-0 bg-transparent px-2 py-1 text-right text-[13px] focus:ring-0 disabled:text-slate-500" />
+          {unidade && <span className="max-w-14 truncate pr-2 text-[11px] text-slate-400" title={unidade}>{unidade}</span>}
+        </div>
+      )}
+    </div>
   );
 };
 
 const Configuracoes = () => {
   const { usuario } = useAuth();
+  const avisar = useAviso();
   const { dados, erro, carregando, recarregar } = useApi("/admin/configuracoes");
+  const [rascunho, setRascunho] = useState({});
+  const [secao, setSecao] = useState(GRUPOS[0].grupo);
+  const [salvando, setSalvando] = useState(false);
+  useEffect(() => { if (dados) setRascunho(structuredClone(dados)); }, [dados]);
+
+  const alterados = useMemo(() => {
+    if (!dados) return [];
+    return GRUPOS.flatMap((g) => g.campos.filter(([k]) => JSON.stringify(rascunho[g.grupo]?.[k]) !== JSON.stringify(dados[g.grupo]?.[k])).map(([k]) => `${g.grupo}.${k}`));
+  }, [dados, rascunho]);
+
   if (carregando && !dados) return <CarregandoPagina />;
   if (erro) return <ErroCarga erro={erro} tentarDeNovo={recarregar} />;
   const podeEditar = usuario?.papel === "ADMIN";
+  const grupoAtivo = GRUPOS.find((g) => g.grupo === secao);
+  const gruposAlterados = GRUPOS.filter((g) => alterados.some((a) => a.startsWith(`${g.grupo}.`)));
+
+  const salvar = async () => {
+    setSalvando(true);
+    try {
+      for (const g of gruposAlterados) await api.put(`/admin/configuracoes/${g.grupo}`, rascunho[g.grupo]);
+      avisar("Configurações salvas.");
+      recarregar();
+    } catch (e) { avisar(e.detalhes ? `${e.message} ${Object.values(e.detalhes).flat().join(" ")}` : e.message, "erro"); } finally { setSalvando(false); }
+  };
+
   return (
-    <div className="space-y-4">
+    <div className="space-y-4 pb-16">
       <CabecalhoPagina titulo="Configurações" descricao={podeEditar ? "Regras da plataforma. Toda alteração fica registrada na auditoria." : "Somente administradores alteram estas regras."} />
-      {GRUPOS.map((g) => <Grupo key={g.grupo} def={g} valores={dados[g.grupo]} podeEditar={podeEditar} aoSalvar={recarregar} />)}
+      <div className="grid grid-cols-1 items-start gap-4 md:grid-cols-[200px_minmax(0,1fr)]">
+        <nav className="flex gap-1 overflow-x-auto md:sticky md:top-16 md:flex-col" aria-label="Seções">
+          {GRUPOS.map((g) => {
+            const n = alterados.filter((a) => a.startsWith(`${g.grupo}.`)).length;
+            return (
+              <button key={g.grupo} type="button" onClick={() => setSecao(g.grupo)} aria-current={secao === g.grupo}
+                className={cx("flex shrink-0 items-center gap-2 rounded-md px-2.5 py-1.5 text-left text-[13px] font-medium", secao === g.grupo ? "bg-white text-marinho-900 ring-1 ring-slate-200" : "text-slate-600 hover:bg-slate-200/50")}>
+                <g.icone className={cx("size-4", secao === g.grupo ? "text-ouro-500" : "text-slate-400")} aria-hidden />
+                <span className="flex-1 whitespace-nowrap">{g.titulo}</span>
+                {n > 0 && <span className="size-1.5 rounded-full bg-ouro-500" title={`${n} alteração(ões) não salva(s)`} />}
+              </button>
+            );
+          })}
+        </nav>
+        <Cartao>
+          <div className="border-b border-slate-100 px-4 py-2.5">
+            <h2 className="text-[13px] font-semibold text-marinho-900">{grupoAtivo.titulo}</h2>
+          </div>
+          <div className="divide-y divide-slate-100">
+            {grupoAtivo.campos.map(([chave, rotulo, tipo, ajuda]) => (
+              <Linha key={chave} chave={chave} rotulo={rotulo} tipo={tipo} ajuda={ajuda} podeEditar={podeEditar}
+                valor={rascunho[secao]?.[chave]} alterado={alterados.includes(`${secao}.${chave}`)}
+                mudar={(x) => setRascunho((r) => ({ ...r, [secao]: { ...r[secao], [chave]: x } }))} />
+            ))}
+          </div>
+        </Cartao>
+      </div>
+
+      {alterados.length > 0 && (
+        <div className="fixed inset-x-0 bottom-4 z-30 flex justify-center px-3">
+          <div className="flex w-full max-w-lg animate-surgir items-center gap-3 rounded-lg bg-marinho-900 py-2 pl-4 pr-2 text-[13px] text-white shadow-flutuante">
+            <span className="flex-1">{alterados.length} alteração(ões) em {gruposAlterados.map((g) => g.titulo.split(" ")[0].toLowerCase()).join(", ")}</span>
+            <button type="button" onClick={() => setRascunho(structuredClone(dados))} className="rounded px-2 py-1 text-marinho-200 hover:text-white">Descartar</button>
+            <Botao tamanho="sm" variante="destaque" onClick={salvar} carregando={salvando}>Salvar</Botao>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

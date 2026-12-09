@@ -1,8 +1,8 @@
 import { useState } from "react";
-import { KeyRound, Pencil, Plus, Tag } from "lucide-react";
+import { KeyRound, Pencil, Plus, Receipt, Tag } from "lucide-react";
 import { useApi } from "../../hooks/useApi";
 import { api } from "../../api/cliente";
-import { AreaTexto, Alternador, Botao, Campo, Cartao, CabecalhoCartao, CabecalhoPagina, CarregandoPagina, ErroCarga, Modal, Selecao, Selo, Vazio, useAviso, cx } from "../../components/ui";
+import { Abas, AreaTexto, Alternador, Botao, Campo, Cartao, CabecalhoCartao, CabecalhoPagina, CarregandoPagina, ErroCarga, Iniciais, Modal, Selecao, Selo, Vazio, useAviso, cx } from "../../components/ui";
 import { data, dinheiro } from "../../utils/formato";
 
 const Credenciais = () => {
@@ -86,8 +86,8 @@ const Cupons = () => {
   return (
     <Cartao>
       <CabecalhoCartao titulo="Cupons" icone={Tag} />
-      <div className="grid gap-3 border-b border-slate-100 p-4 sm:grid-cols-6">
-        <Campo className="sm:col-span-2" rotulo="Código" value={f.codigo} onChange={(e) => setF({ ...f, codigo: e.target.value.toUpperCase() })} />
+      <div className="grid grid-cols-2 gap-3 border-b border-slate-100 p-4 sm:grid-cols-6">
+        <Campo className="col-span-2" rotulo="Código" value={f.codigo} onChange={(e) => setF({ ...f, codigo: e.target.value.toUpperCase() })} />
         <Selecao rotulo="Tipo" value={f.tipo} onChange={(e) => setF({ ...f, tipo: e.target.value })}><option value="percentual">%</option><option value="fixo">R$</option></Selecao>
         <Campo rotulo={f.tipo === "fixo" ? "Desconto (R$)" : "Desconto (%)"} inputMode="decimal" value={f.valor} onChange={(e) => setF({ ...f, valor: e.target.value })} />
         <Campo rotulo="Válido até" type="date" value={f.validoAte} onChange={(e) => setF({ ...f, validoAte: e.target.value })} />
@@ -97,8 +97,11 @@ const Cupons = () => {
         <ul className="divide-y divide-slate-100">
           {dados.map((c) => (
             <li key={c.id} className="flex items-center justify-between gap-3 px-4 py-2 text-sm">
-              <span><strong className="font-mono">{c.codigo}</strong> · {c.tipo === "percentual" ? `${c.valor}%` : dinheiro(c.valor)} · {c.usos} uso(s){c.validoAte ? ` · até ${data(c.validoAte)}` : ""}</span>
-              <button type="button" onClick={() => alternar(c)}><Selo tom={c.ativo ? "sucesso" : "neutro"}>{c.ativo ? "Ativo" : "Inativo"}</Selo></button>
+              <span className="flex min-w-0 items-center gap-2">
+                <code className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-[12px] font-semibold text-marinho-900">{c.codigo}</code>
+                <span className="truncate text-slate-600">{c.tipo === "percentual" ? `${c.valor}% off` : `${dinheiro(c.valor)} off`} · {c.usos}{c.usosMaximos ? `/${c.usosMaximos}` : ""} uso(s){c.validoAte ? ` · até ${data(c.validoAte)}` : ""}</span>
+              </span>
+              <button type="button" onClick={() => alternar(c)} title={c.ativo ? "Clique para desativar" : "Clique para ativar"}><Selo tom={c.ativo ? "sucesso" : "neutro"}>{c.ativo ? "Ativo" : "Inativo"}</Selo></button>
             </li>
           ))}
         </ul>
@@ -106,6 +109,20 @@ const Cupons = () => {
     </Cartao>
   );
 };
+
+const TOM = { aprovado: "sucesso", ativa: "sucesso", authorized: "sucesso", pendente: "alerta", pending: "alerta", pausada: "alerta", recusado: "perigo", cancelada: "perigo", cancelado: "perigo", estornado: "perigo" };
+
+const LinhaPessoa = ({ nome, titulo, detalhe, valor, status }) => (
+  <li className="flex items-center gap-3 px-4 py-2">
+    <Iniciais nome={nome} className="size-7 text-[10px]" />
+    <div className="min-w-0 flex-1">
+      <p className="truncate text-[13px] text-slate-800">{titulo}</p>
+      <p className="truncate text-[11.5px] text-slate-500">{detalhe}</p>
+    </div>
+    <span className="text-[13px] font-medium tabular-nums text-marinho-900">{valor}</span>
+    <Selo tom={TOM[status]} className="w-20 justify-center">{status}</Selo>
+  </li>
+);
 
 const Financeiro = () => {
   const [aba, setAba] = useState("planos");
@@ -117,24 +134,29 @@ const Financeiro = () => {
   if (erro) return <ErroCarga erro={erro} tentarDeNovo={recarregar} />;
   return (
     <div className="space-y-4">
-      <CabecalhoPagina titulo="Financeiro" descricao="Planos, cupons, assinaturas e pagamentos. A liberação de acesso só acontece com a confirmação do Mercado Pago." acoes={aba === "planos" && <Botao icone={Plus} onClick={() => setEditando({})}>Novo plano</Botao>} />
-      <nav className="flex gap-1 border-b border-slate-200" role="tablist">
-        {[["planos", "Planos e cupons"], ["assinaturas", "Assinaturas"], ["pagamentos", "Pagamentos"], ["integracao", "Integração"]].map(([k, r]) => (
-          <button key={k} type="button" role="tab" aria-selected={aba === k} onClick={() => setAba(k)} className={cx("border-b-2 px-3 py-2 text-sm font-medium", aba === k ? "border-ouro-400 text-marinho-900" : "border-transparent text-slate-500")}>{r}</button>
-        ))}
-      </nav>
+      <CabecalhoPagina titulo="Financeiro" descricao="O acesso só é liberado quando o Mercado Pago confirma o pagamento." acoes={aba === "planos" && <Botao icone={Plus} onClick={() => setEditando({})}>Novo plano</Botao>} />
+      <Abas valor={aba} onChange={setAba} abas={[
+        { valor: "planos", rotulo: "Planos e cupons", contagem: planos.length },
+        { valor: "assinaturas", rotulo: "Assinaturas" },
+        { valor: "pagamentos", rotulo: "Pagamentos" },
+        { valor: "integracao", rotulo: "Integração" },
+      ]} />
       {aba === "planos" && (
         <>
           {planos.length === 0 ? <Cartao><Vazio icone={Tag} titulo="Nenhum plano cadastrado" descricao="Crie os planos de assinatura com os valores definidos pela escola." acao={<Botao icone={Plus} onClick={() => setEditando({})}>Criar plano</Botao>} /></Cartao> : (
-            <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+            <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
               {planos.map((p) => (
-                <Cartao key={p.id} className="p-4">
+                <Cartao key={p.id} as="button" type="button" onClick={() => setEditando(p)} className={cx("group p-4 text-left transition-shadow hover:ring-slate-300", !p.ativo && "opacity-70")}>
                   <div className="flex items-start justify-between gap-2">
-                    <div><p className="font-semibold text-marinho-900">{p.nome}</p><p className="text-sm text-slate-500">{dinheiro(p.valorCentavos)} a cada {p.frequenciaMeses === 1 ? "mês" : `${p.frequenciaMeses} meses`}</p></div>
+                    <p className="min-w-0 truncate text-[13px] font-semibold text-marinho-900">{p.nome}</p>
                     <Selo tom={p.ativo ? "sucesso" : "neutro"}>{p.ativo ? "À venda" : "Inativo"}</Selo>
                   </div>
-                  <p className="mt-2 text-xs text-slate-500">{p.mentoriaIds.length ? `${p.mentoriaIds.length} mentoria(s)` : "Todas as mentorias"}</p>
-                  <Botao tamanho="sm" variante="secundario" icone={Pencil} className="mt-4" onClick={() => setEditando(p)}>Editar</Botao>
+                  <p className="mt-2 text-xl font-semibold tracking-tight text-marinho-900">{dinheiro(p.valorCentavos)}<span className="text-[12px] font-normal text-slate-500"> /{p.frequenciaMeses === 1 ? "mês" : `${p.frequenciaMeses} meses`}</span></p>
+                  {p.frequenciaMeses > 1 && <p className="text-[11.5px] text-slate-500">equivale a {dinheiro(p.valorCentavos / p.frequenciaMeses)}/mês</p>}
+                  <div className="mt-3 flex items-center justify-between text-[11.5px] text-slate-500">
+                    <span>{p.mentoriaIds.length ? `${p.mentoriaIds.length} mentoria(s)` : "Todas as mentorias"} · {p.beneficios.length} benefício(s)</span>
+                    <Pencil className="size-3.5 text-slate-300 group-hover:text-slate-600" aria-hidden />
+                  </div>
                 </Cartao>
               ))}
             </div>
@@ -144,15 +166,15 @@ const Financeiro = () => {
       )}
       {aba === "assinaturas" && (
         <Cartao>
-          {!assinaturas?.itens.length ? <Vazio titulo="Nenhuma assinatura ainda" /> : (
-            <ul className="divide-y divide-slate-100">{assinaturas.itens.map((s) => <li key={s.id} className="flex flex-wrap justify-between gap-2 px-4 py-2.5 text-sm"><span>{s.Usuario?.nome} · {s.Plano?.nome} · {dinheiro(s.valorCentavos)}</span><span className="flex gap-2"><span className="text-slate-500">{data(s.createdAt)}</span><Selo>{s.status}</Selo></span></li>)}</ul>
+          {!assinaturas ? <div className="h-40" /> : !assinaturas.itens.length ? <Vazio icone={Receipt} titulo="Nenhuma assinatura ainda" descricao="Assim que um aluno assinar pelo Mercado Pago, ela aparece aqui." /> : (
+            <ul className="divide-y divide-slate-100">{assinaturas.itens.map((s) => <LinhaPessoa key={s.id} nome={s.Usuario?.nome} titulo={s.Usuario?.nome} detalhe={`${s.Plano?.nome || "—"} · desde ${data(s.createdAt)}`} valor={dinheiro(s.valorCentavos)} status={s.status} />)}</ul>
           )}
         </Cartao>
       )}
       {aba === "pagamentos" && (
         <Cartao>
-          {!pagamentos?.itens.length ? <Vazio titulo="Nenhum pagamento ainda" /> : (
-            <ul className="divide-y divide-slate-100">{pagamentos.itens.map((p) => <li key={p.id} className="flex flex-wrap justify-between gap-2 px-4 py-2.5 text-sm"><span>{p.Usuario?.nome} · {dinheiro(p.valorCentavos)} · {p.metodo || "—"}</span><span className="flex gap-2"><span className="text-slate-500">{data(p.pagoEm || p.createdAt)}</span><Selo>{p.status}</Selo></span></li>)}</ul>
+          {!pagamentos ? <div className="h-40" /> : !pagamentos.itens.length ? <Vazio icone={Receipt} titulo="Nenhum pagamento ainda" /> : (
+            <ul className="divide-y divide-slate-100">{pagamentos.itens.map((p) => <LinhaPessoa key={p.id} nome={p.Usuario?.nome} titulo={p.Usuario?.nome} detalhe={`${p.metodo || "—"} · ${data(p.pagoEm || p.createdAt)}`} valor={dinheiro(p.valorCentavos)} status={p.status} />)}</ul>
           )}
         </Cartao>
       )}

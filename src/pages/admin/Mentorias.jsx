@@ -45,30 +45,30 @@ const Mentorias = () => {
   if (erro) return <ErroCarga erro={erro} tentarDeNovo={recarregar} />;
   return (
     <div className="space-y-4">
-      <CabecalhoPagina titulo="Mentorias e regras" descricao="A estrutura (metas, disciplinas e etapas) ainda vem do sistema antigo pela sincronização. Aqui você define as regras de aprovação de cada mentoria." />
+      <CabecalhoPagina titulo="Mentorias e regras" descricao="Metas, disciplinas e etapas vêm do sistema antigo pela sincronização. Aqui ficam as regras de aprovação de cada mentoria." />
       <Cartao>
-        <div className="overflow-x-auto">
-          <table className="w-full text-sm">
-            <thead className="bg-slate-50 text-left text-xs uppercase tracking-wider text-slate-500">
-              <tr><th className="px-4 py-2">Mentoria</th><th className="px-3 py-2.5 text-right">Alunos</th><th className="px-3 py-2.5 text-right">Metas</th><th className="px-3 py-2.5 text-right">Etapas</th><th className="px-3 py-2.5">Regras</th><th className="px-3 py-2.5" /></tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100">
-              {dados.map((m) => {
-                const proprias = Object.keys(m.regras || {}).length;
-                return (
-                  <tr key={m.id} className="hover:bg-slate-50">
-                    <td className="px-4 py-2.5"><p className="font-medium text-marinho-900">{m.nome}</p><p className="text-xs text-slate-500">{[m.banca, m.cargo].filter(Boolean).join(" · ") || "—"}</p></td>
-                    <td className="px-3 py-3 text-right">{m.alunos}</td>
-                    <td className="px-3 py-3 text-right">{m.metas}</td>
-                    <td className="px-3 py-3 text-right">{m.ciclos}</td>
-                    <td className="px-3 py-3">{proprias ? <Selo tom="ouro">{proprias} regra(s) própria(s)</Selo> : <Selo>Padrão</Selo>}</td>
-                    <td className="px-3 py-3 text-right"><Botao tamanho="sm" variante="secundario" icone={Settings2} onClick={() => setEditando(m)} disabled={!config}>Regras</Botao></td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
+        <ul className="divide-y divide-slate-100">
+          {dados.map((m) => {
+            const proprias = Object.keys(m.regras || {}).length;
+            return (
+              <li key={m.id} className="flex flex-wrap items-center gap-x-4 gap-y-1.5 px-4 py-2.5 hover:bg-slate-50">
+                <div className="min-w-0 flex-1 basis-60">
+                  <p className="truncate text-[13px] font-medium text-marinho-900">{m.nome}</p>
+                  <p className="truncate text-[11.5px] text-slate-500">{[m.banca, m.cargo].filter(Boolean).join(" · ") || "—"}</p>
+                </div>
+                <dl className="flex gap-4 text-[12px] text-slate-500">
+                  <div><dt className="sr-only">Alunos</dt><dd><strong className="font-semibold tabular-nums text-marinho-900">{m.alunos}</strong> alunos</dd></div>
+                  <div><dt className="sr-only">Metas</dt><dd><strong className="font-semibold tabular-nums text-marinho-900">{m.metas}</strong> metas</dd></div>
+                  <div><dt className="sr-only">Etapas</dt><dd><strong className="font-semibold tabular-nums text-marinho-900">{m.ciclos}</strong> etapas</dd></div>
+                </dl>
+                <div className="flex items-center gap-2">
+                  {proprias ? <Selo tom="ouro">{proprias} regra(s) própria(s)</Selo> : <Selo>Regras padrão</Selo>}
+                  <Botao tamanho="sm" variante="secundario" icone={Settings2} onClick={() => setEditando(m)} disabled={!config}>Regras</Botao>
+                </div>
+              </li>
+            );
+          })}
+        </ul>
       </Cartao>
       {editando && config && <EditorRegras mentoria={editando} global={config.progressao} aoFechar={() => setEditando(null)} aoSalvar={() => { setEditando(null); recarregar(); }} />}
     </div>

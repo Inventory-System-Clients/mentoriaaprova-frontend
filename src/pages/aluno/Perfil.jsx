@@ -1,22 +1,40 @@
 import { useEffect, useState } from "react";
-import { Bell, KeyRound, ShieldCheck, User } from "lucide-react";
+import { useSearchParams } from "react-router-dom";
+import { ShieldCheck } from "lucide-react";
 import { useApi } from "../../hooks/useApi";
 import { api, definirToken } from "../../api/cliente";
-import { Botao, Campo, Cartao, CabecalhoCartao, CabecalhoPagina, CarregandoPagina, ErroCarga, useAviso } from "../../components/ui";
+import { Abas, Botao, Campo, Cartao, CabecalhoPagina, CarregandoPagina, ErroCarga, Iniciais, cx, useAviso } from "../../components/ui";
 import { dataHora } from "../../utils/formato";
+
+// Força da senha por critérios simples e explicáveis (sem biblioteca).
+const forca = (s) => {
+  if (!s) return null;
+  const criterios = [s.length >= 8, /[a-z]/i.test(s) && /\d/.test(s), s.length >= 12, /[^a-z0-9]/i.test(s) || /[A-Z]/.test(s) && /[a-z]/.test(s)];
+  const n = criterios.filter(Boolean).length;
+  if (!criterios[0] || !criterios[1]) return { n: 1, rotulo: "Fraca: use 8+ caracteres com letras e números", cor: "bg-red-500" };
+  return n >= 4 ? { n: 4, rotulo: "Forte", cor: "bg-emerald-500" } : n === 3 ? { n: 3, rotulo: "Boa", cor: "bg-emerald-400" } : { n: 2, rotulo: "Razoável", cor: "bg-ouro-400" };
+};
+
+const Secao = ({ titulo, descricao, children }) => (
+  <div className="grid gap-3 border-b border-slate-100 px-4 py-4 last:border-0 md:grid-cols-[220px_minmax(0,1fr)] md:gap-6">
+    <div>
+      <h2 className="text-[13px] font-semibold text-marinho-900">{titulo}</h2>
+      {descricao && <p className="mt-0.5 text-[12px] text-slate-500">{descricao}</p>}
+    </div>
+    <div className="max-w-md">{children}</div>
+  </div>
+);
 
 const Perfil = () => {
   const avisar = useAviso();
+  const [params, setParams] = useSearchParams();
+  const aba = params.get("aba") || "dados";
   const { dados: p, erro, carregando, recarregar } = useApi("/aluno/perfil");
-  const { dados: avisos, recarregar: recarregarAvisos } = useApi("/aluno/notificacoes");
   const [form, setForm] = useState({ nome: "", telefone: "" });
   const [senhas, setSenhas] = useState({ senhaAtual: "", senhaNova: "", confirma: "" });
   const [salvando, setSalvando] = useState(null);
 
   useEffect(() => { if (p) setForm({ nome: p.nome, telefone: p.telefone || "" }); }, [p]);
-  useEffect(() => {
-    if (avisos?.some((a) => !a.lidaEm)) api.post("/aluno/notificacoes/lidas").catch(() => {});
-  }, [avisos]);
 
   const salvarPerfil = async (e) => {
     e.preventDefault();
@@ -47,63 +65,81 @@ const Perfil = () => {
 
   if (carregando && !p) return <CarregandoPagina />;
   if (erro) return <ErroCarga erro={erro} tentarDeNovo={recarregar} />;
+  const f = forca(senhas.senhaNova);
+  const alterado = form.nome !== p.nome || form.telefone !== (p.telefone || "");
+  const confere = !senhas.confirma || senhas.confirma === senhas.senhaNova;
 
   return (
     <div className="space-y-4">
       <CabecalhoPagina titulo="Perfil" />
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        <Cartao>
-          <CabecalhoCartao titulo="Seus dados" icone={User} />
-          <form onSubmit={salvarPerfil} className="space-y-4 p-4">
-            <Campo rotulo="Nome completo" value={form.nome} onChange={(e) => setForm({ ...form, nome: e.target.value })} autoComplete="name" />
-            <Campo rotulo="E-mail" value={p.email} disabled ajuda="Para trocar o e-mail, fale com a equipe (protege sua conta)." />
-            <Campo rotulo="WhatsApp" type="tel" inputMode="tel" value={form.telefone} onChange={(e) => setForm({ ...form, telefone: e.target.value })} autoComplete="tel" />
-            {p.cpf && <Campo rotulo="CPF" value={p.cpf} disabled />}
-            <Botao type="submit" carregando={salvando === "perfil"}>Salvar</Botao>
-          </form>
-        </Cartao>
+      <div className="flex items-center gap-3">
+        <Iniciais nome={p.nome} className="size-11 text-sm" />
+        <div className="min-w-0">
+          <p className="truncate text-[15px] font-semibold text-marinho-900">{p.nome}</p>
+          <p className="truncate text-[12.5px] text-slate-500">{p.email}</p>
+        </div>
+      </div>
+      <Abas valor={aba} onChange={(v) => setParams(v === "dados" ? {} : { aba: v }, { replace: true })}
+        abas={[{ valor: "dados", rotulo: "Dados pessoais" }, { valor: "seguranca", rotulo: "Senha e segurança" }, { valor: "privacidade", rotulo: "Privacidade" }]} />
 
-        <div className="space-y-4">
-          <Cartao>
-            <CabecalhoCartao titulo="Trocar senha" icone={KeyRound} />
-            <form onSubmit={trocarSenha} className="space-y-4 p-4">
-              <Campo rotulo="Senha atual" type="password" autoComplete="current-password" value={senhas.senhaAtual} onChange={(e) => setSenhas({ ...senhas, senhaAtual: e.target.value })} />
-              <Campo rotulo="Nova senha" type="password" autoComplete="new-password" value={senhas.senhaNova} onChange={(e) => setSenhas({ ...senhas, senhaNova: e.target.value })} ajuda="Mínimo de 8 caracteres, com letras e números." />
-              <Campo rotulo="Repita a nova senha" type="password" autoComplete="new-password" value={senhas.confirma} onChange={(e) => setSenhas({ ...senhas, confirma: e.target.value })} />
-              <Botao type="submit" variante="secundario" carregando={salvando === "senha"} disabled={!senhas.senhaAtual || !senhas.senhaNova}>Alterar senha</Botao>
-            </form>
-          </Cartao>
-          <Cartao className="p-4">
-            <div className="flex items-start gap-3">
+      <Cartao>
+        {aba === "dados" && (
+          <form onSubmit={salvarPerfil}>
+            <Secao titulo="Identificação" descricao="Como a equipe e o sistema te chamam.">
+              <div className="space-y-3">
+                <Campo rotulo="Nome completo" value={form.nome} onChange={(e) => setForm({ ...form, nome: e.target.value })} autoComplete="name" />
+                {p.cpf && <Campo rotulo="CPF" value={p.cpf} disabled />}
+              </div>
+            </Secao>
+            <Secao titulo="Contato" descricao="O WhatsApp é por onde a equipe te acompanha.">
+              <div className="space-y-3">
+                <Campo rotulo="E-mail" value={p.email} disabled ajuda="Para trocar o e-mail, fale com a equipe (protege sua conta)." />
+                <Campo rotulo="WhatsApp" type="tel" inputMode="tel" value={form.telefone} onChange={(e) => setForm({ ...form, telefone: e.target.value })} autoComplete="tel" />
+              </div>
+            </Secao>
+            <div className="flex justify-end border-t border-slate-100 px-4 py-2.5">
+              <Botao type="submit" carregando={salvando === "perfil"} disabled={!alterado}>Salvar</Botao>
+            </div>
+          </form>
+        )}
+
+        {aba === "seguranca" && (
+          <form onSubmit={trocarSenha}>
+            <Secao titulo="Trocar senha" descricao="Ao trocar, as sessões em outros aparelhos são encerradas.">
+              <div className="space-y-3">
+                <Campo rotulo="Senha atual" type="password" autoComplete="current-password" value={senhas.senhaAtual} onChange={(e) => setSenhas({ ...senhas, senhaAtual: e.target.value })} />
+                <div>
+                  <Campo rotulo="Nova senha" type="password" autoComplete="new-password" value={senhas.senhaNova} onChange={(e) => setSenhas({ ...senhas, senhaNova: e.target.value })} />
+                  {f && (
+                    <div className="mt-1.5" aria-live="polite">
+                      <div className="flex gap-1">{[1, 2, 3, 4].map((i) => <span key={i} className={cx("h-1 flex-1 rounded-full", i <= f.n ? f.cor : "bg-slate-200")} />)}</div>
+                      <p className="mt-1 text-[11.5px] text-slate-500">{f.rotulo}</p>
+                    </div>
+                  )}
+                </div>
+                <Campo rotulo="Repita a nova senha" type="password" autoComplete="new-password" value={senhas.confirma} onChange={(e) => setSenhas({ ...senhas, confirma: e.target.value })} erro={confere ? undefined : "As senhas não conferem."} />
+              </div>
+            </Secao>
+            <div className="flex justify-end border-t border-slate-100 px-4 py-2.5">
+              <Botao type="submit" carregando={salvando === "senha"} disabled={!senhas.senhaAtual || !senhas.senhaNova || !confere || f?.n < 2}>Alterar senha</Botao>
+            </div>
+          </form>
+        )}
+
+        {aba === "privacidade" && (
+          <Secao titulo="LGPD" descricao="Como usamos seus dados.">
+            <div className="flex items-start gap-3 text-[13px]">
               <ShieldCheck className="mt-0.5 size-5 shrink-0 text-emerald-500" aria-hidden />
-              <div className="text-sm">
-                <p className="font-semibold text-marinho-900">Privacidade (LGPD)</p>
-                <p className="mt-1 text-slate-600">Usamos seus dados só para a sua preparação: acesso, acompanhamento de desempenho e contato da equipe. Seu CPF não aparece para outros alunos.</p>
+              <div>
+                <p className="text-slate-600">Usamos seus dados só para a sua preparação: acesso, acompanhamento de desempenho e contato da equipe. Seu CPF não aparece para outros alunos.</p>
                 {p.consentimentoLgpdEm ? (
-                  <p className="mt-2 text-xs text-slate-500">Ciente desde {dataHora(p.consentimentoLgpdEm)}.</p>
+                  <p className="mt-2 text-[12px] text-slate-500">Ciente desde {dataHora(p.consentimentoLgpdEm)}.</p>
                 ) : (
                   <Botao tamanho="sm" variante="secundario" className="mt-3" onClick={aceitarLgpd}>Estou ciente</Botao>
                 )}
               </div>
             </div>
-          </Cartao>
-        </div>
-      </div>
-
-      <Cartao id="avisos">
-        <CabecalhoCartao titulo="Avisos" icone={Bell} acao={<Botao tamanho="sm" variante="fantasma" onClick={recarregarAvisos}>Atualizar</Botao>} />
-        {!avisos?.length ? <p className="px-4 py-3 text-sm text-slate-500">Nenhum aviso por enquanto.</p> : (
-          <ul className="divide-y divide-slate-100">
-            {avisos.map((a) => (
-              <li key={a.id} className="px-4 py-2.5">
-                <div className="flex items-start justify-between gap-3">
-                  <p className="text-sm font-semibold text-marinho-900">{!a.lidaEm && <span className="mr-2 inline-block size-2 rounded-full bg-ouro-400 align-middle" aria-label="Novo" />}{a.titulo}</p>
-                  <span className="shrink-0 text-xs text-slate-400">{dataHora(a.createdAt)}</span>
-                </div>
-                {a.mensagem && <p className="mt-1 whitespace-pre-wrap text-sm text-slate-600">{a.mensagem}</p>}
-              </li>
-            ))}
-          </ul>
+          </Secao>
         )}
       </Cartao>
     </div>

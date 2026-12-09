@@ -1,24 +1,36 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
-import { BarChart3, CheckCircle2, TrendingDown, XCircle } from "lucide-react";
+import { CheckCircle2, ChevronRight, TrendingDown, XCircle } from "lucide-react";
 import { useApi } from "../../hooks/useApi";
-import { BarraProgresso, Cartao, CabecalhoCartao, CabecalhoPagina, CarregandoPagina, ErroCarga, Indicador, Selo, Vazio } from "../../components/ui";
+import { Cartao, CabecalhoCartao, CabecalhoPagina, CarregandoPagina, ErroCarga, FaixaNumeros, Numero, Segmentos, Vazio, cx } from "../../components/ui";
 import { data, numero, pct, TIPO_CICLO } from "../../utils/formato";
 
-// Evolução semanal em barras simples (sem biblioteca de gráficos: leve no celular).
+const META = 80; // referência visual: nota de aprovação padrão
+
+// Barra com marcador da nota de aprovação.
+const BarraMeta = ({ valor }) => (
+  <div className="relative h-2 w-full rounded-full bg-slate-100">
+    <div className={cx("h-full rounded-full", valor >= META ? "bg-emerald-500" : valor >= 60 ? "bg-ouro-400" : "bg-red-400")} style={{ width: `${Math.min(100, valor)}%` }} />
+    <div className="absolute -top-0.5 h-3 w-px bg-marinho-900/40" style={{ left: `${META}%` }} aria-hidden />
+  </div>
+);
+
 const Evolucao = ({ pontos }) => {
-  if (!pontos.length) return <p className="px-5 py-6 text-sm text-slate-500">Faça avaliações para acompanhar sua evolução semana a semana.</p>;
+  const [foco, setFoco] = useState(null);
+  if (!pontos.length) return <p className="px-4 py-6 text-[13px] text-slate-500">Faça avaliações para acompanhar sua evolução semana a semana.</p>;
+  const atual = foco !== null ? pontos[foco] : pontos[pontos.length - 1];
   return (
     <div className="px-4 py-3">
-      <div className="flex h-40 items-end gap-2" role="img" aria-label={`Aproveitamento semanal: ${pontos.map((p) => `${p.aproveitamento}%`).join(", ")}`}>
-        {pontos.map((p) => (
-          <div key={p.semana} className="flex flex-1 flex-col items-center gap-1">
-            <span className="text-[10px] font-semibold text-slate-500">{p.aproveitamento}%</span>
-            <div className="w-full max-w-10 rounded-t-md bg-marinho-800" style={{ height: `${Math.max(4, p.aproveitamento)}%` }} />
+      <p className="mb-2 text-[11.5px] text-slate-500">Semana de {atual.semana.slice(8, 10)}/{atual.semana.slice(5, 7)}: <strong className="text-marinho-900">{atual.aproveitamento}%</strong></p>
+      <div className="relative flex h-32 items-end gap-1.5" role="img" aria-label={`Aproveitamento semanal: ${pontos.map((p) => `${p.aproveitamento}%`).join(", ")}`} onMouseLeave={() => setFoco(null)}>
+        <div className="pointer-events-none absolute inset-x-0 border-t border-dashed border-emerald-500/60" style={{ bottom: `${META}%` }}>
+          <span className="absolute -top-3.5 right-0 text-[10px] text-emerald-600">{META}%</span>
+        </div>
+        {pontos.map((p, i) => (
+          <div key={p.semana} className="flex h-full flex-1 items-end" onMouseEnter={() => setFoco(i)}>
+            <div className={cx("w-full rounded-sm transition-colors", foco === i || (foco === null && i === pontos.length - 1) ? "bg-marinho-800" : "bg-marinho-200")} style={{ height: `${Math.max(3, p.aproveitamento)}%` }} />
           </div>
         ))}
-      </div>
-      <div className="mt-1 flex gap-2">
-        {pontos.map((p) => <span key={p.semana} className="flex-1 text-center text-[10px] text-slate-400">{p.semana.slice(8, 10)}/{p.semana.slice(5, 7)}</span>)}
       </div>
     </div>
   );
@@ -26,26 +38,35 @@ const Evolucao = ({ pontos }) => {
 
 const Desempenho = () => {
   const { dados: d, erro, carregando, recarregar } = useApi("/aluno/desempenho");
+  const [ordem, setOrdem] = useState("fracos");
   if (carregando && !d) return <CarregandoPagina />;
   if (erro) return <ErroCarga erro={erro} tentarDeNovo={recarregar} />;
   const aprovadas = d.historico.filter((h) => h.aprovado).length;
+  const disciplinas = [...d.porDisciplina].sort((a, b) => (ordem === "fracos" ? a.aproveitamento - b.aproveitamento : b.respondidas - a.respondidas));
+  const acimaMeta = d.porDisciplina.filter((x) => x.aproveitamento >= META).length;
   return (
     <div className="space-y-4">
-      <CabecalhoPagina titulo="Desempenho" descricao="Seu aproveitamento por disciplina, a evolução nas últimas semanas e os assuntos que pedem revisão." />
-      <div className="grid gap-4 sm:grid-cols-3">
-        <Indicador rotulo="Aproveitamento geral" valor={pct(d.geral.aproveitamento)} detalhe={`${numero(d.geral.acertos)} acertos`} icone={BarChart3} tom="ouro" />
-        <Indicador rotulo="Questões respondidas" valor={numero(d.geral.respondidas)} />
-        <Indicador rotulo="Avaliações aprovadas" valor={`${aprovadas}/${d.historico.length}`} detalhe="nas últimas 30 avaliações" />
-      </div>
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+      <CabecalhoPagina titulo="Desempenho" descricao="Onde você está forte, onde precisa reforçar e como evoluiu nas últimas semanas." />
+      <FaixaNumeros>
+        <Numero rotulo="Aproveitamento geral" valor={pct(d.geral.aproveitamento)} detalhe={`${numero(d.geral.acertos)} acertos`} tom={d.geral.aproveitamento >= META ? "sucesso" : undefined} />
+        <Numero rotulo="Questões respondidas" valor={numero(d.geral.respondidas)} />
+        <Numero rotulo="Provas aprovadas" valor={`${aprovadas}/${d.historico.length}`} detalhe="últimas 30" />
+        <Numero rotulo={`Disciplinas ≥ ${META}%`} valor={`${acimaMeta}/${d.porDisciplina.length}`} tom="ouro" />
+      </FaixaNumeros>
+
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
         <Cartao>
-          <CabecalhoCartao titulo="Por disciplina" />
-          {d.porDisciplina.length === 0 ? <Vazio titulo="Sem dados ainda" /> : (
-            <ul className="space-y-4 px-4 py-3">
-              {d.porDisciplina.map((x) => (
+          <CabecalhoCartao titulo="Por disciplina" descricao={`A linha marca ${META}%, a nota de aprovação.`}
+            acao={<Segmentos rotulo="Ordenar" valor={ordem} onChange={setOrdem} opcoes={[{ valor: "fracos", rotulo: "Mais fracas" }, { valor: "volume", rotulo: "Mais feitas" }]} />} />
+          {disciplinas.length === 0 ? <Vazio titulo="Sem dados ainda" /> : (
+            <ul className="space-y-3 px-4 py-3">
+              {disciplinas.map((x) => (
                 <li key={x.id}>
-                  <div className="mb-1 flex justify-between text-sm"><span className="font-medium text-slate-800">{x.nome}</span><span className="text-slate-500">{x.aproveitamento}% · {numero(x.respondidas)} questões</span></div>
-                  <BarraProgresso valor={x.aproveitamento} tom={x.aproveitamento >= 80 ? "sucesso" : x.aproveitamento >= 60 ? "ouro" : "perigo"} rotulo={`Aproveitamento em ${x.nome}`} />
+                  <div className="mb-1 flex items-baseline justify-between gap-2 text-[13px]">
+                    <span className="min-w-0 truncate text-slate-800">{x.nome}</span>
+                    <span className="shrink-0 text-[11.5px] text-slate-500"><strong className="text-[13px] font-semibold text-marinho-900">{x.aproveitamento}%</strong> · {numero(x.respondidas)} q.</span>
+                  </div>
+                  <BarraMeta valor={x.aproveitamento} />
                 </li>
               ))}
             </ul>
@@ -53,17 +74,17 @@ const Desempenho = () => {
         </Cartao>
         <div className="space-y-4">
           <Cartao>
-            <CabecalhoCartao titulo="Evolução semanal" descricao="Aproveitamento nas avaliações das últimas 12 semanas." />
+            <CabecalhoCartao titulo="Evolução semanal" descricao="Aproveitamento nas provas, últimas 12 semanas." />
             <Evolucao pontos={d.evolucao} />
           </Cartao>
           <Cartao>
             <CabecalhoCartao titulo="Assuntos para reforçar" icone={TrendingDown} />
-            {d.pontosFracos.length === 0 ? <p className="px-4 py-3 text-sm text-slate-500">Nenhum assunto crítico por enquanto.</p> : (
+            {d.pontosFracos.length === 0 ? <p className="px-4 py-3 text-[13px] text-slate-500">Nenhum assunto crítico por enquanto.</p> : (
               <ul className="divide-y divide-slate-100">
                 {d.pontosFracos.map((p) => (
-                  <li key={p.id} className="flex items-center justify-between gap-3 px-4 py-2 text-sm">
-                    <div className="min-w-0"><p className="truncate font-medium text-slate-800">{p.nome}</p><p className="text-xs text-slate-400">{p.disciplina}</p></div>
-                    <Selo tom={p.aproveitamento < 50 ? "perigo" : "alerta"}>{p.aproveitamento}%</Selo>
+                  <li key={p.id} className="flex items-center gap-3 px-4 py-2">
+                    <div className="min-w-0 flex-1"><p className="truncate text-[13px] text-slate-800">{p.nome}</p><p className="truncate text-[11.5px] text-slate-400">{p.disciplina}</p></div>
+                    <span className={cx("text-[13px] font-semibold tabular-nums", p.aproveitamento < 50 ? "text-red-600" : "text-amber-600")}>{p.aproveitamento}%</span>
                   </li>
                 ))}
               </ul>
@@ -71,31 +92,25 @@ const Desempenho = () => {
           </Cartao>
         </div>
       </div>
+
       <Cartao>
-        <CabecalhoCartao titulo="Histórico de avaliações" />
+        <CabecalhoCartao titulo="Histórico de provas" descricao="Toque numa prova para rever o gabarito comentado." />
         {d.historico.length === 0 ? <Vazio titulo="Nenhuma avaliação feita" /> : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead className="bg-slate-50 text-left text-xs uppercase tracking-wider text-slate-500">
-                <tr><th className="px-4 py-2 font-semibold">Etapa</th><th className="px-3 py-2 font-semibold">Tipo</th><th className="px-3 py-2 font-semibold">Data</th><th className="px-3 py-2 text-right font-semibold">Nota</th></tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {d.historico.map((h) => (
-                  <tr key={h.id} className="hover:bg-slate-50">
-                    <td className="px-4 py-2">
-                      <Link to={`/aluno/avaliacoes/${h.id}`} className="flex items-center gap-2 font-medium text-slate-800 hover:text-marinho-700">
-                        {h.aprovado ? <CheckCircle2 className="size-4 shrink-0 text-emerald-500" aria-label="Aprovada" /> : <XCircle className="size-4 shrink-0 text-red-400" aria-label="Não aprovada" />}
-                        <span className="truncate">{h.disciplina} · {h.meta}</span>
-                      </Link>
-                    </td>
-                    <td className="px-3 py-2.5 text-slate-500">{TIPO_CICLO[h.tipo] || "—"}</td>
-                    <td className="px-3 py-2.5 text-slate-500">{data(h.finalizadoEm)}</td>
-                    <td className="px-3 py-2.5 text-right font-semibold">{pct(h.percentual)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <ul className="divide-y divide-slate-100">
+            {d.historico.map((h) => (
+              <li key={h.id}>
+                <Link to={`/aluno/avaliacoes/${h.id}`} className="group flex items-center gap-3 px-4 py-2 hover:bg-slate-50">
+                  {h.aprovado ? <CheckCircle2 className="size-4 shrink-0 text-emerald-500" aria-label="Aprovada" /> : <XCircle className="size-4 shrink-0 text-red-400" aria-label="Não aprovada" />}
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-[13px] text-slate-800">{h.disciplina} <span className="text-slate-400">· {h.meta}</span></p>
+                    <p className="text-[11.5px] text-slate-500">{TIPO_CICLO[h.tipo] || "—"} · {data(h.finalizadoEm)}</p>
+                  </div>
+                  <span className={cx("text-[13px] font-semibold tabular-nums", h.aprovado ? "text-emerald-600" : "text-red-600")}>{pct(h.percentual)}</span>
+                  <ChevronRight className="size-4 text-slate-300 group-hover:text-slate-500" aria-hidden />
+                </Link>
+              </li>
+            ))}
+          </ul>
         )}
       </Cartao>
     </div>
