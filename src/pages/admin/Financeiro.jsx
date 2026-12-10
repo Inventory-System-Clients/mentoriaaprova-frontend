@@ -36,6 +36,11 @@ const Integracao = () => {
   const { dados, recarregar } = useApi("/admin/financeiro/sumup");
   const [f, setF] = useState({ apiKey: "", merchantCode: "" });
   const [salvando, setSalvando] = useState(null);
+  const [teste, setTeste] = useState(null);
+  const testar = async () => {
+    setSalvando("testar");
+    try { setTeste(await api.post("/admin/financeiro/sumup/testar")); } catch (e) { setTeste({ ok: false, motivo: e.message }); } finally { setSalvando(null); }
+  };
   const trocarBanco = async (provedor) => {
     setSalvando("banco");
     try { await api.put("/admin/configuracoes/pagamentos", { provedor }); avisar(`Vendas novas pela ${provedor === "sumup" ? "SumUp" : "Mercado Pago"}.`); recarregar(); } catch (e) { avisar(e.message, "erro"); } finally { setSalvando(null); }
@@ -62,12 +67,22 @@ const Integracao = () => {
         <CabecalhoCartao titulo="SumUp" icone={KeyRound} descricao="Pix, boleto e cartão. A cobrança mensal no cartão é feita pela plataforma com o cartão salvo na SumUp."
           acao={dados && <Selo tom={dados.configurado ? "sucesso" : "alerta"}>{dados.configurado ? `Conectada${dados.teste ? " (teste)" : ""}` : "Não configurada"}</Selo>} />
         <div className="grid gap-4 p-4 sm:grid-cols-2">
-          <Campo rotulo="API key (chave secreta)" type="password" autoComplete="off" placeholder={dados?.apiKey || "sup_sk_..."} value={f.apiKey} onChange={(e) => setF({ ...f, apiKey: e.target.value })} ajuda="SumUp › Configurações › Para desenvolvedores › Toolkit › API Keys." />
+          <Campo rotulo="API key (chave secreta)" type="password" autoComplete="off" placeholder={dados?.apiKey || "sup_sk_..."} value={f.apiKey} onChange={(e) => setF({ ...f, apiKey: e.target.value })} ajuda="A chave SECRETA (começa com sup_sk_), em SumUp › Configurações › Para desenvolvedores › Toolkit › API Keys." />
           <Campo rotulo="Merchant code" autoComplete="off" placeholder={dados?.merchantCode || "Ex.: MXXXXXXX"} value={f.merchantCode} onChange={(e) => setF({ ...f, merchantCode: e.target.value })} ajuda="Código da conta, em Perfil da conta na SumUp." />
           <div className="rounded-lg bg-slate-50 p-3 text-xs text-slate-600 sm:col-span-2">
             Não é preciso cadastrar webhook no painel da SumUp: a plataforma informa este endereço em cada cobrança: <code className="break-all font-mono text-marinho-800">{dados?.webhookUrl}</code>
           </div>
-          <div><Botao onClick={salvar} carregando={salvando === "chaves"} disabled={!f.apiKey && !f.merchantCode}>Salvar credenciais</Botao></div>
+          <div className="flex flex-wrap gap-2 sm:col-span-2">
+            <Botao onClick={salvar} carregando={salvando === "chaves"} disabled={!f.apiKey && !f.merchantCode}>Salvar credenciais</Botao>
+            <Botao variante="secundario" onClick={testar} carregando={salvando === "testar"} disabled={!dados?.configurado}>Testar conexão</Botao>
+          </div>
+          {teste && (
+            <div className={cx("rounded-lg px-3 py-2 text-[0.8125rem] sm:col-span-2", teste.ok && teste.confere ? "bg-emerald-50 text-emerald-800" : "bg-red-50 text-red-700")} role="status">
+              {!teste.ok ? teste.motivo
+                : !teste.confere ? `A chave funciona, mas é da conta ${teste.merchantCodeConta}${teste.empresa ? ` (${teste.empresa})` : ""}. O merchant code cadastrado é ${teste.merchantCodeCadastrado}. Corrija o merchant code para ${teste.merchantCodeConta}.`
+                : `Conectado à conta ${teste.merchantCodeConta || teste.merchantCodeCadastrado}${teste.empresa ? ` · ${teste.empresa}` : ""}${teste.teste ? " · chave de TESTE" : ""}.`}
+            </div>
+          )}
         </div>
       </Cartao>
       <Credenciais />
