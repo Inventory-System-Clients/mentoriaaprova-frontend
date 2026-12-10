@@ -3,7 +3,7 @@ import { useSearchParams } from "react-router-dom";
 import { ShieldCheck } from "lucide-react";
 import { useApi } from "../../hooks/useApi";
 import { api, definirToken } from "../../api/cliente";
-import { Abas, Botao, Campo, Cartao, CabecalhoPagina, CarregandoPagina, ErroCarga, Iniciais, cx, useAviso } from "../../components/ui";
+import { Abas, Alternador, Botao, Campo, Cartao, CabecalhoPagina, CarregandoPagina, ErroCarga, Iniciais, cx, useAviso } from "../../components/ui";
 import { dataHora } from "../../utils/formato";
 
 // Força da senha por critérios simples e explicáveis (sem biblioteca).
@@ -80,7 +80,7 @@ const Perfil = () => {
         </div>
       </div>
       <Abas valor={aba} onChange={(v) => setParams(v === "dados" ? {} : { aba: v }, { replace: true })}
-        abas={[{ valor: "dados", rotulo: "Dados pessoais" }, { valor: "seguranca", rotulo: "Senha e segurança" }, { valor: "privacidade", rotulo: "Privacidade" }]} />
+        abas={[{ valor: "dados", rotulo: "Dados pessoais" }, { valor: "seguranca", rotulo: "Senha e segurança" }, { valor: "notificacoes", rotulo: "Notificações" }, { valor: "privacidade", rotulo: "Privacidade" }]} />
 
       <Cartao>
         {aba === "dados" && (
@@ -124,6 +124,23 @@ const Perfil = () => {
               <Botao type="submit" carregando={salvando === "senha"} disabled={!senhas.senhaAtual || !senhas.senhaNova || !confere || f?.n < 2}>Alterar senha</Botao>
             </div>
           </form>
+        )}
+
+        {aba === "notificacoes" && (
+          <Secao titulo="Notificações" descricao="Como o Aprovinho e a equipe falam com você.">
+            <Alternador rotulo="Mensagens do Aprovinho no WhatsApp"
+              descricao={p.telefone ? `Lembretes quando você some, parabéns pelas sequências e aviso de dúvida respondida, no ${p.telefone}. No máximo 2 por semana.` : "Cadastre seu WhatsApp na aba Dados para receber."}
+              marcado={p.preferencias?.whatsappAprovinho !== false}
+              disabled={salvando === "prefs"}
+              onChange={async (v) => {
+                setSalvando("prefs");
+                try {
+                  await api.put("/aluno/perfil", { preferencias: { ...(p.preferencias || {}), whatsappAprovinho: v } });
+                  avisar(v ? "Pronto, o Aprovinho vai falar com você no WhatsApp." : "Combinado, sem mensagens no WhatsApp.");
+                  recarregar();
+                } catch (err) { avisar(err.message, "erro"); } finally { setSalvando(null); }
+              }} />
+          </Secao>
         )}
 
         {aba === "privacidade" && (

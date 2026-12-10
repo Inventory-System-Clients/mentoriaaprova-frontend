@@ -2,7 +2,7 @@ import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import {
   Home, BookOpen, PlayCircle, BarChart3, Trophy, User, CreditCard, LogOut, LayoutDashboard, Users, AlertTriangle, GraduationCap,
-  Settings, RefreshCw, ScrollText, Flag, Wallet, Menu, X, Eye, Search, ChevronDown, Bell,
+  Settings, RefreshCw, ScrollText, Flag, Wallet, Menu, X, Eye, Search, ChevronDown, Bell, MessageCircleQuestion, MessageCircle,
 } from "lucide-react";
 import { useAuth } from "../../contexts/AuthContext";
 import { cx } from "../ui";
@@ -33,6 +33,8 @@ const MENU_ADMIN = [
     { to: "/admin", icone: LayoutDashboard, rotulo: "Painel", desc: "Visão geral do dia", fim: true, topo: true },
     { to: "/admin/risco", icone: AlertTriangle, rotulo: "Em risco", desc: "Quem precisa de contato", topo: true },
     { to: "/admin/alunos", icone: Users, rotulo: "Alunos", desc: "Cadastro, progresso e liberações", topo: true },
+    { to: "/admin/duvidas", icone: MessageCircleQuestion, rotulo: "Dúvidas", desc: "Perguntas dos alunos nas aulas" },
+    { to: "/admin/whatsapp", icone: MessageCircle, rotulo: "WhatsApp", desc: "Mensagens do Aprovinho" },
   ] },
   { secao: "Conteúdo", itens: [
     { to: "/admin/mentorias", icone: GraduationCap, rotulo: "Mentorias", desc: "Estrutura e regras de liberação", topo: true },

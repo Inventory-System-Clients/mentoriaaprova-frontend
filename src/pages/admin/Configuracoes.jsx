@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { Award, Building2, CreditCard, TrendingUp } from "lucide-react";
+import { Award, Building2, CreditCard, Medal, TrendingUp } from "lucide-react";
 import { useApi } from "../../hooks/useApi";
 import { api } from "../../api/cliente";
 import { Botao, Cartao, CabecalhoPagina, CarregandoPagina, ErroCarga, cx, useAviso } from "../../components/ui";
@@ -31,6 +31,18 @@ const GRUPOS = [
     ["rankingMostrarNomeCompleto", "Mostrar nome completo no ranking", "b", "Desligado: aparece “Maria S.” (privacidade)."],
     ["mascoteAtivo", "Mascote Aprovinho", "b", "Acompanha o aluno pelo site e muda de humor conforme ele estuda."],
     ["mascoteDiasSaudade", "Dias sem estudar até o mascote sentir saudade", "n"],
+  ] },
+  { grupo: "ranking", titulo: "Ranking das mentorias", icone: Medal, campos: [
+    ["periodoDias", "Período considerado (dias)", "n"],
+    ["pontosPorMinutoAula", "Pontos por minuto de aula assistido", "n"],
+    ["pontosPorDiaAtivo", "Pontos por dia ativo na plataforma", "n"],
+    ["pontosPorProva", "Pontos por prova feita", "n"],
+    ["pontosPorAprovacao", "Pontos por etapa aprovada", "n"],
+    ["pontosPorAcerto", "Pontos por questão certa", "n"],
+    ["pontosPorDuvida", "Pontos por dúvida enviada", "n"],
+    ["limiteDuvidas", "Máximo de dúvidas que pontuam no período", "n"],
+    ["pontosPorResumo", "Pontos por resumo/anotação de aula", "n", "Conta anotações com 40 caracteres ou mais."],
+    ["limiteResumos", "Máximo de resumos que pontuam no período", "n"],
   ] },
   { grupo: "cobranca", titulo: "Cobrança", icone: CreditCard, campos: [
     ["diasAvisoVencimento", "Avisar vencimento com antecedência (dias)", "n"],

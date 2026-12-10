@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { reagirMascote } from "../../components/mascote/eventos";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { ArrowLeft, ArrowRight, CheckCircle2, FileText, StickyNote, Trash2 } from "lucide-react";
+import { ArrowLeft, ArrowRight, CheckCircle2, Clock, FileText, MessageCircleQuestion, StickyNote, Trash2 } from "lucide-react";
 import { useApi } from "../../hooks/useApi";
 import { api } from "../../api/cliente";
 import { AreaTexto, BarraProgresso, Botao, Cartao, CabecalhoCartao, CarregandoPagina, ErroCarga, useAviso, cx } from "../../components/ui";
@@ -114,16 +114,63 @@ const Anotacoes = ({ aulaId }) => {
   };
   return (
     <Cartao>
-      <CabecalhoCartao titulo="Minhas anotações" icone={StickyNote} descricao="Só você vê." />
+      <CabecalhoCartao titulo="Meus resumos" icone={StickyNote} descricao="Só você vê. Resumos de verdade também valem pontos no ranking." />
       <div className="space-y-3 p-4">
-        <AreaTexto rotulo="Nova anotação" rows={3} value={texto} onChange={(e) => setTexto(e.target.value)} maxLength={5000} />
-        <Botao tamanho="sm" onClick={salvar} carregando={salvando} disabled={!texto.trim()}>Salvar anotação</Botao>
+        <AreaTexto rotulo="Resumo ou anotação" rows={3} value={texto} onChange={(e) => setTexto(e.target.value)} maxLength={5000} />
+        <Botao tamanho="sm" onClick={salvar} carregando={salvando} disabled={!texto.trim()}>Salvar</Botao>
         {dados?.length > 0 && (
           <ul className="divide-y divide-slate-100 border-t border-slate-100 pt-2">
             {dados.map((n) => (
               <li key={n.id} className="flex items-start gap-2 py-2">
                 <p className="flex-1 whitespace-pre-wrap text-sm text-slate-700">{n.texto}</p>
                 <button type="button" onClick={() => excluir(n.id)} className="rounded p-1 text-slate-300 hover:text-red-500" aria-label="Excluir anotação"><Trash2 className="size-4" /></button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    </Cartao>
+  );
+};
+
+// Dúvidas sobre a aula: o aluno pergunta, a equipe responde no painel.
+const Duvidas = ({ aulaId }) => {
+  const avisar = useAviso();
+  const { dados, recarregar } = useApi(`/aluno/duvidas?aulaId=${aulaId}`);
+  const [texto, setTexto] = useState("");
+  const [enviando, setEnviando] = useState(false);
+  const enviar = async () => {
+    setEnviando(true);
+    try {
+      await api.post("/aluno/duvidas", { aulaId, texto });
+      setTexto("");
+      avisar("Dúvida enviada! A equipe vai responder e você recebe um aviso.");
+      recarregar();
+    } catch (e) {
+      avisar(e.message, "erro");
+    } finally {
+      setEnviando(false);
+    }
+  };
+  return (
+    <Cartao>
+      <CabecalhoCartao titulo="Tirar dúvida" icone={MessageCircleQuestion} descricao="A equipe responde aqui e te avisa." />
+      <div className="space-y-3 p-4">
+        <AreaTexto rotulo="Sua dúvida sobre esta aula" rows={3} value={texto} onChange={(e) => setTexto(e.target.value)} maxLength={3000} placeholder="Ex.: no minuto 12, por que a crase é obrigatória?" />
+        <Botao tamanho="sm" onClick={enviar} carregando={enviando} disabled={texto.trim().length < 10}>Enviar dúvida</Botao>
+        {dados?.length > 0 && (
+          <ul className="space-y-3 border-t border-slate-100 pt-3">
+            {dados.map((d) => (
+              <li key={d.id} className="text-[0.8125rem]">
+                <p className="whitespace-pre-wrap text-slate-800">{d.texto}</p>
+                {d.resposta ? (
+                  <div className="mt-1.5 rounded-lg bg-emerald-50/70 px-3 py-2 ring-1 ring-emerald-100">
+                    <p className="text-[0.6875rem] font-medium text-emerald-700">Resposta da equipe{d.respondente ? ` · ${d.respondente.nome.split(" ")[0]}` : ""}</p>
+                    <p className="mt-0.5 whitespace-pre-wrap text-slate-700">{d.resposta}</p>
+                  </div>
+                ) : (
+                  <p className="mt-1 inline-flex items-center gap-1 text-[0.7188rem] text-slate-400"><Clock className="size-3" aria-hidden /> Aguardando resposta</p>
+                )}
               </li>
             ))}
           </ul>
@@ -226,6 +273,7 @@ const Aula = () => {
               </ul>
             </Cartao>
           )}
+          <Duvidas aulaId={aula.id} />
           <Anotacoes aulaId={aula.id} />
         </div>
       </div>

@@ -22,6 +22,8 @@ const telas = {
   alunoDetalhe: () => import("./pages/admin/AlunoDetalhe"),
   mentoriasAdmin: () => import("./pages/admin/Mentorias"),
   mentoriaDetalhe: () => import("./pages/admin/MentoriaDetalhe"),
+  duvidasAdmin: () => import("./pages/admin/Duvidas"),
+  whatsapp: () => import("./pages/admin/Whatsapp"),
   financeiro: () => import("./pages/admin/Financeiro"),
   configuracoes: () => import("./pages/admin/Configuracoes"),
   sistemaAntigo: () => import("./pages/admin/SistemaAntigo"),
@@ -39,7 +41,7 @@ export const precarregarTela = (nome) => {
 };
 
 const GRUPO_ALUNO = ["inicio", "mentorias", "trilha", "avaliacao", "aula", "gravadas", "desempenho", "conquistas", "perfil", "assinatura"];
-const GRUPO_EQUIPE = ["painel", "alunos", "alunoDetalhe", "risco", "mentoriasAdmin", "mentoriaDetalhe", "financeiro", "configuracoes", "sistemaAntigo", "auditoria", "reportes"];
+const GRUPO_EQUIPE = ["painel", "alunos", "alunoDetalhe", "risco", "mentoriasAdmin", "mentoriaDetalhe", "duvidasAdmin", "whatsapp", "financeiro", "configuracoes", "sistemaAntigo", "auditoria", "reportes"];
 
 // Baixa as telas da área em momentos ociosos do navegador.
 export const precarregarArea = (equipe) => {
@@ -67,6 +69,8 @@ export const ROTA_TELA = {
   "/admin/risco": ["risco", "/admin/risco"],
   "/admin/alunos": ["alunos", null],
   "/admin/mentorias": ["mentoriasAdmin", "/admin/mentorias"],
+  "/admin/duvidas": ["duvidasAdmin", "/admin/duvidas?status=aberta"],
+  "/admin/whatsapp": ["whatsapp", "/admin/whatsapp"],
   "/admin/reportes": ["reportes", "/admin/reportes?status=pendente"],
   "/admin/financeiro": ["financeiro", "/admin/planos"],
   "/admin/configuracoes": ["configuracoes", "/admin/configuracoes"],

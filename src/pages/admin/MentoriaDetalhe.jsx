@@ -10,6 +10,7 @@ import {
   ListaDados, Modal, Numero, Segmentos, Selo, Vazio, VideoYoutube, cx, useAviso,
 } from "../../components/ui";
 import EditorRegras from "../../components/admin/EditorRegras";
+import { Ranking as ListaRanking } from "../../components/ranking/Ranking";
 import { dataHora, numero, pct, relativo, TIPO_CICLO } from "../../utils/formato";
 
 const miniatura = (id) => `https://i.ytimg.com/vi/${encodeURIComponent(id)}/mqdefault.jpg`;
@@ -605,6 +606,21 @@ const Desempenho = ({ id }) => {
   );
 };
 
+// ---------------------------------------------------------------- ranking
+const RankingMentoria = ({ id }) => {
+  const { dados, erro, carregando, recarregar } = useApi(`/admin/mentorias/${id}/ranking`);
+  if (carregando && !dados) return <CarregandoAba />;
+  if (erro) return <ErroCarga erro={erro} tentarDeNovo={recarregar} />;
+  return (
+    <div className="space-y-3">
+      <p className="text-[0.75rem] text-slate-500">
+        Pontos dos últimos {dados.periodoDias} dias. Os pesos ficam em Configurações › Ranking das mentorias. Os alunos veem o top 20 e a própria posição na trilha.
+      </p>
+      <ListaRanking itens={dados.lista} pesos={dados.pesos} link={(l) => `/admin/alunos/${l.id}`} />
+    </div>
+  );
+};
+
 // ------------------------------------------------------------------ página
 const MentoriaDetalhe = () => {
   const { id } = useParams();
@@ -623,6 +639,7 @@ const MentoriaDetalhe = () => {
     { valor: "aovivo", rotulo: "Aulas ao vivo", contagem: m.contagem.aoVivo },
     { valor: "faq", rotulo: "Dúvidas frequentes", contagem: m.faq.length },
     { valor: "desempenho", rotulo: "Desempenho" },
+    { valor: "ranking", rotulo: "Ranking" },
   ];
   return (
     <div className="space-y-4">
@@ -645,6 +662,7 @@ const MentoriaDetalhe = () => {
       {aba === "aovivo" && <AoVivo id={id} />}
       {aba === "faq" && <DuvidasFrequentes key={JSON.stringify(m.faq)} m={m} recarregar={recarregar} />}
       {aba === "desempenho" && <Desempenho id={id} />}
+      {aba === "ranking" && <RankingMentoria id={id} />}
     </div>
   );
 };

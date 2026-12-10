@@ -4,7 +4,8 @@ import { ArrowLeft, CheckCircle2, ChevronDown, ChevronLeft, ChevronRight, Extern
 import { useApi } from "../../hooks/useApi";
 import { api } from "../../api/cliente";
 import { Abas, AnelProgresso, Botao, Cartao, CarregandoPagina, ErroCarga, Modal, Selo, Vazio, VideoYoutube, useAviso, cx } from "../../components/ui";
-import { TIPO_CICLO, dataHora, pct } from "../../utils/formato";
+import { TIPO_CICLO, dataHora, numero, pct } from "../../utils/formato";
+import { Ranking as ListaRanking, PARTES } from "../../components/ranking/Ranking";
 
 const IconeStatus = ({ status }) => {
   if (status === "aprovado") return <CheckCircle2 className="size-4 shrink-0 text-emerald-500" aria-label="Aprovada" />;
@@ -159,6 +160,48 @@ const Duvidas = ({ faq }) => {
   );
 };
 
+// Ranking da mentoria: minha posição, de onde vêm meus pontos e o top 20.
+const RankingAluno = ({ mentoriaId }) => {
+  const { dados: r, erro, carregando } = useApi(`/aluno/mentorias/${mentoriaId}/ranking`);
+  if (carregando && !r) return <Cartao className="h-40 animate-pulse" />;
+  if (erro) return <ErroCarga erro={erro} />;
+  if (!r.ativo) return <Cartao><Vazio titulo="Ranking desligado" descricao="A equipe desativou o ranking por enquanto." /></Cartao>;
+  const eu = r.eu;
+  const detalhe = eu && {
+    aulas: `${numero(eu.minutos)} min`, participacao: `${eu.diasAtivos} dias`, provas: `${eu.provas} provas, ${eu.aprovacoes} aprovadas`,
+    duvidas: `${eu.duvidas} ${eu.duvidas === 1 ? "enviada" : "enviadas"}`, resumos: `${eu.resumos} ${eu.resumos === 1 ? "feito" : "feitos"}`,
+  };
+  const itens = eu && !r.top.some((l) => l.eu) ? [...r.top, eu] : r.top;
+  return (
+    <div className="space-y-4">
+      {eu && (
+        <Cartao className="p-4">
+          <div className="flex flex-wrap items-center gap-4">
+            <div className="grid size-16 shrink-0 place-items-center rounded-xl bg-marinho-900 text-white">
+              <span className="text-xl font-bold leading-none">{eu.posicao}º</span>
+              <span className="text-[0.625rem] text-marinho-200">de {r.total}</span>
+            </div>
+            <div className="min-w-0 flex-1">
+              <p className="text-[0.9375rem] font-semibold text-marinho-900">{numero(eu.pontos)} pontos nos últimos {r.periodoDias} dias</p>
+              <p className="text-[0.75rem] text-slate-500">Aula assistida, dias de estudo, provas, dúvidas enviadas e resumos nas aulas valem pontos.</p>
+            </div>
+          </div>
+          <ul className="mt-4 grid gap-2 sm:grid-cols-5">
+            {PARTES.map((p) => (
+              <li key={p.chave} className="rounded-lg bg-slate-50 px-3 py-2">
+                <p className="flex items-center gap-1.5 text-[0.7188rem] text-slate-500"><p.icone className="size-3.5" aria-hidden />{p.rotulo}</p>
+                <p className="text-[0.9375rem] font-semibold tabular-nums text-marinho-900">{numero(eu.partes[p.chave])} <span className="text-[0.6875rem] font-normal text-slate-400">pts</span></p>
+                <p className="truncate text-[0.6875rem] text-slate-500">{detalhe[p.chave]}</p>
+              </li>
+            ))}
+          </ul>
+        </Cartao>
+      )}
+      <ListaRanking itens={itens} pesos={r.pesos} />
+    </div>
+  );
+};
+
 const Trilha = () => {
   const { id } = useParams();
   const [params, setParams] = useSearchParams();
@@ -229,14 +272,14 @@ const Trilha = () => {
         </p>
       )}
 
-      {extras && (extras.videoApresentacao || extras.aoVivo.length > 0 || extras.faq.length > 0) && (
-        <Abas valor={aba} onChange={(v) => setParams(v === "trilha" ? {} : { aba: v }, { replace: true })} abas={[
-          { valor: "trilha", rotulo: "Trilha" },
-          ...(extras.videoApresentacao ? [{ valor: "apresentacao", rotulo: "Apresentação" }] : []),
-          { valor: "aovivo", rotulo: "Aulas ao vivo", contagem: extras.aoVivo.length },
-          { valor: "duvidas", rotulo: "Dúvidas frequentes", contagem: extras.faq.length },
-        ]} />
-      )}
+      <Abas valor={aba} onChange={(v) => setParams(v === "trilha" ? {} : { aba: v }, { replace: true })} abas={[
+        { valor: "trilha", rotulo: "Trilha" },
+        ...(extras?.videoApresentacao ? [{ valor: "apresentacao", rotulo: "Apresentação" }] : []),
+        { valor: "ranking", rotulo: "Ranking" },
+        ...(extras?.aoVivo.length ? [{ valor: "aovivo", rotulo: "Aulas ao vivo", contagem: extras.aoVivo.length }] : []),
+        ...(extras?.faq.length ? [{ valor: "duvidas", rotulo: "Dúvidas frequentes", contagem: extras.faq.length }] : []),
+      ]} />
+      {aba === "ranking" && <RankingAluno mentoriaId={id} />}
       {aba === "apresentacao" && extras?.videoApresentacao && <Cartao className="p-3 sm:p-4"><VideoYoutube id={extras.videoApresentacao} titulo={`Apresentação · ${t.mentoria.nome}`} className="mx-auto max-w-4xl" /></Cartao>}
       {aba === "aovivo" && extras && <AulasAoVivo aulas={extras.aoVivo} />}
       {aba === "duvidas" && extras && <Duvidas faq={extras.faq} />}
