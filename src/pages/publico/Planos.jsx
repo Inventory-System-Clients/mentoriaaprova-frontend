@@ -8,7 +8,7 @@ import { CartaoPlano, descreverOpcao } from "../../components/planos/Planos";
 import { dinheiro } from "../../utils/formato";
 
 // Compra pelo site: escolhe o plano e a forma de pagamento, cria a conta e
-// segue para o Mercado Pago. O acesso é liberado quando o pagamento é confirmado.
+// segue para o pagamento. O acesso é liberado quando o pagamento é confirmado.
 
 const mascaraCpf = (v) => v.replace(/\D/g, "").slice(0, 11).replace(/(\d{3})(\d)/, "$1.$2").replace(/(\d{3})(\d)/, "$1.$2").replace(/(\d{3})(\d{1,2})$/, "$1-$2");
 const mascaraFone = (v) => {
@@ -96,7 +96,7 @@ const Finalizar = ({ plano, opcao, voltar }) => {
           disabled={!usuario && (!f.nome || !f.email || !f.telefone || !f.cpf || f.senha.length < 8 || !f.aceite)}>
           Ir para o pagamento
         </Botao>
-        <p className="flex items-center gap-1.5 text-[0.75rem] text-slate-500"><ShieldCheck className="size-4 text-emerald-500" aria-hidden /> Pagamento no ambiente seguro do Mercado Pago. Liberamos seu acesso assim que o pagamento for confirmado.</p>
+        <p className="flex items-center gap-1.5 text-[0.75rem] text-slate-500"><ShieldCheck className="size-4 text-emerald-500" aria-hidden /> Pagamento em ambiente seguro. Liberamos seu acesso assim que o pagamento for confirmado.</p>
       </form>
 
       <Cartao className="h-fit space-y-3 p-5 lg:sticky lg:top-6">

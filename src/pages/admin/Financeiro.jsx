@@ -1,8 +1,8 @@
 import { useState } from "react";
-import { KeyRound, Pencil, Plus, Receipt, Tag } from "lucide-react";
+import { KeyRound, Pencil, Plus, Receipt, Tag, Wallet } from "lucide-react";
 import { useApi } from "../../hooks/useApi";
 import { api } from "../../api/cliente";
-import { Abas, AreaTexto, Alternador, Botao, Campo, Cartao, CabecalhoCartao, CabecalhoPagina, CarregandoPagina, ErroCarga, Iniciais, Modal, Selecao, Selo, Vazio, useAviso, cx } from "../../components/ui";
+import { Abas, AreaTexto, Alternador, Botao, Campo, Cartao, CabecalhoCartao, CabecalhoPagina, CarregandoPagina, ErroCarga, Iniciais, Modal, Segmentos, Selecao, Selo, Vazio, useAviso, cx } from "../../components/ui";
 import { data, dinheiro } from "../../utils/formato";
 import { descreverOpcao } from "../../components/planos/Planos";
 
@@ -17,7 +17,7 @@ const Credenciais = () => {
   };
   return (
     <Cartao>
-      <CabecalhoCartao titulo="Mercado Pago" icone={KeyRound} descricao="Pix, boleto e cartão (à vista ou recorrente). As chaves ficam cifradas no banco e nunca voltam para o navegador." acao={dados && <Selo tom={dados.configurado ? "sucesso" : "alerta"}>{dados.configurado ? `Conectado (${dados.ambiente})` : "Não configurado"}</Selo>} />
+      <CabecalhoCartao titulo="Mercado Pago" icone={KeyRound} descricao="Usado quando o banco escolhido é o Mercado Pago. As chaves ficam cifradas no banco e nunca voltam para o navegador." acao={dados && <Selo tom={dados.configurado ? "sucesso" : "alerta"}>{dados.configurado ? `Conectado (${dados.ambiente})` : "Não configurado"}</Selo>} />
       <div className="grid gap-4 p-4 sm:grid-cols-2">
         <Campo rotulo="Access Token" type="password" autoComplete="off" placeholder={dados?.accessToken || "APP_USR-..."} value={f.accessToken} onChange={(e) => setF({ ...f, accessToken: e.target.value })} ajuda="Mercado Pago › Suas integrações › Credenciais de produção." />
         <Campo rotulo="Assinatura secreta do webhook" type="password" autoComplete="off" placeholder={dados?.webhookSecretConfigurado ? "•••• configurada" : ""} value={f.webhookSecret} onChange={(e) => setF({ ...f, webhookSecret: e.target.value })} ajuda="Mercado Pago › Webhooks › Assinatura secreta." />
@@ -27,6 +27,46 @@ const Credenciais = () => {
         <div><Botao onClick={salvar} carregando={salvando} disabled={!f.accessToken && !f.webhookSecret}>Salvar credenciais</Botao></div>
       </div>
     </Cartao>
+  );
+};
+
+// Banco das vendas novas + credenciais da SumUp.
+const Integracao = () => {
+  const avisar = useAviso();
+  const { dados, recarregar } = useApi("/admin/financeiro/sumup");
+  const [f, setF] = useState({ apiKey: "", merchantCode: "" });
+  const [salvando, setSalvando] = useState(null);
+  const trocarBanco = async (provedor) => {
+    setSalvando("banco");
+    try { await api.put("/admin/configuracoes/pagamentos", { provedor }); avisar(`Vendas novas pela ${provedor === "sumup" ? "SumUp" : "Mercado Pago"}.`); recarregar(); } catch (e) { avisar(e.message, "erro"); } finally { setSalvando(null); }
+  };
+  const salvar = async () => {
+    setSalvando("chaves");
+    try { await api.put("/admin/financeiro/sumup", f); setF({ apiKey: "", merchantCode: "" }); avisar("Credenciais da SumUp salvas (cifradas)."); recarregar(); } catch (e) { avisar(e.message, "erro"); } finally { setSalvando(null); }
+  };
+  return (
+    <div className="space-y-4">
+      <Cartao>
+        <CabecalhoCartao titulo="Banco das vendas" icone={Wallet} descricao="Vale para compras e assinaturas novas. As que já existem continuam no banco em que foram feitas." />
+        <div className="flex flex-wrap items-center gap-3 p-4">
+          <Segmentos rotulo="Banco" valor={dados?.provedor} onChange={trocarBanco} opcoes={[{ valor: "sumup", rotulo: "SumUp" }, { valor: "mercadopago", rotulo: "Mercado Pago" }]} />
+          {salvando === "banco" && <span className="text-[0.75rem] text-slate-500">Salvando…</span>}
+        </div>
+      </Cartao>
+      <Cartao>
+        <CabecalhoCartao titulo="SumUp" icone={KeyRound} descricao="Pix, boleto e cartão. A cobrança mensal no cartão é feita pela plataforma com o cartão salvo na SumUp."
+          acao={dados && <Selo tom={dados.configurado ? "sucesso" : "alerta"}>{dados.configurado ? `Conectada${dados.teste ? " (teste)" : ""}` : "Não configurada"}</Selo>} />
+        <div className="grid gap-4 p-4 sm:grid-cols-2">
+          <Campo rotulo="API key (chave secreta)" type="password" autoComplete="off" placeholder={dados?.apiKey || "sup_sk_..."} value={f.apiKey} onChange={(e) => setF({ ...f, apiKey: e.target.value })} ajuda="SumUp › Configurações › Para desenvolvedores › Toolkit › API Keys." />
+          <Campo rotulo="Merchant code" autoComplete="off" placeholder={dados?.merchantCode || "Ex.: MXXXXXXX"} value={f.merchantCode} onChange={(e) => setF({ ...f, merchantCode: e.target.value })} ajuda="Código da conta, em Perfil da conta na SumUp." />
+          <div className="rounded-lg bg-slate-50 p-3 text-xs text-slate-600 sm:col-span-2">
+            Não é preciso cadastrar webhook no painel da SumUp: a plataforma informa este endereço em cada cobrança: <code className="break-all font-mono text-marinho-800">{dados?.webhookUrl}</code>
+          </div>
+          <div><Botao onClick={salvar} carregando={salvando === "chaves"} disabled={!f.apiKey && !f.merchantCode}>Salvar credenciais</Botao></div>
+        </div>
+      </Cartao>
+      <Credenciais />
+    </div>
   );
 };
 
@@ -236,7 +276,7 @@ const Financeiro = () => {
           )}
         </Cartao>
       )}
-      {aba === "integracao" && <Credenciais />}
+      {aba === "integracao" && <Integracao />}
       {editando && <EditorPlano plano={editando} aoFechar={() => setEditando(null)} aoSalvar={() => { setEditando(null); recarregar(); }} />}
     </div>
   );

@@ -12,7 +12,7 @@ const STATUS = {
   inadimplente: ["perigo", "Bloqueada"], cancelada: ["neutro", "Cancelada"], encerrada: ["neutro", "Encerrada"], pausada: ["alerta", "Pausada"],
 };
 const PAG = { approved: ["sucesso", "Aprovado"], pending: ["alerta", "Pendente"], in_process: ["alerta", "Em análise"], rejected: ["perigo", "Recusado"], refunded: ["neutro", "Estornado"], charged_back: ["neutro", "Contestado"], cancelled: ["neutro", "Cancelado"] };
-const METODO = { bank_transfer: "Pix", ticket: "Boleto", credit_card: "Cartão de crédito", debit_card: "Cartão de débito", account_money: "Saldo Mercado Pago" };
+const METODO = { bank_transfer: "Pix", ticket: "Boleto", credit_card: "Cartão de crédito", debit_card: "Cartão de débito", account_money: "Saldo Mercado Pago", pix: "Pix", qr_code_pix: "Pix", boleto: "Boleto", card: "Cartão de crédito", recurring: "Cartão (mensalidade)", ecom: "Cartão de crédito" };
 
 const Assinatura = () => {
   const avisar = useAviso();
@@ -61,7 +61,7 @@ const Assinatura = () => {
     <div className="space-y-4">
       <CabecalhoPagina titulo="Assinatura" descricao="Seu plano, até quando vai seu acesso e seus pagamentos." />
       {params.get("retorno") && (
-        <Cartao className="bg-marinho-50 p-3 text-[0.8125rem] text-marinho-800">Recebemos seu retorno do Mercado Pago. Assim que o pagamento for confirmado, seu acesso é liberado automaticamente. No Pix leva poucos minutos; no boleto, até 2 dias úteis.</Cartao>
+        <Cartao className="bg-marinho-50 p-3 text-[0.8125rem] text-marinho-800">Recebemos seu retorno do pagamento. Assim que o pagamento for confirmado, seu acesso é liberado automaticamente. No Pix leva poucos minutos; no boleto, até 2 dias úteis.</Cartao>
       )}
 
       {minha.assinaturas.length > 0 && (
