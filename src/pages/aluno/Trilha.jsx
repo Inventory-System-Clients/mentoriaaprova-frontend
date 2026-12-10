@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
-import { ArrowLeft, CheckCircle2, ChevronLeft, ChevronRight, Lock, PlayCircle, RotateCcw, PlayIcon, Circle, Info } from "lucide-react";
+import { ArrowLeft, CheckCircle2, ChevronDown, ChevronLeft, ChevronRight, ExternalLink, Lock, PlayCircle, Radio, RotateCcw, PlayIcon, Circle, Info } from "lucide-react";
 import { useApi } from "../../hooks/useApi";
 import { api } from "../../api/cliente";
-import { AnelProgresso, Botao, Cartao, CarregandoPagina, ErroCarga, Modal, Vazio, useAviso, cx } from "../../components/ui";
-import { TIPO_CICLO, pct } from "../../utils/formato";
+import { Abas, AnelProgresso, Botao, Cartao, CarregandoPagina, ErroCarga, Modal, Selo, Vazio, VideoYoutube, useAviso, cx } from "../../components/ui";
+import { TIPO_CICLO, dataHora, pct } from "../../utils/formato";
 
 const IconeStatus = ({ status }) => {
   if (status === "aprovado") return <CheckCircle2 className="size-4 shrink-0 text-emerald-500" aria-label="Aprovada" />;
@@ -106,9 +106,64 @@ const LinhaMetas = ({ metas, selecionada, aoEscolher }) => {
   );
 };
 
+// Aulas ao vivo publicadas pela equipe: próximas primeiro, depois as gravações.
+const AulasAoVivo = ({ aulas }) => {
+  const [vendo, setVendo] = useState(null);
+  const agora = Date.now();
+  const proximas = aulas.filter((a) => new Date(a.inicioEm).getTime() > agora - 3 * 3_600_000 && !a.gravacaoVideoId).reverse();
+  const passadas = aulas.filter((a) => !proximas.includes(a));
+  if (!aulas.length) return <Cartao><Vazio icone={Radio} titulo="Nenhuma aula ao vivo ainda" descricao="Quando a equipe marcar uma aula ao vivo, ela aparece aqui." /></Cartao>;
+  const Item = ({ a }) => {
+    const inicio = new Date(a.inicioEm).getTime();
+    const agoraAoVivo = !a.gravacaoVideoId && inicio <= agora && agora - inicio < 3 * 3_600_000;
+    return (
+      <li className="flex flex-wrap items-center gap-3 px-4 py-3">
+        <div className="min-w-0 flex-1 basis-48">
+          <p className="flex items-center gap-2 truncate text-[0.8125rem] font-medium text-marinho-900">{a.titulo}{agoraAoVivo && <Selo tom="perigo">Ao vivo agora</Selo>}</p>
+          <p className="truncate text-[0.7188rem] text-slate-500">{dataHora(a.inicioEm)}{a.descricao ? ` · ${a.descricao}` : ""}</p>
+        </div>
+        {a.gravacaoVideoId ? (
+          <Botao tamanho="sm" variante="secundario" icone={PlayCircle} onClick={() => setVendo(a)}>Assistir gravação</Botao>
+        ) : a.linkTransmissao ? (
+          <a href={a.linkTransmissao} target="_blank" rel="noreferrer" className={cx("inline-flex h-7 items-center gap-1.5 rounded-md px-2.5 text-[0.8125rem] font-medium", agoraAoVivo ? "bg-ouro-400 text-marinho-950 hover:bg-ouro-300" : "text-marinho-800 ring-1 ring-inset ring-slate-200 hover:bg-slate-50")}>
+            <ExternalLink className="size-3.5" aria-hidden />{agoraAoVivo ? "Entrar agora" : "Link da aula"}
+          </a>
+        ) : <span className="text-[0.7188rem] text-slate-400">Link em breve</span>}
+      </li>
+    );
+  };
+  return (
+    <div className="space-y-3">
+      {proximas.length > 0 && <Cartao><h2 className="border-b border-slate-100 px-4 py-2.5 text-[0.8125rem] font-semibold text-marinho-900">Próximas</h2><ul className="divide-y divide-slate-100">{proximas.map((a) => <Item key={a.id} a={a} />)}</ul></Cartao>}
+      {passadas.length > 0 && <Cartao><h2 className="border-b border-slate-100 px-4 py-2.5 text-[0.8125rem] font-semibold text-marinho-900">Já realizadas</h2><ul className="divide-y divide-slate-100">{passadas.map((a) => <Item key={a.id} a={a} />)}</ul></Cartao>}
+      {vendo && <Modal aberto aoFechar={() => setVendo(null)} titulo={vendo.titulo} largura="max-w-3xl"><VideoYoutube id={vendo.gravacaoVideoId} titulo={vendo.titulo} /></Modal>}
+    </div>
+  );
+};
+
+const Duvidas = ({ faq }) => {
+  const [aberta, setAberta] = useState(0);
+  if (!faq.length) return <Cartao><Vazio titulo="Sem dúvidas cadastradas" descricao="Em breve a equipe publica as perguntas mais comuns aqui." /></Cartao>;
+  return (
+    <Cartao as="div" className="divide-y divide-slate-100">
+      {faq.map((f, i) => (
+        <div key={i}>
+          <button type="button" onClick={() => setAberta(aberta === i ? -1 : i)} aria-expanded={aberta === i} className="flex w-full items-center gap-3 px-4 py-3 text-left hover:bg-slate-50">
+            <span className="min-w-0 flex-1 text-[0.8125rem] font-medium text-marinho-900">{f.pergunta}</span>
+            <ChevronDown className={cx("size-4 shrink-0 text-slate-400 transition-transform", aberta === i && "rotate-180")} aria-hidden />
+          </button>
+          {aberta === i && <p className="whitespace-pre-line px-4 pb-3 text-[0.8125rem] leading-relaxed text-slate-600">{f.resposta}</p>}
+        </div>
+      ))}
+    </Cartao>
+  );
+};
+
 const Trilha = () => {
   const { id } = useParams();
-  const [params] = useSearchParams();
+  const [params, setParams] = useSearchParams();
+  const aba = params.get("aba") || "trilha";
+  const { dados: extras } = useApi(`/aluno/mentorias/${id}/extras`);
   const cicloDestaque = Number(params.get("ciclo")) || null;
   const navegar = useNavigate();
   const avisar = useAviso();
@@ -174,7 +229,19 @@ const Trilha = () => {
         </p>
       )}
 
-      {t.metas.length === 0 ? (
+      {extras && (extras.videoApresentacao || extras.aoVivo.length > 0 || extras.faq.length > 0) && (
+        <Abas valor={aba} onChange={(v) => setParams(v === "trilha" ? {} : { aba: v }, { replace: true })} abas={[
+          { valor: "trilha", rotulo: "Trilha" },
+          ...(extras.videoApresentacao ? [{ valor: "apresentacao", rotulo: "Apresentação" }] : []),
+          { valor: "aovivo", rotulo: "Aulas ao vivo", contagem: extras.aoVivo.length },
+          { valor: "duvidas", rotulo: "Dúvidas frequentes", contagem: extras.faq.length },
+        ]} />
+      )}
+      {aba === "apresentacao" && extras?.videoApresentacao && <Cartao className="p-3 sm:p-4"><VideoYoutube id={extras.videoApresentacao} titulo={`Apresentação · ${t.mentoria.nome}`} className="mx-auto max-w-4xl" /></Cartao>}
+      {aba === "aovivo" && extras && <AulasAoVivo aulas={extras.aoVivo} />}
+      {aba === "duvidas" && extras && <Duvidas faq={extras.faq} />}
+
+      {aba === "trilha" && (t.metas.length === 0 ? (
         <Cartao><Vazio titulo="Trilha em preparação" descricao="As metas desta mentoria ainda estão sendo publicadas pela equipe." /></Cartao>
       ) : (
         <>
@@ -211,7 +278,7 @@ const Trilha = () => {
             </section>
           )}
         </>
-      )}
+      ))}
       <ModalAulas alvo={aulas} mentoriaId={id} aoFechar={() => setAulas(null)} />
     </div>
   );

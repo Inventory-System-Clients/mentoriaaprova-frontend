@@ -297,6 +297,20 @@ export const Iniciais = ({ nome, className }) => {
   return <span className={cx("grid shrink-0 place-items-center rounded-full font-semibold", cores[h], className || "size-8 text-[0.6875rem]")} aria-hidden>{ini}</span>;
 };
 
+// Vídeo do YouTube incorporado (domínio sem cookies, sem sugestões de outros canais).
+export const VideoYoutube = ({ id, titulo = "Vídeo", className }) => (
+  <div className={cx("aspect-video overflow-hidden rounded-lg bg-marinho-950", className)}>
+    <iframe
+      src={`https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?rel=0&modestbranding=1`}
+      title={titulo}
+      className="size-full"
+      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+      allowFullScreen
+      loading="lazy"
+    />
+  </div>
+);
+
 // Link de WhatsApp com mensagem pronta.
 export const linkWhatsApp = (fone, mensagem) => {
   const d = String(fone || "").replace(/\D/g, "");

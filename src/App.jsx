@@ -55,6 +55,7 @@ const App = () => (
               <Route path="alunos" element={<T.alunos />} />
               <Route path="alunos/:id" element={<T.alunoDetalhe />} />
               <Route path="mentorias" element={<T.mentoriasAdmin />} />
+              <Route path="mentorias/:id" element={<T.mentoriaDetalhe />} />
               <Route path="financeiro" element={<T.financeiro />} />
               <Route path="configuracoes" element={<T.configuracoes />} />
               <Route path="sistema-antigo" element={<T.sistemaAntigo />} />

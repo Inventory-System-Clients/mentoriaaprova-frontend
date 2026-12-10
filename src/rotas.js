@@ -21,6 +21,7 @@ const telas = {
   alunos: () => import("./pages/admin/Alunos"),
   alunoDetalhe: () => import("./pages/admin/AlunoDetalhe"),
   mentoriasAdmin: () => import("./pages/admin/Mentorias"),
+  mentoriaDetalhe: () => import("./pages/admin/MentoriaDetalhe"),
   financeiro: () => import("./pages/admin/Financeiro"),
   configuracoes: () => import("./pages/admin/Configuracoes"),
   sistemaAntigo: () => import("./pages/admin/SistemaAntigo"),
@@ -38,7 +39,7 @@ export const precarregarTela = (nome) => {
 };
 
 const GRUPO_ALUNO = ["inicio", "mentorias", "trilha", "avaliacao", "aula", "gravadas", "desempenho", "conquistas", "perfil", "assinatura"];
-const GRUPO_EQUIPE = ["painel", "alunos", "alunoDetalhe", "risco", "mentoriasAdmin", "financeiro", "configuracoes", "sistemaAntigo", "auditoria", "reportes"];
+const GRUPO_EQUIPE = ["painel", "alunos", "alunoDetalhe", "risco", "mentoriasAdmin", "mentoriaDetalhe", "financeiro", "configuracoes", "sistemaAntigo", "auditoria", "reportes"];
 
 // Baixa as telas da área em momentos ociosos do navegador.
 export const precarregarArea = (equipe) => {
