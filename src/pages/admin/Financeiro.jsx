@@ -42,7 +42,12 @@ const Integracao = () => {
   };
   const salvar = async () => {
     setSalvando("chaves");
-    try { await api.put("/admin/financeiro/sumup", f); setF({ apiKey: "", merchantCode: "" }); avisar("Credenciais da SumUp salvas (cifradas)."); recarregar(); } catch (e) { avisar(e.message, "erro"); } finally { setSalvando(null); }
+    try {
+      const r = await api.put("/admin/financeiro/sumup", f);
+      setF({ apiKey: "", merchantCode: "" });
+      avisar(r.provedor === "sumup" ? "Credenciais salvas. A SumUp é o banco das vendas." : "Credenciais da SumUp salvas. O banco das vendas continua o Mercado Pago; troque acima se quiser.");
+      recarregar();
+    } catch (e) { avisar(e.message, "erro"); } finally { setSalvando(null); }
   };
   return (
     <div className="space-y-4">
