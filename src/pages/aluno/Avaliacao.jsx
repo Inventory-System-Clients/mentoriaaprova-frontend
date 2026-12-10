@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { reagirMascote } from "../../components/mascote/eventos";
 import { Link, useParams } from "react-router-dom";
 import { ArrowLeft, ArrowRight, Award, CheckCircle2, Clock, Flag, Sparkles, XCircle } from "lucide-react";
 import { useApi } from "../../hooks/useApi";
@@ -119,6 +120,8 @@ const Avaliacao = () => {
       const r = await api.post(`/aluno/avaliacoes/${id}/finalizar`);
       setResultado(r);
       setConfirmar(false);
+      reagirMascote(r.aprovado ? "aprovado" : "reprovado", { percentual: r.percentual });
+      r.conquistas?.forEach((c, i) => setTimeout(() => reagirMascote("conquista", { titulo: c.titulo }), 9000 * (i + 1)));
       await recarregar();
       window.scrollTo({ top: 0, behavior: "smooth" });
     } catch (e) {

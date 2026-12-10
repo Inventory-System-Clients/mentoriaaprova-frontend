@@ -3,6 +3,7 @@ import { ArrowRight, BookOpen, CheckCircle2, Circle, Flame, PlayCircle, RotateCc
 import { useApi } from "../../hooks/useApi";
 import { BarraProgresso, Botao, Cartao, CabecalhoCartao, ErroCarga, Esqueleto, Vazio, cx } from "../../components/ui";
 import { MapaCalor } from "../../components/ui/graficos";
+import MascoteCartao from "../../components/mascote/MascoteCartao";
 import { saudacao, primeiroNome, pct, relativo, TIPO_CICLO } from "../../utils/formato";
 
 // Monta o "Plano de hoje" a partir do estado real do aluno: no máximo quatro
@@ -61,6 +62,8 @@ const Inicio = () => {
           {d.mentorias.length ? <>{d.progressoGeral.aprovados} de {d.progressoGeral.total} etapas concluídas · aproveitamento de {pct(d.desempenho.aproveitamento)} nos últimos 30 dias</> : "Sua trilha aparece aqui quando a matrícula for liberada."}
         </p>
       </header>
+
+      <MascoteCartao />
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
         <Cartao className="lg:col-span-2">

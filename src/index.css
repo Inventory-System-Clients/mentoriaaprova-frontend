@@ -48,6 +48,44 @@
   100% { transform: scale(1); }
 }
 
+/* ---------------------------------------------------------------- mascote */
+@keyframes mascote-respirar { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(1.025, 0.975); } }
+@keyframes mascote-saltitar { 0%, 100% { transform: translateY(0); } 40% { transform: translateY(-6px) scale(1.02, 0.98); } 60% { transform: translateY(0) scale(1.04, 0.96); } }
+@keyframes mascote-pular { 0% { transform: translateY(0) scale(1); } 20% { transform: translateY(0) scale(1.1, 0.88); } 45% { transform: translateY(-22px) scale(0.95, 1.06) rotate(-6deg); } 70% { transform: translateY(0) scale(1.08, 0.92); } 85% { transform: translateY(-6px) rotate(4deg); } 100% { transform: translateY(0) scale(1); } }
+@keyframes mascote-assentir { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-5deg); } 75% { transform: rotate(5deg); } }
+@keyframes mascote-murchar { 0%, 100% { transform: rotate(-3deg) scale(0.97, 0.93); } 50% { transform: rotate(3deg) scale(0.97, 0.91); } }
+@keyframes mascote-piscar { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(0.1); } }
+@keyframes mascote-acenar { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(-22deg); } }
+@keyframes mascote-borla { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(6deg); } }
+@keyframes mascote-lagrima { 0% { transform: translateY(0); opacity: 0; } 20% { opacity: 1; } 100% { transform: translateY(22px); opacity: 0; } }
+@keyframes mascote-brilho { 0%, 100% { opacity: 0.3; transform: scale(0.8); } 50% { opacity: 1; transform: scale(1.1); } }
+@keyframes mascote-zz { 0% { opacity: 0; transform: translate(0, 4px); } 50% { opacity: 1; } 100% { opacity: 0; transform: translate(4px, -6px); } }
+@keyframes mascote-tremer { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(0.6px); } }
+@keyframes mascote-espiar { from { transform: translateX(var(--espiar-de, 120%)); } to { transform: translateX(0); } }
+@keyframes balao { from { opacity: 0; transform: translateY(6px) scale(0.96); } to { opacity: 1; transform: none; } }
+@keyframes confete { 0% { transform: translate(0, 0) rotate(0); opacity: 1; } 100% { transform: translate(var(--cx), var(--cy)) rotate(540deg); opacity: 0; } }
+
+.mascote-respirar { animation: mascote-respirar 3.2s ease-in-out infinite; }
+.mascote-saltitar { animation: mascote-saltitar 1.6s ease-in-out infinite; }
+.mascote-pular { animation: mascote-pular 0.9s ease-in-out 3; }
+.mascote-assentir { animation: mascote-assentir 1.2s ease-in-out 3; }
+.mascote-murchar { animation: mascote-murchar 4s ease-in-out infinite; }
+.mascote-piscar { animation: mascote-piscar 4.5s infinite; transform-origin: 60px 66px; transform-box: view-box; }
+.mascote-acenar { animation: mascote-acenar 0.8s ease-in-out infinite; }
+.mascote-borla { animation: mascote-borla 2.4s ease-in-out infinite; }
+.mascote-lagrima { animation: mascote-lagrima 2.6s ease-in infinite; }
+.mascote-brilho { animation: mascote-brilho 1.4s ease-in-out infinite; transform-origin: center; transform-box: fill-box; }
+.mascote-zz text { animation: mascote-zz 2.4s ease-in-out infinite; }
+.mascote-zz text + text { animation-delay: 0.8s; }
+.mascote-tremer { animation: mascote-tremer 0.25s linear infinite; }
+.mascote-espiar { animation: mascote-espiar 700ms cubic-bezier(0.2, 0.9, 0.3, 1.15) both; }
+.animate-balao { animation: balao 220ms ease-out both; }
+.confete { animation: confete 1.2s ease-out forwards; }
+
+@media (prefers-reduced-motion: reduce) {
+  [class*="mascote-"], .mascote-zz text, .confete, .animate-balao { animation: none !important; }
+}
+
 @layer base {
   /* Escala geral: tudo é em rem, então texto, espaços e ícones crescem juntos. */
   html { -webkit-text-size-adjust: 100%; font-size: 106.25%; }

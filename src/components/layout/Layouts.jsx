@@ -11,6 +11,7 @@ import { useApi, useCarregandoGlobal, prefetch } from "../../hooks/useApi";
 import { api } from "../../api/cliente";
 import { precarregarArea, precarregarTela, ROTA_TELA } from "../../rotas";
 import { PaletaComandos, useAtalhoPaleta } from "./PaletaComandos";
+import MascoteFlutuante from "../mascote/MascoteFlutuante";
 
 // `topo`: aparece direto no header em telas largas. Todo o resto fica no menu.
 const MENU_ALUNO = [
@@ -213,7 +214,7 @@ const PainelMenu = ({ aberto, fechar, menu, ancora, largura }) => {
   );
 };
 
-const Estrutura = ({ menu, itensPaleta, buscaAlunos, largura, sino }) => {
+const Estrutura = ({ menu, itensPaleta, buscaAlunos, largura, sino, extra }) => {
   const { ehEquipe } = useAuth();
   const local = useLocation();
   const [menuAberto, setMenuAberto] = useState(false);
@@ -273,6 +274,7 @@ const Estrutura = ({ menu, itensPaleta, buscaAlunos, largura, sino }) => {
       </main>
 
       <PaletaComandos aberta={paleta} aoFechar={() => setPaleta(false)} itens={itensPaleta} buscaAlunos={buscaAlunos} />
+      {extra}
     </div>
   );
 };
@@ -283,9 +285,9 @@ const ATALHO_EQUIPE = { secao: "Equipe", itens: [{ to: "/admin", icone: LayoutDa
 const ATALHO_ALUNO = { secao: "Aluno", itens: [{ to: "/aluno", icone: Eye, rotulo: "Ver como aluno", desc: "A plataforma pelo olhar do aluno" }] };
 
 export const LayoutAluno = () => {
-  const { ehEquipe } = useAuth();
+  const { ehEquipe, usuario } = useAuth();
   const menu = ehEquipe ? [...MENU_ALUNO, ATALHO_EQUIPE] : MENU_ALUNO;
-  return <Estrutura menu={menu} itensPaleta={paraPaleta(menu)} largura="max-w-7xl" sino />;
+  return <Estrutura menu={menu} itensPaleta={paraPaleta(menu)} largura="max-w-7xl" sino extra={<MascoteFlutuante nome={primeiroNome(usuario?.nome)} />} />;
 };
 
 export const LayoutAdmin = () => {

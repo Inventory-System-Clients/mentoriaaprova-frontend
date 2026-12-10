@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { reagirMascote } from "../../components/mascote/eventos";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { ArrowLeft, ArrowRight, CheckCircle2, FileText, StickyNote, Trash2 } from "lucide-react";
 import { useApi } from "../../hooks/useApi";
@@ -147,7 +148,10 @@ const Aula = () => {
     try {
       const r = await api.post(`/aluno/aulas/${id}/progresso`, dadosEnvio);
       setProgresso((p) => ({ ...p, percentual: r.percentual, concluida: r.concluida }));
-      if (r.concluiuAgora) avisar("Aula concluída! +XP");
+      if (r.concluiuAgora) {
+        avisar("Aula concluída! +XP");
+        reagirMascote("aula");
+      }
       r.conquistas?.forEach((c) => avisar(`Nova conquista: ${c.titulo}`));
     } catch {
       /* progresso é melhor-esforço; a próxima janela reenvia */
@@ -161,6 +165,7 @@ const Aula = () => {
       await api.post(`/aluno/aulas/${id}/concluir`);
       setProgresso((p) => ({ ...p, concluida: true }));
       avisar("Aula marcada como concluída.");
+      reagirMascote("aula");
     } catch (e) {
       avisar(e.message, "erro");
     } finally {

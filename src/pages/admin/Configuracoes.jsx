@@ -29,6 +29,8 @@ const GRUPOS = [
     ["metaDiariaQuestoes", "Meta diária (questões)", "n"],
     ["rankingAtivo", "Ranking entre alunos", "b"],
     ["rankingMostrarNomeCompleto", "Mostrar nome completo no ranking", "b", "Desligado: aparece “Maria S.” (privacidade)."],
+    ["mascoteAtivo", "Mascote Aprovinho", "b", "Acompanha o aluno pelo site e muda de humor conforme ele estuda."],
+    ["mascoteDiasSaudade", "Dias sem estudar até o mascote sentir saudade", "n"],
   ] },
   { grupo: "cobranca", titulo: "Cobrança", icone: CreditCard, campos: [
     ["diasAvisoVencimento", "Avisar vencimento com antecedência (dias)", "n"],
