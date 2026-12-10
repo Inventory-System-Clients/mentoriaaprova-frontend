@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
-import { ArrowLeft, Ban, CheckCircle2, KeyRound, Lock, MoreHorizontal, RotateCcw, Unlock, XCircle, Copy, MessageCircle, Mail, ChevronRight } from "lucide-react";
+import { ArrowLeft, Ban, CheckCircle2, CreditCard, KeyRound, Lock, MoreHorizontal, RotateCcw, Unlock, XCircle, Copy, MessageCircle, Mail, ChevronRight } from "lucide-react";
 import { useApi } from "../../hooks/useApi";
 import { api } from "../../api/cliente";
 import {
@@ -10,6 +10,7 @@ import {
 import { MapaCalor } from "../../components/ui/graficos";
 import { data, dataHora, dinheiro, pct, primeiroNome, relativo, telefone, TIPO_CICLO, PAPEL } from "../../utils/formato";
 import { useAuth } from "../../contexts/AuthContext";
+import { descreverOpcao } from "../../components/planos/Planos";
 
 const ACOES_CICLO = [
   { acao: "liberar", rotulo: "Liberar etapa", desc: "O aluno pode fazer a prova agora", icone: Unlock },
@@ -274,12 +275,57 @@ const Historico = ({ a }) => (
   </Cartao>
 );
 
+// Link de pagamento para a equipe mandar ao aluno (venda pelo WhatsApp).
+const ModalLinkPagamento = ({ aluno, aoFechar }) => {
+  const avisar = useAviso();
+  const { dados: planos } = useApi("/admin/planos");
+  const [escolha, setEscolha] = useState("");
+  const [cupom, setCupom] = useState("");
+  const [gerando, setGerando] = useState(false);
+  const [link, setLink] = useState(null);
+  const opcoes = (planos || []).filter((p) => p.ativo).flatMap((p) => p.opcoes.map((o) => ({ chave: `${p.id}:${o.forma}`, plano: p, opcao: o })));
+  const sel = opcoes.find((o) => o.chave === escolha);
+  const gerar = async () => {
+    setGerando(true);
+    try {
+      const r = await api.post(`/admin/alunos/${aluno.id}/link-pagamento`, { planoId: sel.plano.id, forma: sel.opcao.forma, cupom: cupom || undefined });
+      setLink(r.checkoutUrl);
+    } catch (e) { avisar(e.message, "erro"); } finally { setGerando(false); }
+  };
+  const zap = link && linkWhatsApp(aluno.telefone, `Olá, ${primeiroNome(aluno.nome)}! Segue o link para concluir sua matrícula na Mentoria Aprova (${sel?.plano.nome}): ${link}`);
+  return (
+    <Modal aberto aoFechar={aoFechar} titulo="Link de pagamento"
+      rodape={link ? <Botao variante="secundario" onClick={aoFechar}>Fechar</Botao> : <><Botao variante="secundario" onClick={aoFechar}>Cancelar</Botao><Botao onClick={gerar} carregando={gerando} disabled={!sel}>Gerar link</Botao></>}>
+      {!link ? (
+        <div className="space-y-4">
+          <Selecao rotulo="Plano e forma de pagamento" value={escolha} onChange={(e) => setEscolha(e.target.value)}>
+            <option value="">Escolha…</option>
+            {opcoes.map((o) => { const d = descreverOpcao(o.opcao, o.plano); return <option key={o.chave} value={o.chave}>{o.plano.nome} — {d.titulo}</option>; })}
+          </Selecao>
+          {sel && <p className="text-[0.75rem] text-slate-500">{descreverOpcao(sel.opcao, sel.plano).detalhe}</p>}
+          <Campo rotulo="Cupom (opcional)" value={cupom} onChange={(e) => setCupom(e.target.value.toUpperCase())} />
+          <p className="text-[0.75rem] text-slate-500">O acesso é liberado sozinho quando o Mercado Pago confirmar o pagamento.</p>
+        </div>
+      ) : (
+        <div className="space-y-3">
+          <p className="break-all rounded-md bg-slate-50 px-3 py-2 font-mono text-[0.75rem] text-marinho-800 ring-1 ring-slate-200">{link}</p>
+          <div className="flex flex-wrap gap-2">
+            <Botao tamanho="sm" variante="secundario" icone={Copy} onClick={() => navigator.clipboard.writeText(link).then(() => avisar("Link copiado."))}>Copiar</Botao>
+            {zap && <a href={zap} target="_blank" rel="noopener noreferrer" className="inline-flex h-7 items-center gap-1.5 rounded-md bg-emerald-600 px-2.5 text-[0.8125rem] font-medium text-white hover:bg-emerald-700"><MessageCircle className="size-3.5" aria-hidden /> Enviar no WhatsApp</a>}
+          </div>
+        </div>
+      )}
+    </Modal>
+  );
+};
+
 const AlunoDetalhe = () => {
   const { id } = useParams();
   const avisar = useAviso();
   const [params, setParams] = useSearchParams();
   const aba = params.get("aba") || "progresso";
   const [link, setLink] = useState(null);
+  const [cobrar, setCobrar] = useState(false);
   const { dados: a, erro, carregando, recarregar } = useApi(`/admin/alunos/${id}`);
 
   const resumo = useMemo(() => {
@@ -340,10 +386,12 @@ const AlunoDetalhe = () => {
         <div className="flex flex-wrap gap-1.5">
           {zap && <a href={zap} target="_blank" rel="noopener noreferrer" className="inline-flex h-7 items-center gap-1.5 rounded-md bg-emerald-600 px-2.5 text-[0.8125rem] font-medium text-white hover:bg-emerald-700"><MessageCircle className="size-3.5" aria-hidden /> WhatsApp</a>}
           <a href={`mailto:${u.email}`} className="inline-flex h-7 items-center gap-1.5 rounded-md bg-white px-2.5 text-[0.8125rem] font-medium text-marinho-900 ring-1 ring-inset ring-slate-200 hover:bg-slate-50"><Mail className="size-3.5" aria-hidden /> E-mail</a>
+          <Botao tamanho="sm" variante="secundario" icone={CreditCard} onClick={() => setCobrar(true)}>Link de pagamento</Botao>
           <Botao tamanho="sm" variante="secundario" icone={KeyRound} onClick={gerarLink}>Link de senha</Botao>
           <Botao tamanho="sm" variante={bloqueado ? "secundario" : "fantasma"} icone={bloqueado ? Unlock : Ban} onClick={alternarStatus} className={bloqueado ? "" : "text-red-600 hover:bg-red-50"}>{bloqueado ? "Desbloquear" : "Bloquear"}</Botao>
         </div>
       </header>
+      {cobrar && <ModalLinkPagamento aluno={u} aoFechar={() => setCobrar(false)} />}
 
       {link && (
         <div className="flex flex-wrap items-center gap-2 rounded-md bg-marinho-50 px-3 py-2 text-[0.7812rem] ring-1 ring-marinho-100">

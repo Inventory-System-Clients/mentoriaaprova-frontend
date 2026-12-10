@@ -34,9 +34,16 @@ export const AuthProvider = ({ children }) => {
     return u;
   }, []);
 
+  // Conta recém-criada na compra pelo site: já entra logado.
+  const entrarComToken = useCallback((token, u) => {
+    definirToken(token);
+    limparCache();
+    setUsuario(u);
+  }, []);
+
   const valor = useMemo(
-    () => ({ usuario, carregando, entrar, sair, avisoSessao, ehEquipe: Boolean(usuario && usuario.papel !== "ALUNO"), atualizar: setUsuario }),
-    [usuario, carregando, entrar, sair, avisoSessao],
+    () => ({ usuario, carregando, entrar, entrarComToken, sair, avisoSessao, ehEquipe: Boolean(usuario && usuario.papel !== "ALUNO"), atualizar: setUsuario }),
+    [usuario, carregando, entrar, entrarComToken, sair, avisoSessao],
   );
   return <AuthContext.Provider value={valor}>{children}</AuthContext.Provider>;
 };

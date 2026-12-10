@@ -4,6 +4,7 @@ import { useApi } from "../../hooks/useApi";
 import { api } from "../../api/cliente";
 import { Abas, AreaTexto, Alternador, Botao, Campo, Cartao, CabecalhoCartao, CabecalhoPagina, CarregandoPagina, ErroCarga, Iniciais, Modal, Selecao, Selo, Vazio, useAviso, cx } from "../../components/ui";
 import { data, dinheiro } from "../../utils/formato";
+import { descreverOpcao } from "../../components/planos/Planos";
 
 const Credenciais = () => {
   const avisar = useAviso();
@@ -16,7 +17,7 @@ const Credenciais = () => {
   };
   return (
     <Cartao>
-      <CabecalhoCartao titulo="Mercado Pago" icone={KeyRound} descricao="Assinaturas recorrentes com cartão. As chaves ficam cifradas no banco e nunca voltam para o navegador." acao={dados && <Selo tom={dados.configurado ? "sucesso" : "alerta"}>{dados.configurado ? `Conectado (${dados.ambiente})` : "Não configurado"}</Selo>} />
+      <CabecalhoCartao titulo="Mercado Pago" icone={KeyRound} descricao="Pix, boleto e cartão (à vista ou recorrente). As chaves ficam cifradas no banco e nunca voltam para o navegador." acao={dados && <Selo tom={dados.configurado ? "sucesso" : "alerta"}>{dados.configurado ? `Conectado (${dados.ambiente})` : "Não configurado"}</Selo>} />
       <div className="grid gap-4 p-4 sm:grid-cols-2">
         <Campo rotulo="Access Token" type="password" autoComplete="off" placeholder={dados?.accessToken || "APP_USR-..."} value={f.accessToken} onChange={(e) => setF({ ...f, accessToken: e.target.value })} ajuda="Mercado Pago › Suas integrações › Credenciais de produção." />
         <Campo rotulo="Assinatura secreta do webhook" type="password" autoComplete="off" placeholder={dados?.webhookSecretConfigurado ? "•••• configurada" : ""} value={f.webhookSecret} onChange={(e) => setF({ ...f, webhookSecret: e.target.value })} ajuda="Mercado Pago › Webhooks › Assinatura secreta." />
@@ -29,15 +30,28 @@ const Credenciais = () => {
   );
 };
 
-const PLANO_VAZIO = { nome: "", descricao: "", valor: "", frequenciaMeses: 1, mentoriaIds: [], beneficios: "", ativo: true };
+const PLANO_VAZIO = {
+  nome: "", descricao: "", valor: "", periodoMeses: 12, aceitaPix: true, aceitaBoleto: true, aceitaCartaoAvulso: true, parcelasMax: 1,
+  temRecorrente: true, valorRecorrente: "", recorrenteFrequenciaMeses: 1, renovacaoAutomatica: true, mentoriaIds: [], beneficios: "", ativo: true,
+};
+const paraReais = (c) => (c ? (c / 100).toFixed(2).replace(".", ",") : "");
+const paraCentavos = (v) => Math.round(Number(String(v).replace(/\./g, "").replace(",", ".")) * 100);
+const MESES = [1, 2, 3, 6, 12];
 
 const EditorPlano = ({ plano, aoFechar, aoSalvar }) => {
   const avisar = useAviso();
   const { dados: mentorias } = useApi("/admin/mentorias");
-  const [f, setF] = useState(() => (plano.id ? { ...plano, valor: (plano.valorCentavos / 100).toFixed(2).replace(".", ","), beneficios: plano.beneficios.join("\n") } : PLANO_VAZIO));
+  const [f, setF] = useState(() => (plano.id ? {
+    ...plano, valor: paraReais(plano.valorCentavos), temRecorrente: Boolean(plano.recorrenteValorCentavos), valorRecorrente: paraReais(plano.recorrenteValorCentavos), beneficios: plano.beneficios.join("\n"),
+  } : PLANO_VAZIO));
   const [salvando, setSalvando] = useState(false);
   const salvar = async () => {
-    const corpo = { ...f, valorCentavos: Math.round(Number(String(f.valor).replace(/\./g, "").replace(",", ".")) * 100), beneficios: String(f.beneficios).split("\n").map((b) => b.trim()).filter(Boolean) };
+    const corpo = {
+      ...f,
+      valorCentavos: paraCentavos(f.valor),
+      recorrenteValorCentavos: f.temRecorrente ? paraCentavos(f.valorRecorrente) : null,
+      beneficios: String(f.beneficios).split("\n").map((b) => b.trim()).filter(Boolean),
+    };
     setSalvando(true);
     try {
       if (plano.id) await api.put(`/admin/planos/${plano.id}`, corpo); else await api.post("/admin/planos", corpo);
@@ -45,14 +59,44 @@ const EditorPlano = ({ plano, aoFechar, aoSalvar }) => {
       aoSalvar();
     } catch (e) { avisar(e.message, "erro"); } finally { setSalvando(false); }
   };
+  const avulso = f.aceitaPix || f.aceitaBoleto || f.aceitaCartaoAvulso;
   return (
-    <Modal aberto aoFechar={aoFechar} titulo={plano.id ? "Editar plano" : "Novo plano"} largura="max-w-xl" rodape={<><Botao variante="secundario" onClick={aoFechar}>Cancelar</Botao><Botao onClick={salvar} carregando={salvando}>Salvar</Botao></>}>
+    <Modal aberto aoFechar={aoFechar} titulo={plano.id ? "Editar plano" : "Novo plano"} largura="max-w-2xl" rodape={<><Botao variante="secundario" onClick={aoFechar}>Cancelar</Botao><Botao onClick={salvar} carregando={salvando}>Salvar</Botao></>}>
       <div className="grid gap-4 sm:grid-cols-2">
-        <Campo className="sm:col-span-2" rotulo="Nome" value={f.nome} onChange={(e) => setF({ ...f, nome: e.target.value })} />
-        <Campo rotulo="Valor (R$)" inputMode="decimal" value={f.valor} onChange={(e) => setF({ ...f, valor: e.target.value })} ajuda="Preço de cada cobrança." />
-        <Selecao rotulo="Cobrança a cada" value={f.frequenciaMeses} onChange={(e) => setF({ ...f, frequenciaMeses: Number(e.target.value) })}>
-          {[1, 2, 3, 6, 12].map((m) => <option key={m} value={m}>{m === 1 ? "1 mês" : `${m} meses`}</option>)}
+        <Campo rotulo="Nome" value={f.nome} onChange={(e) => setF({ ...f, nome: e.target.value })} placeholder="Ex.: Mentoria Anual" />
+        <Selecao rotulo="Acesso liberado por pagamento" value={f.periodoMeses} onChange={(e) => setF({ ...f, periodoMeses: Number(e.target.value) })}>
+          {MESES.map((m) => <option key={m} value={m}>{m === 1 ? "1 mês" : m === 12 ? "1 ano" : `${m} meses`}</option>)}
         </Selecao>
+
+        <fieldset className="space-y-3 rounded-lg p-3 ring-1 ring-slate-200 sm:col-span-2">
+          <legend className="px-1 text-[0.8125rem] font-semibold text-marinho-900">Pagamento à vista (Pix, boleto ou cartão)</legend>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <Campo rotulo="Valor (R$)" inputMode="decimal" value={f.valor} onChange={(e) => setF({ ...f, valor: e.target.value })} placeholder="997,90" ajuda="Cobrado a cada período de acesso." />
+            <Selecao rotulo="Parcelas no cartão" value={f.parcelasMax} onChange={(e) => setF({ ...f, parcelasMax: Number(e.target.value) })} ajuda="Acima de 1x, o Mercado Pago soma os juros dele, salvo se a sua conta absorver.">
+              {[1, 2, 3, 4, 5, 6, 10, 12].map((n) => <option key={n} value={n}>{n === 1 ? "Só à vista" : `Até ${n}x`}</option>)}
+            </Selecao>
+          </div>
+          <div className="flex flex-wrap gap-x-5 gap-y-2 text-sm">
+            {[["aceitaPix", "Pix"], ["aceitaBoleto", "Boleto"], ["aceitaCartaoAvulso", "Cartão"]].map(([k, r]) => (
+              <label key={k} className="flex items-center gap-2"><input type="checkbox" checked={f[k]} onChange={(e) => setF({ ...f, [k]: e.target.checked })} /> {r}</label>
+            ))}
+          </div>
+          {avulso && <Alternador rotulo="Gerar a renovação automaticamente" descricao="Alguns dias antes de vencer, o sistema cria a cobrança e manda o link por WhatsApp." marcado={f.renovacaoAutomatica} onChange={(v) => setF({ ...f, renovacaoAutomatica: v })} />}
+        </fieldset>
+
+        <fieldset className="space-y-3 rounded-lg p-3 ring-1 ring-slate-200 sm:col-span-2">
+          <legend className="px-1 text-[0.8125rem] font-semibold text-marinho-900">Cobrança automática no cartão</legend>
+          <Alternador rotulo="Oferecer cobrança recorrente no cartão" descricao="O Mercado Pago cobra sozinho; não ocupa o limite do cartão. Ex.: 12x de R$ 97,90." marcado={f.temRecorrente} onChange={(v) => setF({ ...f, temRecorrente: v })} />
+          {f.temRecorrente && (
+            <div className="grid gap-3 sm:grid-cols-2">
+              <Campo rotulo="Valor de cada cobrança (R$)" inputMode="decimal" value={f.valorRecorrente} onChange={(e) => setF({ ...f, valorRecorrente: e.target.value })} placeholder="97,90" />
+              <Selecao rotulo="Cobrar a cada" value={f.recorrenteFrequenciaMeses} onChange={(e) => setF({ ...f, recorrenteFrequenciaMeses: Number(e.target.value) })}>
+                {MESES.map((m) => <option key={m} value={m}>{m === 1 ? "1 mês" : `${m} meses`}</option>)}
+              </Selecao>
+            </div>
+          )}
+        </fieldset>
+
         <AreaTexto className="sm:col-span-2" rotulo="Descrição" rows={2} value={f.descricao || ""} onChange={(e) => setF({ ...f, descricao: e.target.value })} />
         <AreaTexto className="sm:col-span-2" rotulo="Benefícios (um por linha)" rows={3} value={f.beneficios} onChange={(e) => setF({ ...f, beneficios: e.target.value })} />
         <fieldset className="sm:col-span-2">
@@ -65,7 +109,7 @@ const EditorPlano = ({ plano, aoFechar, aoSalvar }) => {
             ))}
           </div>
         </fieldset>
-        <div className="sm:col-span-2"><Alternador rotulo="Plano disponível para venda" marcado={f.ativo} onChange={(v) => setF({ ...f, ativo: v })} /></div>
+        <div className="sm:col-span-2"><Alternador rotulo="Plano disponível para venda" descricao="Aparece na página pública de planos e na tela Assinatura do aluno." marcado={f.ativo} onChange={(v) => setF({ ...f, ativo: v })} /></div>
       </div>
     </Modal>
   );
@@ -110,7 +154,8 @@ const Cupons = () => {
   );
 };
 
-const TOM = { aprovado: "sucesso", ativa: "sucesso", authorized: "sucesso", pendente: "alerta", pending: "alerta", pausada: "alerta", recusado: "perigo", cancelada: "perigo", cancelado: "perigo", estornado: "perigo" };
+const TOM = { approved: "sucesso", paga: "sucesso", ativa: "sucesso", pendente: "alerta", pending: "alerta", pausada: "alerta", atrasada: "alerta", inadimplente: "perigo", rejected: "perigo", refunded: "perigo", cancelada: "neutro", encerrada: "neutro", expirada: "neutro", estornada: "perigo" };
+const ROTULO = { approved: "Aprovado", paga: "Paga", ativa: "Ativa", pendente: "Pendente", pending: "Pendente", pausada: "Pausada", atrasada: "Em atraso", inadimplente: "Bloqueada", rejected: "Recusado", refunded: "Estornado", cancelada: "Cancelada", encerrada: "Encerrada", expirada: "Expirada", estornada: "Estornada", in_process: "Em análise" };
 
 const LinhaPessoa = ({ nome, titulo, detalhe, valor, status }) => (
   <li className="flex items-center gap-3 px-4 py-2">
@@ -120,7 +165,7 @@ const LinhaPessoa = ({ nome, titulo, detalhe, valor, status }) => (
       <p className="truncate text-[0.7188rem] text-slate-500">{detalhe}</p>
     </div>
     <span className="text-[0.8125rem] font-medium tabular-nums text-marinho-900">{valor}</span>
-    <Selo tom={TOM[status]} className="w-20 justify-center">{status}</Selo>
+    <Selo tom={TOM[status]} className="w-24 justify-center">{ROTULO[status] || status}</Selo>
   </li>
 );
 
@@ -130,14 +175,16 @@ const Financeiro = () => {
   const { dados: planos, erro, carregando, recarregar } = useApi("/admin/planos");
   const { dados: assinaturas } = useApi(aba === "assinaturas" ? "/admin/assinaturas?porPagina=50" : null);
   const { dados: pagamentos } = useApi(aba === "pagamentos" ? "/admin/pagamentos?porPagina=50" : null);
+  const { dados: cobrancas } = useApi(aba === "cobrancas" ? "/admin/cobrancas?porPagina=50" : null);
   if (carregando && !planos) return <CarregandoPagina />;
   if (erro) return <ErroCarga erro={erro} tentarDeNovo={recarregar} />;
   return (
     <div className="space-y-4">
-      <CabecalhoPagina titulo="Financeiro" descricao="O acesso só é liberado quando o Mercado Pago confirma o pagamento." acoes={aba === "planos" && <Botao icone={Plus} onClick={() => setEditando({})}>Novo plano</Botao>} />
+      <CabecalhoPagina titulo="Financeiro" descricao="O acesso só é liberado quando o Mercado Pago confirma o pagamento. Página pública de compra: /planos." acoes={aba === "planos" && <Botao icone={Plus} onClick={() => setEditando({})}>Novo plano</Botao>} />
       <Abas valor={aba} onChange={setAba} abas={[
         { valor: "planos", rotulo: "Planos e cupons", contagem: planos.length },
         { valor: "assinaturas", rotulo: "Assinaturas" },
+        { valor: "cobrancas", rotulo: "Cobranças (Pix/boleto)" },
         { valor: "pagamentos", rotulo: "Pagamentos" },
         { valor: "integracao", rotulo: "Integração" },
       ]} />
@@ -151,8 +198,12 @@ const Financeiro = () => {
                     <p className="min-w-0 truncate text-[0.8125rem] font-semibold text-marinho-900">{p.nome}</p>
                     <Selo tom={p.ativo ? "sucesso" : "neutro"}>{p.ativo ? "À venda" : "Inativo"}</Selo>
                   </div>
-                  <p className="mt-2 text-xl font-semibold tracking-tight text-marinho-900">{dinheiro(p.valorCentavos)}<span className="text-[0.75rem] font-normal text-slate-500"> /{p.frequenciaMeses === 1 ? "mês" : `${p.frequenciaMeses} meses`}</span></p>
-                  {p.frequenciaMeses > 1 && <p className="text-[0.7188rem] text-slate-500">equivale a {dinheiro(p.valorCentavos / p.frequenciaMeses)}/mês</p>}
+                  <ul className="mt-2 space-y-1">
+                    {p.opcoes.map((o) => {
+                      const d = descreverOpcao(o, p);
+                      return <li key={o.forma}><p className="text-[0.9375rem] font-semibold tracking-tight text-marinho-900">{d.titulo}</p><p className="text-[0.6875rem] text-slate-500">{d.detalhe}</p></li>;
+                    })}
+                  </ul>
                   <div className="mt-3 flex items-center justify-between text-[0.7188rem] text-slate-500">
                     <span>{p.mentoriaIds.length ? `${p.mentoriaIds.length} mentoria(s)` : "Todas as mentorias"} · {p.beneficios.length} benefício(s)</span>
                     <Pencil className="size-3.5 text-slate-300 group-hover:text-slate-600" aria-hidden />
@@ -167,7 +218,14 @@ const Financeiro = () => {
       {aba === "assinaturas" && (
         <Cartao>
           {!assinaturas ? <div className="h-40" /> : !assinaturas.itens.length ? <Vazio icone={Receipt} titulo="Nenhuma assinatura ainda" descricao="Assim que um aluno assinar pelo Mercado Pago, ela aparece aqui." /> : (
-            <ul className="divide-y divide-slate-100">{assinaturas.itens.map((s) => <LinhaPessoa key={s.id} nome={s.Usuario?.nome} titulo={s.Usuario?.nome} detalhe={`${s.Plano?.nome || "—"} · desde ${data(s.createdAt)}`} valor={dinheiro(s.valorCentavos)} status={s.status} />)}</ul>
+            <ul className="divide-y divide-slate-100">{assinaturas.itens.map((s) => <LinhaPessoa key={s.id} nome={s.Usuario?.nome} titulo={s.Usuario?.nome} detalhe={`${s.Plano?.nome || "—"} · ${s.forma === "avulso" ? "Pix/boleto/cartão" : "cartão recorrente"}${s.validoAte ? ` · acesso até ${data(s.validoAte)}` : ` · desde ${data(s.createdAt)}`}`} valor={dinheiro(s.valorCentavos)} status={s.status} />)}</ul>
+          )}
+        </Cartao>
+      )}
+      {aba === "cobrancas" && (
+        <Cartao>
+          {!cobrancas ? <div className="h-40" /> : !cobrancas.itens.length ? <Vazio icone={Receipt} titulo="Nenhuma cobrança ainda" descricao="Compras e renovações no Pix, boleto ou cartão à vista aparecem aqui." /> : (
+            <ul className="divide-y divide-slate-100">{cobrancas.itens.map((c) => <LinhaPessoa key={c.id} nome={c.Usuario?.nome} titulo={c.Usuario?.nome} detalhe={`${c.descricao || "—"}${c.venceEm ? ` · vence ${data(c.venceEm)}` : ""}${c.pagaEm ? ` · paga ${data(c.pagaEm)}` : ""}`} valor={dinheiro(c.valorCentavos)} status={c.status} />)}</ul>
           )}
         </Cartao>
       )}

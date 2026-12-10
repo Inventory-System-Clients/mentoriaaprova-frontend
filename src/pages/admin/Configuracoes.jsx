@@ -45,11 +45,9 @@ const GRUPOS = [
     ["limiteResumos", "Máximo de resumos que pontuam no período", "n"],
   ] },
   { grupo: "cobranca", titulo: "Cobrança", icone: CreditCard, campos: [
-    ["diasAvisoVencimento", "Avisar vencimento com antecedência (dias)", "n"],
-    ["diasToleranciaInadimplencia", "Tolerância antes de suspender (dias)", "n"],
-    ["tentativasRecobranca", "Tentativas de recobrança", "n"],
-    ["intervaloRecobrancaDias", "Intervalo entre recobranças (dias)", "n"],
-    ["bloquearAcessoInadimplente", "Suspender acesso de inadimplentes", "b"],
+    ["diasAvisoVencimento", "Gerar a renovação e avisar quantos dias antes de vencer", "n", "Pix e boleto: a cobrança e o link saem por WhatsApp nesse dia."],
+    ["diasToleranciaInadimplencia", "Dias de tolerância depois do vencimento", "n", "Passou disso sem pagar, o acesso é bloqueado. Pagou, volta sozinho."],
+    ["bloquearAcessoInadimplente", "Bloquear o acesso de quem não pagou", "b"],
   ] },
   { grupo: "plataforma", titulo: "Plataforma e suporte", icone: Building2, campos: [
     ["nome", "Nome da plataforma", "t"],

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Navigate, useLocation, useNavigate } from "react-router-dom";
+import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 import { Eye, EyeOff, ShieldCheck, Target, TrendingUp } from "lucide-react";
 import { useAuth } from "../../contexts/AuthContext";
 import { Botao, Campo, Modal } from "../../components/ui";
@@ -87,6 +87,7 @@ const Login = () => {
             <Botao type="submit" tamanho="lg" className="w-full" carregando={enviando} disabled={!email || !senha}>Entrar</Botao>
           </form>
           <button type="button" onClick={() => setAjuda(true)} className="mt-4 w-full text-center text-sm font-medium text-marinho-700 hover:underline">Esqueci minha senha</button>
+          <p className="mt-6 border-t border-slate-100 pt-5 text-center text-sm text-slate-500">Ainda não é aluno? <Link to="/planos" className="font-semibold text-marinho-800 hover:underline">Conheça os planos</Link></p>
         </div>
       </section>
 

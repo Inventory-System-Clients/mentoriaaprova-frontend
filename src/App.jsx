@@ -34,6 +34,7 @@ const App = () => (
             <Route path="/" element={<Raiz />} />
             <Route path="/login" element={<T.login />} />
             <Route path="/redefinir-senha" element={<T.redefinir />} />
+            <Route path="/planos" element={<T.planosPublico />} />
 
             {/* Os layouts têm o próprio Suspense: menu e topo ficam na tela enquanto a aba carrega. */}
             <Route path="/aluno" element={<Protegida><LayoutAluno /></Protegida>}>

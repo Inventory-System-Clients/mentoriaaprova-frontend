@@ -6,6 +6,7 @@ import { lazy } from "react";
 const telas = {
   login: () => import("./pages/publico/Login"),
   redefinir: () => import("./pages/publico/RedefinirSenha"),
+  planosPublico: () => import("./pages/publico/Planos"),
   inicio: () => import("./pages/aluno/Inicio"),
   mentorias: () => import("./pages/aluno/Mentorias"),
   trilha: () => import("./pages/aluno/Trilha"),

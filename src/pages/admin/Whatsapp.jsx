@@ -10,8 +10,15 @@ import {
 import { Aprovinho } from "../../components/mascote/Aprovinho";
 import { dataHora, numero, relativo } from "../../utils/formato";
 
-const TIPOS = { saudade: "Saudade", boas_vindas: "Boas-vindas", notas_baixas: "Notas baixas", parabens: "Parabéns", duvida: "Dúvida respondida", teste: "Teste" };
-const HUMOR_DO_TIPO = { saudade: "saudade", boas_vindas: "tranquilo", notas_baixas: "preocupado", parabens: "radiante", duvida: "feliz", teste: "feliz" };
+const TIPOS = {
+  saudade: "Saudade", boas_vindas: "Boas-vindas", notas_baixas: "Notas baixas", parabens: "Parabéns", duvida: "Dúvida respondida", teste: "Teste",
+  cobranca_renovacao: "Renovação", cobranca_atraso: "Pagamento em atraso", cobranca_atraso_cartao: "Cartão em atraso", cobranca_recusada: "Cartão recusado",
+  cobranca_bloqueio: "Acesso bloqueado", cobranca_confirmada: "Pagamento confirmado",
+};
+const HUMOR_DO_TIPO = {
+  saudade: "saudade", boas_vindas: "tranquilo", notas_baixas: "preocupado", parabens: "radiante", duvida: "feliz", teste: "feliz",
+  cobranca_renovacao: "tranquilo", cobranca_atraso: "preocupado", cobranca_atraso_cartao: "preocupado", cobranca_recusada: "preocupado", cobranca_bloqueio: "triste", cobranca_confirmada: "radiante",
+};
 const STATUS = {
   pendente: ["Na fila", "info"], enviada: ["Enviada", "sucesso"], simulada: ["Simulada", "neutro"], erro: ["Erro", "perigo"], cancelada: ["Cancelada", "alerta"],
 };
@@ -124,6 +131,7 @@ const CAMPOS = [
   ["enviarNotasBaixas", "Notas baixas na semana", "b", "Média abaixo de 60% em duas ou mais provas, no máximo uma vez por semana."],
   ["enviarParabens", "Parabéns por sequência de estudo", "b", "Aos 7, 15, 30, 60 e 100 dias seguidos."],
   ["avisarDuvidaRespondida", "Avisar quando a dúvida for respondida", "b"],
+  ["avisosCobranca", "Avisos de cobrança", "b", "Renovação com link, atraso, bloqueio e pagamento confirmado. Saem mesmo com o mascote desligado e não contam no limite semanal."],
   ["horaInicio", "Enviar a partir das (hora)", "n"],
   ["horaFim", "Parar de enviar às (hora)", "n"],
   ["maxPorAlunoSemana", "Máximo por aluno por semana", "n", "Não conta avisos de dúvida respondida."],
