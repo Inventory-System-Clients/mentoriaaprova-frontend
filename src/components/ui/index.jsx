@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useId, useRef, useState } from "react";
+import { Link } from "react-router-dom";
 import { AlertCircle, CheckCircle2, Info, Loader2, X } from "lucide-react";
 
 const cx = (...c) => c.filter(Boolean).join(" ");
@@ -28,6 +29,14 @@ export const Botao = ({ variante = "primario", tamanho = "md", carregando, icone
     {carregando ? <Loader2 className="size-4 animate-spin" aria-hidden /> : Icone ? <Icone className="size-4" aria-hidden /> : null}
     {children}
   </button>
+);
+
+// Link com a mesma aparência do Botao (evita <a><button> aninhados).
+export const BotaoLink = ({ to, variante = "primario", tamanho = "md", icone: Icone, className, children, ...props }) => (
+  <Link to={to} {...props} className={cx("inline-flex items-center justify-center rounded-md font-medium transition-[background-color,transform] active:scale-[0.98]", VARIANTES[variante], TAMANHOS[tamanho], className)}>
+    {Icone ? <Icone className="size-4" aria-hidden /> : null}
+    {children}
+  </Link>
 );
 
 // ------------------------------------------------------------------ superfícies
@@ -166,11 +175,16 @@ export const Alternador = ({ rotulo, descricao, marcado, onChange, disabled }) =
 // ------------------------------------------------------------------ modal
 export const Modal = ({ aberto, aoFechar, titulo, children, rodape, largura = "max-w-lg" }) => {
   const ref = useRef(null);
+  // aoFechar costuma vir como função nova a cada render: guardada em ref para o
+  // efeito rodar só ao abrir/fechar (senão o foco pulava a cada tecla digitada).
+  const fechar = useRef(aoFechar);
+  fechar.current = aoFechar;
   useEffect(() => {
     if (!aberto) return undefined;
     const anterior = document.activeElement;
-    ref.current?.querySelector("input, select, textarea, button")?.focus();
-    const tecla = (e) => e.key === "Escape" && aoFechar();
+    const primeiro = ref.current?.querySelector("input:not([type=hidden]), select, textarea") || ref.current?.querySelector("button");
+    primeiro?.focus();
+    const tecla = (e) => e.key === "Escape" && fechar.current?.();
     document.addEventListener("keydown", tecla);
     document.body.style.overflow = "hidden";
     return () => {
@@ -178,7 +192,7 @@ export const Modal = ({ aberto, aoFechar, titulo, children, rodape, largura = "m
       document.body.style.overflow = "";
       anterior?.focus?.();
     };
-  }, [aberto, aoFechar]);
+  }, [aberto]);
   if (!aberto) return null;
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-marinho-950/50 p-0 sm:items-center sm:p-4" onMouseDown={(e) => e.target === e.currentTarget && aoFechar()}>

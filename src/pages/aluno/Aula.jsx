@@ -4,7 +4,7 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import { ArrowLeft, ArrowRight, CheckCircle2, Clock, FileText, MessageCircleQuestion, StickyNote, Trash2 } from "lucide-react";
 import { useApi } from "../../hooks/useApi";
 import { api } from "../../api/cliente";
-import { AreaTexto, BarraProgresso, Botao, Cartao, CabecalhoCartao, CarregandoPagina, ErroCarga, useAviso, cx } from "../../components/ui";
+import { AreaTexto, BarraProgresso, Botao, Cartao, CabecalhoCartao, CarregandoPagina, ErroCarga, useAviso, cx, BotaoLink } from "../../components/ui";
 
 // Player do YouTube (IFrame API). Importante: YouTube não é DRM. A marca
 // d'água identifica o aluno em gravações de tela; a proteção real (Widevine/
@@ -225,7 +225,7 @@ const Aula = () => {
 
   return (
     <div className="space-y-5">
-      <button type="button" onClick={() => navegar(-1)} className="inline-flex items-center gap-1 text-sm font-medium text-slate-500 hover:text-marinho-800"><ArrowLeft className="size-4" aria-hidden /> Voltar</button>
+      <button type="button" onClick={() => (window.history.state?.idx > 0 ? navegar(-1) : navegar("/aluno/aulas-gravadas"))} className="inline-flex items-center gap-1 text-sm font-medium text-slate-500 hover:text-marinho-800"><ArrowLeft className="size-4" aria-hidden /> Voltar</button>
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
         <div className="space-y-4 lg:col-span-2">
           {aula.videoId ? <PlayerYoutube key={aula.id} aula={aula} aoProgresso={callbackEstavel} /> : <Cartao className="p-8 text-center text-sm text-slate-500">Vídeo indisponível no momento.</Cartao>}
@@ -243,8 +243,8 @@ const Aula = () => {
           <BarraProgresso valor={progresso?.percentual || 0} tom={progresso?.concluida ? "sucesso" : "ouro"} fina rotulo="Quanto da aula você assistiu" />
           {aula.descricao && <p className="text-sm text-slate-600">{aula.descricao}</p>}
           <div className="flex justify-between gap-2">
-            {aula.anterior ? <Link to={`/aluno/aulas/${aula.anterior.id}`}><Botao variante="secundario" icone={ArrowLeft}>Anterior</Botao></Link> : <span />}
-            {aula.proxima && <Link to={`/aluno/aulas/${aula.proxima.id}`}><Botao>Próxima aula <ArrowRight className="size-4" aria-hidden /></Botao></Link>}
+            {aula.anterior ? <BotaoLink to={`/aluno/aulas/${aula.anterior.id}`} variante="secundario" icone={ArrowLeft}>Anterior</BotaoLink> : <span />}
+            {aula.proxima && <BotaoLink to={`/aluno/aulas/${aula.proxima.id}`} className="gap-2">Próxima aula <ArrowRight className="size-4" aria-hidden /></BotaoLink>}
           </div>
         </div>
 

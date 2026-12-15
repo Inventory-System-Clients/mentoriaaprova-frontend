@@ -95,7 +95,15 @@ const PLANO_VAZIO = {
   temRecorrente: true, valorRecorrente: "", recorrenteFrequenciaMeses: 1, renovacaoAutomatica: true, mentoriaIds: [], beneficios: "", ativo: true,
 };
 const paraReais = (c) => (c ? (c / 100).toFixed(2).replace(".", ",") : "");
-const paraCentavos = (v) => Math.round(Number(String(v).replace(/\./g, "").replace(",", ".")) * 100);
+// Aceita "997,90", "1.174,80", "997.90" (teclado com ponto) e "1.174".
+const paraCentavos = (v) => {
+  let t = String(v || "").trim().replace(/[R$\s]/g, "");
+  if (t.includes(",")) t = t.replace(/\./g, "").replace(",", ".");
+  else if (/^\d{1,3}(\.\d{3})+$/.test(t)) t = t.replace(/\./g, "");
+  const n = Number(t);
+  return Number.isFinite(n) ? Math.round(n * 100) : NaN;
+};
+const previa = (v) => { const c = paraCentavos(v); return v && Number.isFinite(c) ? `= ${dinheiro(c)}` : v ? "Valor inválido" : undefined; };
 const MESES = [1, 2, 3, 6, 12];
 
 const EditorPlano = ({ plano, aoFechar, aoSalvar }) => {
@@ -106,6 +114,7 @@ const EditorPlano = ({ plano, aoFechar, aoSalvar }) => {
   } : PLANO_VAZIO));
   const [salvando, setSalvando] = useState(false);
   const salvar = async () => {
+    if (!Number.isFinite(paraCentavos(f.valor)) || (f.temRecorrente && !Number.isFinite(paraCentavos(f.valorRecorrente)))) return avisar("Confira os valores: use, por exemplo, 997,90.", "erro");
     const corpo = {
       ...f,
       valorCentavos: paraCentavos(f.valor),
@@ -131,8 +140,8 @@ const EditorPlano = ({ plano, aoFechar, aoSalvar }) => {
         <fieldset className="space-y-3 rounded-lg p-3 ring-1 ring-slate-200 sm:col-span-2">
           <legend className="px-1 text-[0.8125rem] font-semibold text-marinho-900">Pagamento à vista (Pix, boleto ou cartão)</legend>
           <div className="grid gap-3 sm:grid-cols-2">
-            <Campo rotulo="Valor (R$)" inputMode="decimal" value={f.valor} onChange={(e) => setF({ ...f, valor: e.target.value })} placeholder="997,90" ajuda="Cobrado a cada período de acesso." />
-            <Selecao rotulo="Parcelas no cartão" value={f.parcelasMax} onChange={(e) => setF({ ...f, parcelasMax: Number(e.target.value) })} ajuda="Acima de 1x, o Mercado Pago soma os juros dele, salvo se a sua conta absorver.">
+            <Campo rotulo="Valor (R$)" inputMode="decimal" value={f.valor} onChange={(e) => setF({ ...f, valor: e.target.value })} placeholder="997,90" ajuda={previa(f.valor) || "Cobrado a cada período de acesso."} />
+            <Selecao rotulo="Parcelas no cartão" value={f.parcelasMax} onChange={(e) => setF({ ...f, parcelasMax: Number(e.target.value) })} ajuda="Acima de 1x, o banco pode somar juros ao aluno, conforme a configuração da sua conta.">
               {[1, 2, 3, 4, 5, 6, 10, 12].map((n) => <option key={n} value={n}>{n === 1 ? "Só à vista" : `Até ${n}x`}</option>)}
             </Selecao>
           </div>
@@ -146,10 +155,10 @@ const EditorPlano = ({ plano, aoFechar, aoSalvar }) => {
 
         <fieldset className="space-y-3 rounded-lg p-3 ring-1 ring-slate-200 sm:col-span-2">
           <legend className="px-1 text-[0.8125rem] font-semibold text-marinho-900">Cobrança automática no cartão</legend>
-          <Alternador rotulo="Oferecer cobrança recorrente no cartão" descricao="O Mercado Pago cobra sozinho; não ocupa o limite do cartão. Ex.: 12x de R$ 97,90." marcado={f.temRecorrente} onChange={(v) => setF({ ...f, temRecorrente: v })} />
+          <Alternador rotulo="Oferecer cobrança recorrente no cartão" descricao="O cartão é cobrado sozinho todo período; não ocupa o limite do cartão. Ex.: 12x de R$ 97,90." marcado={f.temRecorrente} onChange={(v) => setF({ ...f, temRecorrente: v })} />
           {f.temRecorrente && (
             <div className="grid gap-3 sm:grid-cols-2">
-              <Campo rotulo="Valor de cada cobrança (R$)" inputMode="decimal" value={f.valorRecorrente} onChange={(e) => setF({ ...f, valorRecorrente: e.target.value })} placeholder="97,90" />
+              <Campo rotulo="Valor de cada cobrança (R$)" inputMode="decimal" value={f.valorRecorrente} onChange={(e) => setF({ ...f, valorRecorrente: e.target.value })} placeholder="97,90" ajuda={previa(f.valorRecorrente)} />
               <Selecao rotulo="Cobrar a cada" value={f.recorrenteFrequenciaMeses} onChange={(e) => setF({ ...f, recorrenteFrequenciaMeses: Number(e.target.value) })}>
                 {MESES.map((m) => <option key={m} value={m}>{m === 1 ? "1 mês" : `${m} meses`}</option>)}
               </Selecao>
@@ -190,11 +199,12 @@ const Cupons = () => {
   return (
     <Cartao>
       <CabecalhoCartao titulo="Cupons" icone={Tag} />
-      <div className="grid grid-cols-2 gap-3 border-b border-slate-100 p-4 sm:grid-cols-6">
+      <div className="grid grid-cols-2 gap-3 border-b border-slate-100 p-4 sm:grid-cols-7">
         <Campo className="col-span-2" rotulo="Código" value={f.codigo} onChange={(e) => setF({ ...f, codigo: e.target.value.toUpperCase() })} />
         <Selecao rotulo="Tipo" value={f.tipo} onChange={(e) => setF({ ...f, tipo: e.target.value })}><option value="percentual">%</option><option value="fixo">R$</option></Selecao>
         <Campo rotulo={f.tipo === "fixo" ? "Desconto (R$)" : "Desconto (%)"} inputMode="decimal" value={f.valor} onChange={(e) => setF({ ...f, valor: e.target.value })} />
         <Campo rotulo="Válido até" type="date" value={f.validoAte} onChange={(e) => setF({ ...f, validoAte: e.target.value })} />
+        <Campo rotulo="Limite de usos" type="number" min="1" value={f.usosMaximos} onChange={(e) => setF({ ...f, usosMaximos: e.target.value })} placeholder="Sem limite" />
         <div className="flex items-end"><Botao onClick={criar} disabled={!f.codigo || !f.valor} className="w-full">Criar</Botao></div>
       </div>
       {!dados?.length ? <p className="px-4 py-3 text-sm text-slate-500">Nenhum cupom.</p> : (
@@ -233,14 +243,14 @@ const Financeiro = () => {
   const [aba, setAba] = useState("planos");
   const [editando, setEditando] = useState(null);
   const { dados: planos, erro, carregando, recarregar } = useApi("/admin/planos");
-  const { dados: assinaturas } = useApi(aba === "assinaturas" ? "/admin/assinaturas?porPagina=50" : null);
-  const { dados: pagamentos } = useApi(aba === "pagamentos" ? "/admin/pagamentos?porPagina=50" : null);
-  const { dados: cobrancas } = useApi(aba === "cobrancas" ? "/admin/cobrancas?porPagina=50" : null);
+  const { dados: assinaturas, erro: erroAss, recarregar: recAss } = useApi(aba === "assinaturas" ? "/admin/assinaturas?porPagina=50" : null);
+  const { dados: pagamentos, erro: erroPag, recarregar: recPag } = useApi(aba === "pagamentos" ? "/admin/pagamentos?porPagina=50" : null);
+  const { dados: cobrancas, erro: erroCob, recarregar: recCob } = useApi(aba === "cobrancas" ? "/admin/cobrancas?porPagina=50" : null);
   if (carregando && !planos) return <CarregandoPagina />;
   if (erro) return <ErroCarga erro={erro} tentarDeNovo={recarregar} />;
   return (
     <div className="space-y-4">
-      <CabecalhoPagina titulo="Financeiro" descricao="O acesso só é liberado quando o Mercado Pago confirma o pagamento. Página pública de compra: /planos." acoes={aba === "planos" && <Botao icone={Plus} onClick={() => setEditando({})}>Novo plano</Botao>} />
+      <CabecalhoPagina titulo="Financeiro" descricao="O acesso só é liberado quando o banco (SumUp ou Mercado Pago) confirma o pagamento. Página pública de compra: /planos." acoes={aba === "planos" && <Botao icone={Plus} onClick={() => setEditando({})}>Novo plano</Botao>} />
       <Abas valor={aba} onChange={setAba} abas={[
         { valor: "planos", rotulo: "Planos e cupons", contagem: planos.length },
         { valor: "assinaturas", rotulo: "Assinaturas" },
@@ -277,21 +287,21 @@ const Financeiro = () => {
       )}
       {aba === "assinaturas" && (
         <Cartao>
-          {!assinaturas ? <div className="h-40" /> : !assinaturas.itens.length ? <Vazio icone={Receipt} titulo="Nenhuma assinatura ainda" descricao="Assim que um aluno assinar pelo Mercado Pago, ela aparece aqui." /> : (
+          {erroAss ? <ErroCarga erro={erroAss} tentarDeNovo={recAss} /> : !assinaturas ? <div className="h-40" /> : !assinaturas.itens.length ? <Vazio icone={Receipt} titulo="Nenhuma assinatura ainda" descricao="Assim que um aluno assinar, ela aparece aqui." /> : (
             <ul className="divide-y divide-slate-100">{assinaturas.itens.map((s) => <LinhaPessoa key={s.id} nome={s.Usuario?.nome} titulo={s.Usuario?.nome} detalhe={`${s.Plano?.nome || "—"} · ${s.forma === "avulso" ? "Pix/boleto/cartão" : "cartão recorrente"}${s.validoAte ? ` · acesso até ${data(s.validoAte)}` : ` · desde ${data(s.createdAt)}`}`} valor={dinheiro(s.valorCentavos)} status={s.status} />)}</ul>
           )}
         </Cartao>
       )}
       {aba === "cobrancas" && (
         <Cartao>
-          {!cobrancas ? <div className="h-40" /> : !cobrancas.itens.length ? <Vazio icone={Receipt} titulo="Nenhuma cobrança ainda" descricao="Compras e renovações no Pix, boleto ou cartão à vista aparecem aqui." /> : (
+          {erroCob ? <ErroCarga erro={erroCob} tentarDeNovo={recCob} /> : !cobrancas ? <div className="h-40" /> : !cobrancas.itens.length ? <Vazio icone={Receipt} titulo="Nenhuma cobrança ainda" descricao="Compras e renovações no Pix, boleto ou cartão à vista aparecem aqui." /> : (
             <ul className="divide-y divide-slate-100">{cobrancas.itens.map((c) => <LinhaPessoa key={c.id} nome={c.Usuario?.nome} titulo={c.Usuario?.nome} detalhe={`${c.descricao || "—"}${c.venceEm ? ` · vence ${data(c.venceEm)}` : ""}${c.pagaEm ? ` · paga ${data(c.pagaEm)}` : ""}`} valor={dinheiro(c.valorCentavos)} status={c.status} />)}</ul>
           )}
         </Cartao>
       )}
       {aba === "pagamentos" && (
         <Cartao>
-          {!pagamentos ? <div className="h-40" /> : !pagamentos.itens.length ? <Vazio icone={Receipt} titulo="Nenhum pagamento ainda" /> : (
+          {erroPag ? <ErroCarga erro={erroPag} tentarDeNovo={recPag} /> : !pagamentos ? <div className="h-40" /> : !pagamentos.itens.length ? <Vazio icone={Receipt} titulo="Nenhum pagamento ainda" /> : (
             <ul className="divide-y divide-slate-100">{pagamentos.itens.map((p) => <LinhaPessoa key={p.id} nome={p.Usuario?.nome} titulo={p.Usuario?.nome} detalhe={`${p.metodo || "—"} · ${data(p.pagoEm || p.createdAt)}`} valor={dinheiro(p.valorCentavos)} status={p.status} />)}</ul>
           )}
         </Cartao>

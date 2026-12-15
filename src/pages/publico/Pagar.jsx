@@ -27,7 +27,7 @@ const Copiar = ({ texto, rotulo }) => {
   return (
     <div className="flex items-stretch gap-2">
       <code className="min-w-0 flex-1 truncate rounded-md bg-slate-50 px-3 py-2 font-mono text-[0.75rem] text-slate-700 ring-1 ring-slate-200" title={texto}>{texto}</code>
-      <Botao variante="secundario" icone={Copy} onClick={() => navigator.clipboard.writeText(texto).then(() => avisar(`${rotulo} copiado.`))}>Copiar</Botao>
+      <Botao variante="secundario" icone={Copy} onClick={() => navigator.clipboard.writeText(texto).then(() => avisar(`${rotulo} copiado.`), () => avisar("Não foi possível copiar. Selecione o código e copie manualmente.", "erro"))}>Copiar</Botao>
     </div>
   );
 };
@@ -181,8 +181,14 @@ const Pagar = () => {
   const [erro, setErro] = useState("");
   const [metodo, setMetodo] = useState(null);
 
-  const carregar = useCallback(() => api.get(`/publico/cobrancas/${codigo}`).then(setC).catch((e) => setErro(e.message)), [codigo]);
+  // Só a primeira carga mostra erro; nas conferências seguintes, uma falha de
+  // rede passageira é ignorada (o Pix continua na tela).
+  const carregou = useRef(false);
+  const carregar = useCallback(() => api.get(`/publico/cobrancas/${codigo}`)
+    .then((d) => { carregou.current = true; setErro(""); setC(d); })
+    .catch((e) => { if (!carregou.current) setErro(e.message); }), [codigo]);
   useEffect(() => { carregar(); }, [carregar]);
+  useEffect(() => { const antes = document.title; document.title = "Pagamento · Mentoria Aprova"; return () => { document.title = antes; }; }, []);
   useEffect(() => {
     if (c && !metodo) setMetodo(c.salvarCartao ? "recorrente" : c.pix ? "pix" : c.boleto ? "boleto" : c.metodos.pix ? "pix" : c.metodos.boleto ? "boleto" : "cartao");
   }, [c, metodo]);

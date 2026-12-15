@@ -69,6 +69,7 @@ const Matriculas = ({ a, recarregar }) => {
   const { dados: mentorias } = useApi("/admin/mentorias");
   const [nova, setNova] = useState("");
   const salvar = async (mentoriaId, status) => {
+    if (["cancelada", "concluida"].includes(status) && !window.confirm(`Mudar a matrícula para "${status}"? O aluno perde o acesso a esta mentoria.`)) return;
     try { await api.post(`/admin/alunos/${a.usuario.id}/matriculas`, { mentoriaId, status }); avisar("Matrícula atualizada."); recarregar(); } catch (e) { avisar(e.message, "erro"); }
   };
   const jaTem = new Set(a.usuario.Matriculas.map((m) => m.mentoriaId));
@@ -238,7 +239,7 @@ const Observacoes = ({ a, recarregar }) => {
     <Cartao>
       <div className="p-3">
         <textarea value={texto} onChange={(e) => setTexto(e.target.value)} rows={2} placeholder="Anotação interna (só a equipe vê). Ctrl+Enter salva."
-          onKeyDown={(e) => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey) && texto.trim()) salvar(); }}
+          onKeyDown={(e) => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey) && texto.trim() && !salvando) salvar(); }}
           className="block w-full resize-y rounded-md border-0 px-2.5 py-1.5 text-[0.8125rem] ring-1 ring-inset ring-slate-300 placeholder:text-slate-400 focus:ring-2 focus:ring-marinho-600" aria-label="Nova observação" />
         <div className="mt-2 flex justify-end"><Botao tamanho="sm" onClick={salvar} carregando={salvando} disabled={!texto.trim()}>Adicionar</Botao></div>
       </div>
@@ -304,13 +305,13 @@ const ModalLinkPagamento = ({ aluno, aoFechar }) => {
           </Selecao>
           {sel && <p className="text-[0.75rem] text-slate-500">{descreverOpcao(sel.opcao, sel.plano).detalhe}</p>}
           <Campo rotulo="Cupom (opcional)" value={cupom} onChange={(e) => setCupom(e.target.value.toUpperCase())} />
-          <p className="text-[0.75rem] text-slate-500">O acesso é liberado sozinho quando o Mercado Pago confirmar o pagamento.</p>
+          <p className="text-[0.75rem] text-slate-500">O acesso é liberado sozinho quando o banco confirmar o pagamento.</p>
         </div>
       ) : (
         <div className="space-y-3">
           <p className="break-all rounded-md bg-slate-50 px-3 py-2 font-mono text-[0.75rem] text-marinho-800 ring-1 ring-slate-200">{link}</p>
           <div className="flex flex-wrap gap-2">
-            <Botao tamanho="sm" variante="secundario" icone={Copy} onClick={() => navigator.clipboard.writeText(link).then(() => avisar("Link copiado."))}>Copiar</Botao>
+            <Botao tamanho="sm" variante="secundario" icone={Copy} onClick={() => navigator.clipboard.writeText(link).then(() => avisar("Link copiado."), () => avisar("Não foi possível copiar. Selecione o link e copie manualmente.", "erro"))}>Copiar</Botao>
             {zap && <a href={zap} target="_blank" rel="noopener noreferrer" className="inline-flex h-7 items-center gap-1.5 rounded-md bg-emerald-600 px-2.5 text-[0.8125rem] font-medium text-white hover:bg-emerald-700"><MessageCircle className="size-3.5" aria-hidden /> Enviar no WhatsApp</a>}
           </div>
         </div>
@@ -397,7 +398,7 @@ const AlunoDetalhe = () => {
         <div className="flex flex-wrap items-center gap-2 rounded-md bg-marinho-50 px-3 py-2 text-[0.7812rem] ring-1 ring-marinho-100">
           <span className="text-marinho-800">Link único, válido por {link.validoPorHoras} h:</span>
           <input readOnly value={link.link} onFocus={(e) => e.target.select()} className="min-w-0 flex-1 rounded bg-white px-2 py-1 font-mono text-[0.7188rem] ring-1 ring-slate-200" aria-label="Link de redefinição" />
-          <Botao tamanho="sm" variante="secundario" icone={Copy} onClick={() => { navigator.clipboard.writeText(link.link); avisar("Link copiado."); }}>Copiar</Botao>
+          <Botao tamanho="sm" variante="secundario" icone={Copy} onClick={() => navigator.clipboard.writeText(link.link).then(() => avisar("Link copiado."), () => avisar("Não foi possível copiar. Selecione o link e copie manualmente.", "erro"))}>Copiar</Botao>
         </div>
       )}
 

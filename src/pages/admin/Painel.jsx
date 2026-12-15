@@ -150,7 +150,7 @@ const Painel = () => {
           <Kpi rotulo="Cancelamentos" valor={numero(d.financeiro.canceladas_30d)} detalhe="nos últimos 30 dias" />
         </Cartao>
       ) : (
-        <p className="text-[0.75rem] text-slate-500">Financeiro desativado — <Link to="/admin/financeiro" className="font-medium text-marinho-700 hover:underline">cadastre planos e o Mercado Pago</Link> para ver MRR, receita e inadimplência aqui.</p>
+        <p className="text-[0.75rem] text-slate-500">Financeiro desativado — <Link to="/admin/financeiro" className="font-medium text-marinho-700 hover:underline">cadastre os planos e o banco</Link> para ver MRR, receita e inadimplência aqui.</p>
       )}
     </div>
   );

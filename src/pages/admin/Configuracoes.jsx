@@ -9,7 +9,7 @@ import { useAuth } from "../../contexts/AuthContext";
 const GRUPOS = [
   { grupo: "progressao", titulo: "Progressão e avaliações", icone: TrendingUp, campos: [
     ["percentualMinimoAvaliacao", "Nota mínima para aprovar uma etapa (%)", "n"],
-    ["percentualConclusaoMeta", "Etapas aprovadas para liberar a próxima meta (%)", "n", "Regra do briefing: 80%."],
+    ["percentualConclusaoMeta", "Etapas aprovadas para liberar a próxima meta (%)", "n"],
     ["maxTentativas", "Máximo de tentativas por etapa (0 = ilimitado)", "n"],
     ["esperaEntreTentativasHoras", "Espera entre tentativas reprovadas (horas)", "n"],
     ["segundosPorQuestao", "Cronômetro: segundos por questão (0 = sem)", "n"],

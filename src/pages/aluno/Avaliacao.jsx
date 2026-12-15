@@ -4,7 +4,7 @@ import { Link, useParams } from "react-router-dom";
 import { ArrowLeft, ArrowRight, Award, CheckCircle2, Clock, Flag, Sparkles, XCircle } from "lucide-react";
 import { useApi } from "../../hooks/useApi";
 import { api } from "../../api/cliente";
-import { AreaTexto, Botao, Cartao, CarregandoPagina, ErroCarga, Modal, Selecao, Selo, useAviso, cx } from "../../components/ui";
+import { AreaTexto, Botao, Cartao, CarregandoPagina, ErroCarga, Modal, Selecao, Selo, useAviso, cx, BotaoLink } from "../../components/ui";
 import { sanitizar } from "../../utils/html";
 import { TIPO_CICLO, pct } from "../../utils/formato";
 
@@ -83,7 +83,7 @@ const Resultado = ({ r, av }) => (
         </div>
       )}
       <div className="mt-6 flex flex-wrap justify-center gap-2">
-        {av.ciclo && <Link to={`/aluno/mentorias/${av.ciclo.mentoriaId}?ciclo=${av.ciclo.id}`}><Botao>Voltar para a trilha</Botao></Link>}
+        {av.ciclo && <BotaoLink to={`/aluno/mentorias/${av.ciclo.mentoriaId}?ciclo=${av.ciclo.id}`}>Voltar para a trilha</BotaoLink>}
       </div>
     </div>
   </Cartao>
@@ -138,7 +138,8 @@ const Avaliacao = () => {
   useEffect(() => {
     if (!av || av.status !== "aberta" || confirmar || reportar) return undefined;
     const tecla = (e) => {
-      if (e.ctrlKey || e.metaKey || e.altKey || ["INPUT", "TEXTAREA", "SELECT"].includes(e.target.tagName)) return;
+      if (e.ctrlKey || e.metaKey || e.altKey || ["INPUT", "TEXTAREA", "SELECT", "BUTTON", "A"].includes(e.target.tagName)) return;
+      if (salvando) return;
       const questao = av.questoes[atual];
       if (!questao) return;
       const chaves = Object.keys(questao.alternativas);

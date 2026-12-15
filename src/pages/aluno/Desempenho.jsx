@@ -5,7 +5,7 @@ import { useApi } from "../../hooks/useApi";
 import { Cartao, CabecalhoCartao, CabecalhoPagina, CarregandoPagina, ErroCarga, FaixaNumeros, Numero, Segmentos, Vazio, cx } from "../../components/ui";
 import { data, numero, pct, TIPO_CICLO } from "../../utils/formato";
 
-const META = 80; // referência visual: nota de aprovação padrão
+const META = 80; // referência visual: meta de acertos recomendada
 
 // Barra com marcador da nota de aprovação.
 const BarraMeta = ({ valor }) => (
@@ -57,7 +57,7 @@ const Desempenho = () => {
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
         <Cartao>
-          <CabecalhoCartao titulo="Por disciplina" descricao={`A linha marca ${META}%, a nota de aprovação.`}
+          <CabecalhoCartao titulo="Por disciplina" descricao={`A linha marca ${META}% de acertos, a meta recomendada.`}
             acao={<Segmentos rotulo="Ordenar" valor={ordem} onChange={setOrdem} opcoes={[{ valor: "fracos", rotulo: "Mais fracas" }, { valor: "volume", rotulo: "Mais feitas" }]} />} />
           {disciplinas.length === 0 ? <Vazio titulo="Sem dados ainda" /> : (
             <ul className="space-y-3 px-4 py-3">

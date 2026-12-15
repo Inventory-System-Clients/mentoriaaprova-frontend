@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /planos
+Disallow: /aluno
+Disallow: /admin
+Disallow: /pagar
+Disallow: /redefinir-senha

@@ -21,7 +21,9 @@ export const AuthProvider = ({ children }) => {
     if (!temToken()) return;
     api.get("/auth/me")
       .then(setUsuario)
-      .catch(() => sair())
+      // 401 já chama sair() pelo cliente da API; queda de rede ou servidor
+      // reiniciando não derrubam a sessão.
+      .catch((e) => { if (e?.status === 401 || e?.status === 403) sair(); })
       .finally(() => setCarregando(false));
   }, [sair]);
 

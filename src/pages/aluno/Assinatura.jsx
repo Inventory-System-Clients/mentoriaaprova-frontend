@@ -140,7 +140,7 @@ const Assinatura = () => {
           <>
             <p className="text-sm text-slate-600">{descreverOpcao(escolha.opcao, escolha.plano).titulo}: {descreverOpcao(escolha.opcao, escolha.plano).detalhe}.</p>
             <div className="mt-4 flex items-end gap-2">
-              <Campo className="flex-1" rotulo="Cupom de desconto" value={cupom} onChange={(e) => setCupom(e.target.value.toUpperCase())} />
+              <Campo className="flex-1" rotulo="Cupom de desconto" value={cupom} onChange={(e) => { setCupom(e.target.value.toUpperCase()); setSimulacao(null); }} />
               <Botao variante="secundario" onClick={aplicarCupom} disabled={!cupom}>Aplicar</Botao>
             </div>
             <p className="mt-4 text-sm">

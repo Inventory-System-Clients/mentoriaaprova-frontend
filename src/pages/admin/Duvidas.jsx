@@ -45,7 +45,7 @@ const ItemDuvida = ({ d, aoMudar }) => {
           {d.status === "aberta" && (
             <div className="mt-3 space-y-2">
               <AreaTexto rotulo="Resposta" rows={3} value={resposta} onChange={(e) => setResposta(e.target.value)} placeholder="Explique com calma; o aluno recebe um aviso na plataforma e no WhatsApp."
-                onKeyDown={(e) => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey) && resposta.trim()) responder(); }} />
+                onKeyDown={(e) => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey) && resposta.trim() && !enviando) responder(); }} />
               <div className="flex flex-wrap justify-end gap-2">
                 <Botao tamanho="sm" variante="fantasma" icone={Archive} onClick={arquivar} carregando={enviando === "arquivar"}>Arquivar</Botao>
                 <Botao tamanho="sm" icone={Send} onClick={responder} carregando={enviando === "responder"} disabled={!resposta.trim()}>Responder</Botao>

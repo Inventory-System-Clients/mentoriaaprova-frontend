@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import { ArrowRight, BookOpen, CheckCircle2, Circle, Flame, PlayCircle, RotateCcw, Target, XCircle } from "lucide-react";
 import { useApi } from "../../hooks/useApi";
-import { BarraProgresso, Botao, Cartao, CabecalhoCartao, ErroCarga, Esqueleto, Vazio, cx } from "../../components/ui";
+import { BarraProgresso, Botao, Cartao, CabecalhoCartao, ErroCarga, Esqueleto, Vazio, cx, BotaoLink } from "../../components/ui";
 import { MapaCalor } from "../../components/ui/graficos";
 import MascoteCartao from "../../components/mascote/MascoteCartao";
 import { saudacao, primeiroNome, pct, relativo, TIPO_CICLO } from "../../utils/formato";
@@ -41,7 +41,7 @@ const PassoPlano = ({ p, ordem }) => (
       <p className="truncate text-[0.75rem] text-slate-500">{p.detalhe}</p>
       {p.progresso !== undefined && !p.feito && <BarraProgresso valor={p.progresso} tom="ouro" fina className="mt-1.5 max-w-56" rotulo="Meta do dia" />}
     </div>
-    {p.para && <Link to={p.para}><Botao tamanho="sm" variante={ordem === 1 ? "primario" : "secundario"}>{p.acao}</Botao></Link>}
+    {p.para && <BotaoLink to={p.para} tamanho="sm" variante={ordem === 1 ? "primario" : "secundario"}>{p.acao}</BotaoLink>}
   </li>
 );
 
@@ -95,7 +95,7 @@ const Inicio = () => {
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <Cartao>
           <CabecalhoCartao titulo="Mentorias" acao={<Link to="/aluno/mentorias" className="text-[0.75rem] font-medium text-marinho-700 hover:underline">ver todas</Link>} />
-          {d.mentorias.length === 0 ? <Vazio icone={BookOpen} titulo="Nenhuma mentoria ativa" acao={<Link to="/aluno/assinatura"><Botao variante="secundario" tamanho="sm">Ver planos</Botao></Link>} /> : (
+          {d.mentorias.length === 0 ? <Vazio icone={BookOpen} titulo="Nenhuma mentoria ativa" acao={<BotaoLink to="/aluno/assinatura" variante="secundario" tamanho="sm">Ver planos</BotaoLink>} /> : (
             <ul className="divide-y divide-slate-100">
               {d.mentorias.map((m) => (
                 <li key={m.id}>

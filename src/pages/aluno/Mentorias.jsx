@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import { ArrowRight, BookOpen } from "lucide-react";
 import { useApi } from "../../hooks/useApi";
-import { AnelProgresso, Botao, Cartao, CabecalhoPagina, CarregandoPagina, ErroCarga, Vazio } from "../../components/ui";
+import { AnelProgresso, Botao, Cartao, CabecalhoPagina, CarregandoPagina, ErroCarga, Vazio, BotaoLink } from "../../components/ui";
 import { data } from "../../utils/formato";
 
 const Mentorias = () => {
@@ -12,7 +12,7 @@ const Mentorias = () => {
     <>
       <CabecalhoPagina titulo="Minhas mentorias" descricao="Cada mentoria é uma trilha de metas preparada para o seu concurso." />
       {dados.length === 0 ? (
-        <Cartao><Vazio icone={BookOpen} titulo="Nenhuma mentoria ativa" descricao="Fale com a equipe ou assine um plano para liberar sua trilha." acao={<Link to="/aluno/assinatura"><Botao variante="secundario">Ver planos</Botao></Link>} /></Cartao>
+        <Cartao><Vazio icone={BookOpen} titulo="Nenhuma mentoria ativa" descricao="Fale com a equipe ou assine um plano para liberar sua trilha." acao={<BotaoLink to="/aluno/assinatura" variante="secundario">Ver planos</BotaoLink>} /></Cartao>
       ) : (
         <div className="grid gap-3 md:grid-cols-2">
           {dados.map((m) => {

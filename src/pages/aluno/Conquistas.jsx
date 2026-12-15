@@ -1,6 +1,5 @@
 import { Award, Flame, Lock, Medal, Star, Target, Trophy } from "lucide-react";
 import { useApi } from "../../hooks/useApi";
-import { useAuth } from "../../contexts/AuthContext";
 import { BarraProgresso, Cartao, CabecalhoCartao, CabecalhoPagina, CarregandoPagina, ErroCarga, cx } from "../../components/ui";
 import { MapaCalor } from "../../components/ui/graficos";
 import { data, numero } from "../../utils/formato";
@@ -8,13 +7,12 @@ import { data, numero } from "../../utils/formato";
 const ICONES = { award: Award, flame: Flame, target: Target, star: Star, trophy: Trophy };
 
 const Conquistas = () => {
-  const { usuario } = useAuth();
   const { dados: g, erro, carregando, recarregar } = useApi("/aluno/gamificacao");
   const { dados: ranking } = useApi("/aluno/ranking");
   if (carregando && !g) return <CarregandoPagina />;
   if (erro) return <ErroCarga erro={erro} tentarDeNovo={recarregar} />;
   const obtidas = g.conquistas.filter((c) => c.obtida).length;
-  const minha = ranking?.itens?.find((r) => r.usuarioId === usuario?.id);
+  const minha = ranking?.itens?.find((r) => r.eu);
   const meta = g.metaDiaria;
   return (
     <div className="space-y-4">
@@ -79,9 +77,9 @@ const Conquistas = () => {
           {!ranking?.ativo ? <p className="px-4 py-3 text-[0.8125rem] text-slate-500">O ranking está desativado.</p> : ranking.itens.length === 0 ? <p className="px-4 py-3 text-[0.8125rem] text-slate-500">Ninguém pontuou ainda neste período.</p> : (
             <ol className="divide-y divide-slate-100">
               {ranking.itens.slice(0, 10).map((r) => (
-                <li key={r.usuarioId} className={cx("flex items-center gap-3 px-4 py-1.5 text-[0.8125rem]", r.usuarioId === usuario?.id && "bg-ouro-50")}>
+                <li key={r.posicao} className={cx("flex items-center gap-3 px-4 py-1.5 text-[0.8125rem]", r.eu && "bg-ouro-50")}>
                   <span className={cx("w-5 text-right text-[0.75rem] font-semibold tabular-nums", r.posicao <= 3 ? "text-ouro-500" : "text-slate-400")}>{r.posicao}</span>
-                  <span className="min-w-0 flex-1 truncate text-slate-800">{r.nome}{r.usuarioId === usuario?.id && <span className="text-slate-400"> (você)</span>}</span>
+                  <span className="min-w-0 flex-1 truncate text-slate-800">{r.nome}{r.eu && <span className="text-slate-400"> (você)</span>}</span>
                   <span className="text-[0.75rem] tabular-nums text-slate-500">{numero(r.xp)}</span>
                 </li>
               ))}

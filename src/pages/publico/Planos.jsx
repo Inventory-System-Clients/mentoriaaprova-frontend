@@ -77,7 +77,7 @@ const Finalizar = ({ plano, opcao, voltar }) => {
               <Campo rotulo="E-mail" type="email" autoComplete="email" value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} ajuda="Será o seu login na plataforma." />
               <Campo rotulo="WhatsApp" inputMode="tel" autoComplete="tel" value={f.telefone} onChange={(e) => setF({ ...f, telefone: mascaraFone(e.target.value) })} placeholder="(85) 99999-9999" />
               <Campo rotulo="CPF" inputMode="numeric" value={f.cpf} onChange={(e) => setF({ ...f, cpf: mascaraCpf(e.target.value) })} ajuda="Exigido para emitir boleto e nota." />
-              <Campo rotulo="Crie uma senha" type="password" autoComplete="new-password" value={f.senha} onChange={(e) => setF({ ...f, senha: e.target.value })} ajuda="Mínimo de 8 caracteres." />
+              <Campo rotulo="Crie uma senha" type="password" autoComplete="new-password" value={f.senha} onChange={(e) => setF({ ...f, senha: e.target.value })} ajuda="Mínimo de 8 caracteres, com letras e números." />
             </div>
             {/* Campo isca para robôs (escondido das pessoas). */}
             <input type="text" name="site" tabIndex={-1} autoComplete="off" value={f.site} onChange={(e) => setF({ ...f, site: e.target.value })} className="absolute -left-[9999px] h-0 w-0 opacity-0" aria-hidden />
@@ -93,7 +93,7 @@ const Finalizar = ({ plano, opcao, voltar }) => {
           </p>
         )}
         <Botao type="submit" variante="destaque" tamanho="lg" className="w-full sm:w-auto" carregando={enviando} icone={Lock}
-          disabled={!usuario && (!f.nome || !f.email || !f.telefone || !f.cpf || f.senha.length < 8 || !f.aceite)}>
+          disabled={!usuario && (!f.nome || !f.email || !f.telefone || !f.cpf || f.senha.length < 8 || !/[A-Za-z]/.test(f.senha) || !/\d/.test(f.senha) || !f.aceite)}>
           Ir para o pagamento
         </Botao>
         <p className="flex items-center gap-1.5 text-[0.75rem] text-slate-500"><ShieldCheck className="size-4 text-emerald-500" aria-hidden /> Pagamento em ambiente seguro. Liberamos seu acesso assim que o pagamento for confirmado.</p>
@@ -106,7 +106,7 @@ const Finalizar = ({ plano, opcao, voltar }) => {
           <p className="text-[0.75rem] text-slate-500">{d.detalhe}</p>
         </div>
         <div className="flex items-end gap-2">
-          <Campo className="flex-1" rotulo="Cupom" value={f.cupom} onChange={(e) => setF({ ...f, cupom: e.target.value.toUpperCase() })} />
+          <Campo className="flex-1" rotulo="Cupom" value={f.cupom} onChange={(e) => { setF({ ...f, cupom: e.target.value.toUpperCase() }); setSimulacao(null); }} />
           <Botao type="button" variante="secundario" onClick={aplicarCupom} disabled={!f.cupom}>Aplicar</Botao>
         </div>
         <div className="border-t border-slate-100 pt-3">
@@ -129,6 +129,7 @@ const Planos = () => {
     api.get("/publico/planos").then(setPlanos).catch((e) => setErro(e.message));
   }, []);
   useEffect(() => { window.scrollTo({ top: 0 }); }, [escolha]);
+  useEffect(() => { const antes = document.title; document.title = "Planos · Mentoria Aprova"; return () => { document.title = antes; }; }, []);
   // "Melhor custo": menor preço por mês de acesso (à vista), se houver diferença.
   const porMes = (p) => p.valorCentavos / p.periodoMeses;
   const destaque = planos?.length > 1 ? planos.reduce((a, b) => (porMes(b) < porMes(a) ? b : a)) : null;
