@@ -4,6 +4,7 @@ import { useApi } from "../../hooks/useApi";
 import { Cartao, cx } from "../ui";
 import { Aprovinho, HUMOR_ROTULO } from "./Aprovinho";
 import { BarraEnergia } from "./MascoteFlutuante";
+import Vitrine from "./Vitrine";
 
 // Destaque do mascote no início: o humor do dia, o porquê e o que fazer agora.
 const FUNDO = {
@@ -21,17 +22,19 @@ const MascoteCartao = () => {
   return (
     <Cartao className={cx("relative overflow-hidden bg-gradient-to-r", FUNDO[m.humor])}>
       <div className="flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:gap-6 sm:px-6">
-        <div className="flex items-end gap-4 sm:block">
-          <Aprovinho humor={m.humor} tamanho={104} className="shrink-0" />
+        <div className="flex items-end gap-4 sm:flex sm:flex-col sm:items-center sm:gap-2">
+          <Aprovinho humor={m.humor} tamanho={104} className="shrink-0" visual={m.visual} medalha={m.vitrine?.melhorMedalha} />
+          <Link to="/aluno/conquistas" className="hidden sm:block" aria-label="Ver troféus e medalhas"><Vitrine vitrine={m.vitrine} /></Link>
           <div className="sm:hidden">
             <p className="text-[0.9375rem] font-semibold text-marinho-900">Aprovinho</p>
-            <p className="text-[0.75rem] text-slate-500">{HUMOR_ROTULO[m.humor]}</p>
+            <p className="text-[0.75rem] text-slate-500">{HUMOR_ROTULO[m.humor]} · nível {m.nivel}</p>
+            <Link to="/aluno/conquistas" className="mt-1 block"><Vitrine vitrine={m.vitrine} /></Link>
           </div>
         </div>
         <div className="min-w-0 flex-1 space-y-2.5">
           <div className="hidden items-baseline gap-2 sm:flex">
             <p className="text-[0.9375rem] font-semibold text-marinho-900">Aprovinho</p>
-            <p className="text-[0.75rem] text-slate-500">está {HUMOR_ROTULO[m.humor].toLowerCase()}</p>
+            <p className="text-[0.75rem] text-slate-500">está {HUMOR_ROTULO[m.humor].toLowerCase()} · nível {m.nivel}</p>
           </div>
           <p className="relative rounded-xl bg-white px-3.5 py-2.5 text-[0.875rem] leading-snug text-slate-700 shadow-sm ring-1 ring-slate-200/80">
             {m.falas[0]}

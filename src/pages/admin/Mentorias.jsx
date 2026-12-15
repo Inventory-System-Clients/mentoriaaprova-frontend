@@ -1,19 +1,23 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
-import { ChevronRight, Settings2 } from "lucide-react";
+import { Link, useNavigate } from "react-router-dom";
+import { ChevronRight, Plus, Settings2 } from "lucide-react";
 import { useApi, prefetch } from "../../hooks/useApi";
 import { Botao, Cartao, CabecalhoPagina, CarregandoPagina, ErroCarga, Selo } from "../../components/ui";
 import EditorRegras from "../../components/admin/EditorRegras";
+import ModalMentoria, { STATUS_MENTORIA } from "../../components/admin/ModalMentoria";
 
 const Mentorias = () => {
   const { dados, erro, carregando, recarregar } = useApi("/admin/mentorias");
   const { dados: config } = useApi("/admin/configuracoes");
   const [editando, setEditando] = useState(null);
+  const [nova, setNova] = useState(false);
+  const navegar = useNavigate();
   if (carregando && !dados) return <CarregandoPagina />;
   if (erro) return <ErroCarga erro={erro} tentarDeNovo={recarregar} />;
   return (
     <div className="space-y-4">
-      <CabecalhoPagina titulo="Mentorias" descricao="Clique numa mentoria para ver vídeo de apresentação, metas, revisões, videoaulas, aulas ao vivo, dúvidas frequentes e o desempenho da turma." />
+      <CabecalhoPagina titulo="Mentorias" descricao="Clique numa mentoria para editar vídeo, metas, etapas, videoaulas, aulas ao vivo e dúvidas frequentes, e ver o desempenho da turma."
+        acoes={<Botao icone={Plus} onClick={() => setNova(true)}>Nova mentoria</Botao>} />
       <Cartao>
         <ul className="divide-y divide-slate-100">
           {dados.map((m) => {
@@ -32,6 +36,7 @@ const Mentorias = () => {
                   <div><dt className="sr-only">Etapas</dt><dd><strong className="font-semibold tabular-nums text-marinho-900">{m.ciclos}</strong> etapas</dd></div>
                 </dl>
                 <div className="relative z-10 flex items-center gap-2">
+                  {m.status !== "ativa" && STATUS_MENTORIA[m.status] && <Selo tom={STATUS_MENTORIA[m.status][0]}>{STATUS_MENTORIA[m.status][1]}</Selo>}
                   {proprias ? <Selo tom="ouro">{proprias} regra(s) própria(s)</Selo> : <Selo>Regras padrão</Selo>}
                   <Botao tamanho="sm" variante="secundario" icone={Settings2} onClick={() => setEditando(m)} disabled={!config}>Regras</Botao>
                 </div>
@@ -41,6 +46,7 @@ const Mentorias = () => {
           })}
         </ul>
       </Cartao>
+      {nova && <ModalMentoria aoFechar={() => setNova(false)} aoSalvar={(m) => { setNova(false); recarregar(); navegar(`/admin/mentorias/${m.id}?aba=metas`); }} />}
       {editando && config && <EditorRegras mentoria={editando} global={config.progressao} aoFechar={() => setEditando(null)} aoSalvar={() => { setEditando(null); recarregar(); }} />}
     </div>
   );

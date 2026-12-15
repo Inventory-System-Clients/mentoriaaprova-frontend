@@ -6,7 +6,7 @@ export const reagirMascote = (tipo, dados = {}) => {
 
 const sorteio = (lista) => lista[Math.floor(Math.random() * lista.length)];
 
-export const falaDaReacao = ({ tipo, percentual, titulo }, nome) => {
+export const falaDaReacao = ({ tipo, percentual, titulo, especie }, nome) => {
   const n = nome ? `, ${nome}` : "";
   switch (tipo) {
     case "aprovado":
@@ -16,7 +16,12 @@ export const falaDaReacao = ({ tipo, percentual, titulo }, nome) => {
     case "aula":
       return { reacao: "comemorar", texto: sorteio([`Aula concluída${n}! Senti a energia subindo.`, "Mais uma aula na conta! Agora uma prova para fixar?", "Adoro quando você assiste até o fim. Continua!"]) };
     case "conquista":
-      return { reacao: "comemorar", texto: `Conquista desbloqueada${titulo ? `: ${titulo}` : ""}! Vou contar pra todo mundo.` };
+      return {
+        reacao: "comemorar",
+        texto: especie === "trofeu"
+          ? `Troféu novo na nossa estante${titulo ? `: ${titulo}` : ""}! Que orgulho${n}!`
+          : `Conquista desbloqueada${titulo ? `: ${titulo}` : ""}! Vou pendurar essa medalha no peito.`,
+      };
     default:
       return null;
   }

@@ -3,8 +3,9 @@ import { useSearchParams } from "react-router-dom";
 import { AlertTriangle, CreditCard, Receipt } from "lucide-react";
 import { useApi } from "../../hooks/useApi";
 import { api } from "../../api/cliente";
-import { Botao, Campo, Cartao, CabecalhoCartao, CabecalhoPagina, CarregandoPagina, ErroCarga, Modal, Selo, Vazio, useAviso } from "../../components/ui";
-import { CartaoPlano, descreverOpcao } from "../../components/planos/Planos";
+import { Botao, Cartao, cx, CabecalhoCartao, CabecalhoPagina, CarregandoPagina, ErroCarga, Modal, Selo, Vazio, useAviso } from "../../components/ui";
+import { CartaoPlano } from "../../components/planos/Planos";
+import ModalAssinar from "../../components/planos/ModalAssinar";
 import { data, dinheiro } from "../../utils/formato";
 
 const STATUS = {
@@ -20,25 +21,14 @@ const Assinatura = () => {
   const { dados: minha, erro, carregando, recarregar } = useApi("/aluno/assinatura");
   const { dados: planos } = useApi("/aluno/planos");
   const [escolha, setEscolha] = useState(null);
-  const [cupom, setCupom] = useState("");
-  const [simulacao, setSimulacao] = useState(null);
   const [processando, setProcessando] = useState(null);
   const [cancelar, setCancelar] = useState(null);
 
   if (carregando && !minha) return <CarregandoPagina />;
   if (erro) return <ErroCarga erro={erro} tentarDeNovo={recarregar} />;
   const vigente = minha.assinaturas.find((a) => ["ativa", "atrasada"].includes(a.status));
-
-  const aplicarCupom = async () => {
-    try { setSimulacao(await api.post("/aluno/planos/simular", { planoId: escolha.plano.id, forma: escolha.opcao.forma, cupom })); } catch (e) { setSimulacao(null); avisar(e.message, "erro"); }
-  };
-  const assinar = async () => {
-    setProcessando("assinar");
-    try {
-      const r = await api.post("/aluno/assinaturas", { planoId: escolha.plano.id, forma: escolha.opcao.forma, cupom: simulacao?.cupom || undefined });
-      window.location.href = r.checkoutUrl;
-    } catch (e) { avisar(e.message, "erro"); setProcessando(null); }
-  };
+  // Com assinatura em vigor, oferece só planos de outras mentorias (sem repetir).
+  const aVenda = (planos || []).filter((p) => !p.bloqueio && !(vigente && p.jaTenho));
   const pagar = async (a) => {
     setProcessando(`pagar-${a.id}`);
     try {
@@ -107,14 +97,15 @@ const Assinatura = () => {
         </Cartao>
       )}
 
-      {!vigente && (
+      {(!vigente || aVenda.length > 0) && (
         <section aria-label="Planos">
-          <h2 className="mb-3 text-[0.8125rem] font-semibold text-marinho-900">Escolha seu plano</h2>
-          {!planos?.length ? (
+          <h2 className="mb-1 text-[0.8125rem] font-semibold text-marinho-900">{vigente ? "Assinar outra mentoria" : "Escolha seu plano"}</h2>
+          {vigente && <p className="mb-3 text-[0.75rem] text-slate-500">Sua assinatura atual continua como está. Cada mentoria nova tem a própria assinatura.</p>}
+          {!aVenda.length ? (
             <Cartao><Vazio icone={CreditCard} titulo="Planos em breve" descricao="A contratação online ainda não foi aberta. Fale com a equipe para se matricular." /></Cartao>
           ) : (
-            <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
-              {planos.map((p) => <CartaoPlano key={p.id} plano={p} onEscolher={(plano, opcao) => { setEscolha({ plano, opcao }); setSimulacao(null); setCupom(""); }} />)}
+            <div className={cx("grid gap-3 md:grid-cols-2 xl:grid-cols-3", !vigente && "mt-3")}>
+              {aVenda.map((p) => <CartaoPlano key={p.id} plano={p} onEscolher={(plano, opcao) => setEscolha({ plano, opcao })} />)}
             </div>
           )}
         </section>
@@ -134,23 +125,7 @@ const Assinatura = () => {
         )}
       </Cartao>
 
-      <Modal aberto={Boolean(escolha)} aoFechar={() => setEscolha(null)} titulo={escolha?.plano.nome || ""}
-        rodape={<><Botao variante="secundario" onClick={() => setEscolha(null)}>Voltar</Botao><Botao variante="destaque" onClick={assinar} carregando={processando === "assinar"}>Ir para o pagamento</Botao></>}>
-        {escolha && (
-          <>
-            <p className="text-sm text-slate-600">{descreverOpcao(escolha.opcao, escolha.plano).titulo}: {descreverOpcao(escolha.opcao, escolha.plano).detalhe}.</p>
-            <div className="mt-4 flex items-end gap-2">
-              <Campo className="flex-1" rotulo="Cupom de desconto" value={cupom} onChange={(e) => { setCupom(e.target.value.toUpperCase()); setSimulacao(null); }} />
-              <Botao variante="secundario" onClick={aplicarCupom} disabled={!cupom}>Aplicar</Botao>
-            </div>
-            <p className="mt-4 text-sm">
-              Total: <strong>{dinheiro(simulacao?.valorCentavos ?? escolha.opcao.valorCentavos)}</strong>
-              {escolha.opcao.forma === "cartao_recorrente" ? " por cobrança" : ""}
-              {simulacao?.cupom && <span className="ml-2 text-emerald-600">cupom {simulacao.cupom} aplicado</span>}
-            </p>
-          </>
-        )}
-      </Modal>
+      {escolha && <ModalAssinar escolha={escolha} aoFechar={() => setEscolha(null)} />}
 
       <Modal aberto={Boolean(cancelar)} aoFechar={() => setCancelar(null)} titulo={cancelar?.forma === "cartao_recorrente" ? "Cancelar assinatura?" : "Desligar a renovação?"}
         rodape={<><Botao variante="secundario" onClick={() => setCancelar(null)}>Manter</Botao><Botao variante="perigo" onClick={confirmarCancelamento} carregando={processando === "cancelar"}>Confirmar</Botao></>}>

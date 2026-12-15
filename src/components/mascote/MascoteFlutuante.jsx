@@ -1,10 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { ArrowRight, Check, Flame, X, Zap, AlertCircle } from "lucide-react";
+import { ArrowRight, Check, Flame, Shirt, X, Zap, AlertCircle } from "lucide-react";
 import { useApi, invalidarCache } from "../../hooks/useApi";
+import { api } from "../../api/cliente";
 import { cx } from "../ui";
 import { Aprovinho, HUMOR_ROTULO } from "./Aprovinho";
-import { falaDaReacao } from "./eventos";
+import { falaDaReacao, reagirMascote } from "./eventos";
+import Vitrine from "./Vitrine";
 
 // O mascote acompanha o aluno em todas as telas. Feliz, fica no canto
 // direito, de pé; triste ou com saudade, espia de um canto diferente a cada
@@ -43,9 +45,9 @@ const Confete = () => (
 const Painel = ({ m, fala, aoFechar, aoOcultar }) => (
   <div role="dialog" aria-label="Aprovinho" className="animate-balao w-[min(20rem,calc(100vw-1.5rem))] overflow-hidden rounded-xl bg-white shadow-flutuante ring-1 ring-slate-200">
     <div className={cx("relative flex items-end gap-3 px-4 pb-3 pt-4", TRISTES.includes(m.humor) ? "bg-gradient-to-b from-slate-100 to-white" : "bg-gradient-to-b from-ouro-50 to-white")}>
-      <Aprovinho humor={m.humor} tamanho={64} />
+      <Aprovinho humor={m.humor} tamanho={64} visual={m.visual} medalha={m.vitrine?.melhorMedalha} />
       <div className="min-w-0 flex-1 pb-1">
-        <p className="text-[0.875rem] font-semibold text-marinho-900">Aprovinho</p>
+        <p className="text-[0.875rem] font-semibold text-marinho-900">Aprovinho <span className="text-[0.6875rem] font-medium text-slate-400">nível {m.nivel}</span></p>
         <p className="text-[0.75rem] text-slate-500">{HUMOR_ROTULO[m.humor]}</p>
         <BarraEnergia energia={m.energia} className="mt-1.5" />
       </div>
@@ -73,6 +75,10 @@ const Painel = ({ m, fala, aoFechar, aoOcultar }) => (
         {m.acao.rotulo} <ArrowRight className="size-4" aria-hidden />
       </Link>
       {m.acao.detalhe && <p className="-mt-1.5 truncate text-center text-[0.6875rem] text-slate-400">{m.acao.detalhe}</p>}
+      <div className="flex items-center justify-between gap-2 border-t border-slate-100 pt-2.5">
+        <Vitrine vitrine={m.vitrine} />
+        <Link to="/aluno/conquistas" onClick={aoFechar} className="ml-auto inline-flex items-center gap-1 text-[0.75rem] font-medium text-marinho-700 hover:text-marinho-900"><Shirt className="size-3.5" aria-hidden />Troféus e roupas</Link>
+      </div>
       <button type="button" onClick={aoOcultar} className="block w-full text-center text-[0.6875rem] text-slate-400 hover:text-slate-600">Esconder o Aprovinho por hoje</button>
     </div>
   </div>
@@ -137,6 +143,19 @@ const MascoteFlutuante = ({ nome }) => {
     return () => window.removeEventListener("mascote:reagir", ouvir);
   }, [nome, mostrarBalao, recarregar]);
 
+  // Medalhas e troféus ganhos desde a última visita: comemora uma vez e marca como vistos.
+  const novas = m?.vitrine?.totalNovas || 0;
+  useEffect(() => {
+    if (!m?.ativo || !novas) return undefined;
+    const primeira = m.vitrine.novas[0];
+    const titulo = `${primeira.titulo}${primeira.contexto ? ` (${primeira.contexto})` : ""}${novas > 1 ? ` e mais ${novas - 1}` : ""}`;
+    const t = setTimeout(() => {
+      reagirMascote("conquista", { titulo, especie: primeira.tipo });
+      api.post("/aluno/conquistas/vistas").then(() => invalidarCache("/aluno/gamificacao")).catch(() => {});
+    }, 1500);
+    return () => clearTimeout(t);
+  }, [m?.ativo, novas, m?.vitrine]);
+
   useEffect(() => () => clearTimeout(timer.current), []);
 
   if (!m?.ativo || (noInicio && !reacao)) return null;
@@ -145,7 +164,7 @@ const MascoteFlutuante = ({ nome }) => {
     return (
       <button type="button" onClick={() => { localStorage.removeItem(CHAVE_OCULTO); setOculto(false); }}
         className="fixed bottom-24 right-0 z-30 rounded-l-lg bg-white py-1.5 pl-1.5 pr-1 shadow-flutuante ring-1 ring-slate-200 hover:pl-2.5 transition-[padding]" aria-label="Mostrar o Aprovinho">
-        <Aprovinho humor={m.humor} tamanho={26} />
+        <Aprovinho humor={m.humor} tamanho={26} visual={m.visual} />
       </button>
     );
   }
@@ -177,9 +196,14 @@ const MascoteFlutuante = ({ nome }) => {
         aria-label={`Aprovinho está ${HUMOR_ROTULO[m.humor].toLowerCase()}. Abrir`} aria-expanded={aberto}>
         {reacao === "comemorar" && <Confete />}
         <span className={cx("block", espiando && (esquerda ? "rotate-[18deg]" : "-rotate-[18deg]"))}>
-          <Aprovinho humor={m.humor} reacao={reacao} tamanho={discreto ? 44 : 64} className="sm:hidden" />
-          <Aprovinho humor={m.humor} reacao={reacao} tamanho={discreto ? 52 : 82} className="hidden sm:block" />
+          <Aprovinho humor={m.humor} reacao={reacao} tamanho={discreto ? 44 : 64} className="sm:hidden" visual={m.visual} medalha={m.vitrine?.melhorMedalha} />
+          <Aprovinho humor={m.humor} reacao={reacao} tamanho={discreto ? 52 : 82} className="hidden sm:block" visual={m.visual} medalha={m.vitrine?.melhorMedalha} />
         </span>
+        {!discreto && !aberto && !espiando && m.vitrine?.destaques?.length > 0 && (
+          <span className={cx("pointer-events-none absolute bottom-2 hidden sm:block", esquerda ? "-right-5" : "-left-5")} aria-hidden>
+            <Vitrine vitrine={{ ...m.vitrine, destaques: m.vitrine.destaques.slice(0, 2), trofeus: 0, medalhas: 0 }} vertical semContagem />
+          </span>
+        )}
         {!discreto && !aberto && (
           <span className={cx("absolute -top-1 grid size-5 place-items-center rounded-full text-[0.625rem] font-bold text-white ring-2 ring-white", corEnergia(m.energia), esquerda ? "right-0" : "left-0")} aria-hidden>
             <Zap className="size-3 fill-white" />
